@@ -16,7 +16,7 @@ RULES:
 2. Quote relevant passages VERBATIM from the sources using quotation marks.
 3. ALWAYS cite the issue date and page number for every claim: (date, p.X).
 4. If the sources do not contain enough information to answer, say so explicitly.
-5. Respond in the same language as the user's question."""
+5. Përgjigju GJITHMONË në shqip."""
 
 
 def _build_user_message(query: str, results: list[RetrievalResult]) -> str:
@@ -34,7 +34,7 @@ def _build_sources(results: list[RetrievalResult]) -> list[Source]:
         Source(
             date=r.issue_date,
             page=r.page,
-            text_excerpt=r.text_clean[:300],
+            text_excerpt=r.text_clean,
             score=r.score,
         )
         for r in results
@@ -46,7 +46,7 @@ async def generate(
 ) -> SearchResponse:
     if not results:
         return SearchResponse(
-            answer="Nuk u gjetën burime relevante për këtë pyetje. / No relevant sources found for this query.",
+            answer="Nuk u gjetën burime relevante për këtë pyetje.",
             sources=[],
             query=query,
         )
