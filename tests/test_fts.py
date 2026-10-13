@@ -1,0 +1,59 @@
+from pipeline.fts import build, fts_path, match_query, search
+from pipeline.store import issue_path, write_issue
+
+
+def _issue(out, date, texts):
+    write_issue(issue_path(out, date), [
+        {"chunk_id": f"{date}-p1-b{i:03d}", "issue_date": date, "page": i + 1,
+         "bbox": [0, 0, 1, 1], "text_clean": t}
+        for i, t in enumerate(texts)
+    ])
+
+
+def test_match_query_quotes_words():
+    assert match_query('Tito "Kosovë"') == '"Tito" OR "Kosovë"'
+    assert match_query("a ! ?") is None
+    assert match_query("RSFJ-së") == '"RSFJ" OR "së"'
+
+
+def test_build_and_search_ranks_matches(tmp_path):
+    _issue(tmp_path, "1981-04-01", ["Kuvendi i Kosovës mblodhi", "Tito vizitoi Prishtinën"])
+    _issue(tmp_path, "1987-01-03", ["Tito Tito Tito në Beograd"])
+    assert build(tmp_path, ["1981-04-01", "1987-01-03"]) == 3
+
+    hits = search(fts_path(tmp_path), "Tito")
+    assert [h["chunk_id"] for h in hits] == ["1987-01-03-p1-b000", "1981-04-01-p1-b001"]
+    assert hits[0]["page"] == 1
+    assert hits[0]["text"].startswith("Tito")
+
+
+def test_diacritics_are_folded(tmp_path):
+    _issue(tmp_path, "1981-04-01", ["Kuvendi i Kosovës"])
+    build(tmp_path, ["1981-04-01"])
+    assert len(search(fts_path(tmp_path), "Kosoves")) == 1
+
+
+def test_year_filter_and_limit(tmp_path):
+    _issue(tmp_path, "1981-04-01", ["Tito"])
+    _issue(tmp_path, "1987-01-03", ["Tito"])
+    build(tmp_path, ["1981-04-01", "1987-01-03"])
+    db = fts_path(tmp_path)
+    assert [h["issue_date"] for h in search(db, "Tito", year_from=1985)] == ["1987-01-03"]
+    assert [h["issue_date"] for h in search(db, "Tito", year_to=1985)] == ["1981-04-01"]
+    assert len(search(db, "Tito", limit=1)) == 1
+
+
+def test_rebuild_replaces_issue_rows(tmp_path):
+    _issue(tmp_path, "1981-04-01", ["Tito", "Tito"])
+    build(tmp_path, ["1981-04-01"])
+    _issue(tmp_path, "1981-04-01", ["Kardelj"])
+    build(tmp_path, ["1981-04-01"])
+    db = fts_path(tmp_path)
+    assert search(db, "Tito") == []
+    assert len(search(db, "Kardelj")) == 1
+
+
+def test_unusable_query_returns_nothing(tmp_path):
+    _issue(tmp_path, "1981-04-01", ["Tito"])
+    build(tmp_path, ["1981-04-01"])
+    assert search(fts_path(tmp_path), "?!") == []
