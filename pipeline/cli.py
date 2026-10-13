@@ -15,6 +15,8 @@ import time
 from collections import Counter
 from pathlib import Path
 
+from botocore.exceptions import BotoCoreError, ClientError
+
 from pipeline.compat import PASS_THRESHOLD, compare, sample_texts
 from pipeline.embed import embed_issues, processed_issue_dates
 from pipeline.fts import build as build_fts, fts_path, search as fts_search
@@ -23,7 +25,7 @@ from pipeline.report import format_table, summarize
 from pipeline.settings import get_settings
 from pipeline.sources import find_sources
 from pipeline.store import manifest_path, read_manifest
-from pipeline.upload import plan_upload, total, upload
+from pipeline.upload import UploadStopped, plan_upload, total, upload
 from pipeline.vectors import create_index, index_exists, make_client, query, year_filter
 
 DEFAULT_OUT = Path(__file__).resolve().parent.parent / "data"
@@ -229,18 +231,31 @@ def cmd_upload(args, client_factory) -> int:
         print(f"Refusing: upload ~ ${estimate.put_usd:.2f} exceeds the cap --max-cost-usd {args.max_cost_usd:.2f}")
         return 1
 
-    client = client_factory()
-    if not index_exists(client, bucket, index):
-        if not args.create_index:
-            print(f"Index {bucket}/{index} does not exist. Re-run with --create-index to create it.")
-            return 1
-        create_index(client, bucket, index)
-        print(f"Created {bucket}/{index}")
+    try:
+        client = client_factory()
+        if not index_exists(client, bucket, index):
+            if not args.create_index:
+                print(f"Index {bucket}/{index} does not exist. Re-run with --create-index to create it.")
+                return 1
+            create_index(client, bucket, index)
+            print(f"Created {bucket}/{index}")
+    except (ClientError, BotoCoreError) as e:
+        print(f"AWS error before uploading anything: {type(e).__name__}: {e}")
+        return 1
 
     def progress(i, total_, date, n):
         print(f"[{i}/{total_}] {date} {n} vectors", flush=True)
 
-    sent = upload(plans, out, args.model, client, bucket, index, on_result=progress)
+    try:
+        sent = upload(plans, out, args.model, client, bucket, index, on_result=progress)
+    except UploadStopped as stop:
+        if isinstance(stop.cause, KeyboardInterrupt):
+            print(f"\nInterrupted at {stop.issue_date}. {stop.done}/{stop.total} issues uploaded; "
+                  "re-run the same command to resume.")
+            return 130
+        print(f"\nStopped at {stop.issue_date} ({type(stop.cause).__name__}: {stop.cause}). "
+              f"{stop.done}/{stop.total} issues uploaded; re-run the same command to resume.")
+        return 1
     print(f"\nUploaded {sent:,} vectors.")
     return 0
 

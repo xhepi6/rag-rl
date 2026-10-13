@@ -2,6 +2,7 @@ import zipfile
 from pathlib import Path
 
 import fitz
+import pytest
 
 # Short lines (~180 pt wide at 9 pt) so a left-column block never reaches
 # the right column at x=320. insert_text does not wrap; "\n" starts a new line.
@@ -43,3 +44,17 @@ def make_zip(path: Path, members: dict[str, bytes]) -> Path:
         for name, data in members.items():
             zf.writestr(name, data)
     return path
+
+
+def _blocked(*args, **kwargs):
+    raise RuntimeError("real AWS client blocked in tests: pass a FakeS3Vectors client")
+
+
+@pytest.fixture(autouse=True)
+def block_real_aws(monkeypatch):
+    """No test may ever build a real boto3 client (real credentials, real bill)."""
+    import pipeline.cli
+    import pipeline.vectors
+
+    monkeypatch.setattr(pipeline.vectors, "make_client", _blocked)
+    monkeypatch.setattr(pipeline.cli, "_default_client", _blocked)

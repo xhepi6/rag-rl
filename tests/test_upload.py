@@ -5,7 +5,7 @@ from botocore.exceptions import ClientError
 
 from pipeline.embed import embed_issues, embedding_path
 from pipeline.store import issue_path, write_issue
-from pipeline.upload import plan_upload, record_path, total, upload
+from pipeline.upload import UploadStopped, plan_upload, record_path, total, upload
 from pipeline.vectors import create_index
 from tests.fakes import FakeEmbedder, FakeS3Vectors, client_error
 
@@ -89,14 +89,17 @@ def test_reupload_deletes_stale_keys(tmp_path):
     assert c.vectors[(B, I)]["1981-04-01-p1-b000"]["metadata"]["text"] == "a2"
 
 
-def test_failed_put_leaves_no_record(tmp_path):
+def test_failed_put_leaves_only_a_pending_record(tmp_path):
     _issue(tmp_path, "1981-04-01", ["a"])
     c = _client()
     c.fail_next = [client_error("AccessDeniedException")]
     plans, _ = plan_upload(["1981-04-01"], tmp_path, "fake", B, I)
-    with pytest.raises(ClientError):
+    with pytest.raises(UploadStopped) as stopped:
         upload(plans, tmp_path, "fake", c, B, I)
-    assert not record_path(tmp_path, B, I, "1981-04-01").exists()
+    assert isinstance(stopped.value.cause, ClientError)
+    assert (stopped.value.issue_date, stopped.value.done, stopped.value.total) == ("1981-04-01", 0, 1)
+    record = json.loads(record_path(tmp_path, B, I, "1981-04-01").read_text(encoding="utf-8"))
+    assert record["hash"] is None  # pending: never matches, so the next run re-uploads
     assert len(plan_upload(["1981-04-01"], tmp_path, "fake", B, I)[0]) == 1
 
 
@@ -106,3 +109,33 @@ def test_records_are_per_index(tmp_path):
     upload(plan_upload(["1981-04-01"], tmp_path, "fake", B, I)[0], tmp_path, "fake", c, B, I)
     other, _ = plan_upload(["1981-04-01"], tmp_path, "fake", B, "rilindja-bge-m3-v2")
     assert len(other) == 1
+
+
+def test_interrupted_first_upload_then_shrink_leaves_no_orphans(tmp_path):
+    _issue(tmp_path, "1981-04-01", [f"t{i}" for i in range(600)])
+    c = _client()
+    c.fail_next = [None, client_error("AccessDeniedException")]  # batch 1 lands, batch 2 fails
+    with pytest.raises(Exception):
+        upload(plan_upload(["1981-04-01"], tmp_path, "fake", B, I)[0], tmp_path, "fake", c, B, I)
+    assert len(c.vectors[(B, I)]) == 500
+
+    _issue(tmp_path, "1981-04-01", ["only"])  # re-extracted: one chunk
+    upload(plan_upload(["1981-04-01"], tmp_path, "fake", B, I)[0], tmp_path, "fake", c, B, I)
+    assert set(c.vectors[(B, I)]) == {"1981-04-01-p1-b000"}
+
+
+def test_reembed_without_text_change_does_not_reupload(tmp_path):
+    import numpy as np
+
+    _issue(tmp_path, "1981-04-01", ["a", "b"])
+    c = _client()
+    upload(plan_upload(["1981-04-01"], tmp_path, "fake", B, I)[0], tmp_path, "fake", c, B, I)
+
+    # Re-embedding can flip low fp16 bits without any real change.
+    path = embedding_path(tmp_path, "fake", "1981-04-01")
+    vectors = np.load(path).astype(np.float32)
+    vectors[:, 0] += 1e-3
+    np.save(path, vectors.astype(np.float16))
+
+    assert plan_upload(["1981-04-01"], tmp_path, "fake", B, I)[0] == []
+    assert len(plan_upload(["1981-04-01"], tmp_path, "fake", B, I, force=True)[0]) == 1

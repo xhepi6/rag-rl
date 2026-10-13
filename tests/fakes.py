@@ -37,7 +37,7 @@ class FakeS3Vectors:
         self.indexes: dict[tuple[str, str], dict] = {}
         self.vectors: dict[tuple[str, str], dict[str, dict]] = {}
         self.calls: list[tuple[str, dict]] = []
-        self.fail_next: list[ClientError] = []  # raised by the next put_vectors calls, in order
+        self.fail_next: list = []  # exceptions (or None) for the next put_vectors calls, in order
 
     def _log(self, name, kwargs):
         self.calls.append((name, kwargs))
@@ -76,7 +76,9 @@ class FakeS3Vectors:
         self._log("put_vectors", {"vectorBucketName": vectorBucketName, "indexName": indexName,
                                   "count": len(vectors)})
         if self.fail_next:
-            raise self.fail_next.pop(0)
+            err = self.fail_next.pop(0)  # None = let this call succeed
+            if err is not None:
+                raise err
         assert len(vectors) <= 500
         store = self.vectors[(vectorBucketName, indexName)]
         for v in vectors:

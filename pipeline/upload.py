@@ -13,6 +13,17 @@ from pipeline.store import issue_path, read_issue
 from pipeline.vectors import chunk_metadata, delete_keys, put_vectors
 
 
+class UploadStopped(Exception):
+    """An upload stopped part-way; carries where and why."""
+
+    def __init__(self, issue_date: str, done: int, total: int, cause: BaseException):
+        super().__init__(f"{issue_date}: {cause}")
+        self.issue_date = issue_date
+        self.done = done
+        self.total = total
+        self.cause = cause
+
+
 @dataclass
 class IssuePlan:
     issue_date: str
@@ -37,12 +48,17 @@ def _load(out_dir: Path, model: str, issue_date: str):
     return chunks, vectors
 
 
-def _issue_hash(chunks, vectors) -> str:
-    h = hashlib.sha256()
+def _issue_hash(chunks, model: str) -> str:
+    """Identity of what gets uploaded: keys, metadata and model — not raw vector bits.
+
+    Re-embedding can flip low fp16 bits without any real change; hashing the
+    vectors would re-upload (and re-pay for) every such issue. Use --force to
+    push new vectors for unchanged text.
+    """
+    h = hashlib.sha256(model.encode("utf-8"))
     for chunk in chunks:
         h.update(chunk["chunk_id"].encode("utf-8"))
         h.update(json.dumps(chunk_metadata(chunk), ensure_ascii=False, sort_keys=True).encode("utf-8"))
-    h.update(vectors.astype("float16").tobytes())
     return h.hexdigest()
 
 
@@ -58,7 +74,7 @@ def plan_upload(issue_dates, out_dir: Path, model: str, bucket: str, index: str,
         if len(chunks) != len(vectors):
             warnings.append(f"{date}: {len(chunks)} chunks but {len(vectors)} vectors, skipped")
             continue
-        digest = _issue_hash(chunks, vectors)
+        digest = _issue_hash(chunks, model)
         record = _read_record(record_path(out_dir, bucket, index, date))
         if record and record["hash"] == digest and not force:
             continue
@@ -75,7 +91,7 @@ def total(plans: list[IssuePlan]) -> Estimate:
     return result
 
 
-def _write_record(path: Path, keys: list[str], digest: str) -> None:
+def _write_record(path: Path, keys: list[str], digest: str | None) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(path.name + ".tmp")
     tmp.write_text(json.dumps({"keys": keys, "hash": digest}), encoding="utf-8")
@@ -86,17 +102,28 @@ def upload(plans: list[IssuePlan], out_dir: Path, model: str, client, bucket: st
            on_result: Callable[[int, int, str, int], None] | None = None) -> int:
     sent = 0
     for i, plan in enumerate(plans, 1):
-        chunks, vectors = _load(out_dir, model, plan.issue_date)
-        rec_path = record_path(out_dir, bucket, index, plan.issue_date)
-        previous = _read_record(rec_path)
-        stale = sorted(set(previous["keys"]) - set(plan.keys)) if previous else []
-        items = [(c["chunk_id"], vectors[j].tolist(), chunk_metadata(c))
-                 for j, c in enumerate(chunks)]
-        put_vectors(client, bucket, index, items)
-        if stale:
-            delete_keys(client, bucket, index, stale)
-        _write_record(rec_path, plan.keys, plan.hash)
-        sent += len(items)
+        try:
+            sent += _upload_issue(plan, out_dir, model, client, bucket, index)
+        except BaseException as e:
+            raise UploadStopped(plan.issue_date, i - 1, len(plans), e) from e
         if on_result:
-            on_result(i, len(plans), plan.issue_date, len(items))
+            on_result(i, len(plans), plan.issue_date, len(plan.keys))
     return sent
+
+
+def _upload_issue(plan: IssuePlan, out_dir: Path, model: str, client, bucket: str, index: str) -> int:
+    chunks, vectors = _load(out_dir, model, plan.issue_date)
+    rec_path = record_path(out_dir, bucket, index, plan.issue_date)
+    previous = _read_record(rec_path)
+    previous_keys = set(previous["keys"]) if previous else set()
+    # Pending record first: if this upload dies part-way, the next run still
+    # knows every key that may exist in the index and can delete the stale ones.
+    _write_record(rec_path, sorted(previous_keys | set(plan.keys)), None)
+    stale = sorted(previous_keys - set(plan.keys))
+    items = [(c["chunk_id"], vectors[j].tolist(), chunk_metadata(c))
+             for j, c in enumerate(chunks)]
+    put_vectors(client, bucket, index, items)
+    if stale:
+        delete_keys(client, bucket, index, stale)
+    _write_record(rec_path, plan.keys, plan.hash)
+    return len(items)

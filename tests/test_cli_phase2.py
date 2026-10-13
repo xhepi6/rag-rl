@@ -109,3 +109,41 @@ def test_compat_without_key(tmp_path, capsys, monkeypatch):
     _issue(tmp_path, "1981-04-01", ["x" * 300])
     assert _run(["compat"], tmp_path) == 2
     assert "OPENROUTER_API_KEY" in capsys.readouterr().out
+
+
+def test_upload_error_prints_clear_message(tmp_path, capsys):
+    _issue(tmp_path, "1981-04-01", ["Tito"])
+    _issue(tmp_path, "1981-04-02", ["Kosova"])
+    _run(["embed"], tmp_path, embedder=FakeEmbedder())
+    client = FakeS3Vectors()
+    create_index(client, B, I)
+    from tests.fakes import client_error
+    client.fail_next = [None, client_error("AccessDeniedException")]
+    code = _run(["upload", "--model", "fake", "--yes"], tmp_path, client=client)
+    out = capsys.readouterr().out
+    assert code == 1
+    assert "Stopped at 1981-04-02" in out
+    assert "AccessDeniedException" in out
+    assert "1/2 issues uploaded" in out
+    assert "re-run" in out
+
+
+def test_upload_interrupt_exits_130(tmp_path, capsys):
+    _issue(tmp_path, "1981-04-01", ["Tito"])
+    _run(["embed"], tmp_path, embedder=FakeEmbedder())
+    client = FakeS3Vectors()
+    create_index(client, B, I)
+    client.fail_next = [KeyboardInterrupt()]
+    assert _run(["upload", "--model", "fake", "--yes"], tmp_path, client=client) == 130
+    assert "re-run" in capsys.readouterr().out
+
+
+def test_real_aws_client_is_blocked_in_tests():
+    import pytest
+    import pipeline.cli as cli
+    import pipeline.vectors as vectors
+
+    with pytest.raises(RuntimeError, match="blocked"):
+        vectors.make_client("us-east-1")
+    with pytest.raises(RuntimeError, match="blocked"):
+        cli._default_client()
