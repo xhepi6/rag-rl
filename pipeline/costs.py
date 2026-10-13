@@ -36,4 +36,4 @@ class Estimate:
 
     def format(self) -> str:
         return (f"{self.vectors:,} vectors, {self.gb:.2f} GB logical: "
-                f"upload ≈ ${self.put_usd:.2f} once, storage ≈ ${self.storage_usd_month:.2f}/month")
+                f"upload ~ ${self.put_usd:.2f} once, storage ~ ${self.storage_usd_month:.2f}/month")

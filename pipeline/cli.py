@@ -2,6 +2,10 @@
 
   uv run python -m pipeline.cli process --source D:/rilindja --years 1981
   uv run python -m pipeline.cli report
+  uv run python -m pipeline.cli embed --years 1981
+  uv run python -m pipeline.cli fts --years 1981
+  uv run python -m pipeline.cli upload --years 1981        # dry run; --yes to upload
+  uv run python -m pipeline.cli search "Tito" --backend fts
 """
 
 import argparse
@@ -11,10 +15,16 @@ import time
 from collections import Counter
 from pathlib import Path
 
+from pipeline.compat import PASS_THRESHOLD, compare, sample_texts
+from pipeline.embed import embed_issues, processed_issue_dates
+from pipeline.fts import build as build_fts, fts_path, search as fts_search
 from pipeline.process import run
 from pipeline.report import format_table, summarize
+from pipeline.settings import get_settings
 from pipeline.sources import find_sources
 from pipeline.store import manifest_path, read_manifest
+from pipeline.upload import plan_upload, total, upload
+from pipeline.vectors import create_index, index_exists, make_client, query, year_filter
 
 DEFAULT_OUT = Path(__file__).resolve().parent.parent / "data"
 DEFAULT_WORKERS = max(1, (os.cpu_count() or 2) - 2)
@@ -34,6 +44,39 @@ def build_parser() -> argparse.ArgumentParser:
 
     r = sub.add_parser("report", help="Summarize the manifest per year")
     r.add_argument("--out", default=str(DEFAULT_OUT))
+
+    e = sub.add_parser("embed", help="Embed processed issues with bge-m3 on the local GPU")
+    e.add_argument("--out", default=str(DEFAULT_OUT))
+    e.add_argument("--years", type=int, nargs="+")
+    e.add_argument("--force", action="store_true")
+    e.add_argument("--batch-size", type=int, default=64)
+
+    c = sub.add_parser("compat", help="Compare local and OpenRouter bge-m3 vectors")
+    c.add_argument("--out", default=str(DEFAULT_OUT))
+    c.add_argument("--n", type=int, default=20)
+
+    f = sub.add_parser("fts", help="Build the SQLite FTS5 keyword index")
+    f.add_argument("--out", default=str(DEFAULT_OUT))
+    f.add_argument("--years", type=int, nargs="+")
+
+    u = sub.add_parser("upload", help="Upload embeddings to S3 Vectors (dry run unless --yes)")
+    u.add_argument("--out", default=str(DEFAULT_OUT))
+    u.add_argument("--years", type=int, nargs="+")
+    u.add_argument("--model", default="bge-m3", help=argparse.SUPPRESS)
+    u.add_argument("--yes", action="store_true", help="Actually upload (costs money)")
+    u.add_argument("--create-index", action="store_true", help="Create bucket/index if missing")
+    u.add_argument("--max-vectors", type=int, default=500_000)
+    u.add_argument("--max-cost-usd", type=float, default=1.00, help="Cap on the upload (PUT) cost")
+    u.add_argument("--force", action="store_true", help="Re-upload even if unchanged")
+
+    s = sub.add_parser("search", help="Search the keyword index or S3 Vectors")
+    s.add_argument("query")
+    s.add_argument("--out", default=str(DEFAULT_OUT))
+    s.add_argument("--backend", choices=["fts", "vectors"], default="fts")
+    s.add_argument("--embedder", choices=["local", "openrouter"], default="local")
+    s.add_argument("--year-from", type=int)
+    s.add_argument("--year-to", type=int)
+    s.add_argument("--limit", type=int, default=10)
     return parser
 
 
@@ -90,16 +133,159 @@ def cmd_report(args) -> int:
     return 0
 
 
-def main(argv: list[str] | None = None) -> int:
+def _default_client():
+    return make_client(get_settings().aws_region)
+
+
+def _default_embedder(kind: str):
+    from pipeline.embed import LocalBgeM3, OpenRouterBgeM3
+
+    if kind == "openrouter":
+        settings = get_settings()
+        if not settings.openrouter_api_key:
+            raise SystemExit("OPENROUTER_API_KEY is not set (env or .env)")
+        return OpenRouterBgeM3(settings.openrouter_api_key, settings.openrouter_base_url)
+    return LocalBgeM3()
+
+
+def _years(args):
+    return set(args.years) if getattr(args, "years", None) else None
+
+
+def cmd_embed(args, embedder_factory) -> int:
+    out = Path(args.out)
+    dates = processed_issue_dates(out, _years(args))
+    if not dates:
+        print("No processed issues matched. Run `process` first.")
+        return 0
+    embedder = embedder_factory("local")
+    if hasattr(embedder, "batch_size"):
+        embedder.batch_size = args.batch_size
+    started = time.perf_counter()
+    chunks_done = 0
+
+    def progress(i, total_, date, n, secs):
+        nonlocal chunks_done
+        chunks_done += n
+        rate = chunks_done / max(time.perf_counter() - started, 1e-9)
+        print(f"[{i}/{total_}] {date} {n} chunks {secs}s ({rate:.0f} chunks/s)", flush=True)
+
+    done = embed_issues(dates, out, embedder, force=args.force, on_result=progress)
+    print(f"\nEmbedded {done} issues ({chunks_done:,} chunks) in {time.perf_counter() - started:.0f}s; "
+          f"{len(dates) - done} already up to date")
+    return 0
+
+
+def cmd_compat(args, embedder_factory) -> int:
+    settings = get_settings()
+    if not settings.openrouter_api_key:
+        print("OPENROUTER_API_KEY is not set. Add it to .env, then re-run `compat`.")
+        return 2
+    texts = sample_texts(Path(args.out), n=args.n)
+    if not texts:
+        print("No processed chunks to sample. Run `process` first.")
+        return 1
+    result = compare(embedder_factory("local"), embedder_factory("openrouter"), texts)
+    verdict = "PASS" if result["min"] >= PASS_THRESHOLD else "FAIL"
+    print(f"{verdict}: {result['n']} texts, cosine min={result['min']:.4f} "
+          f"mean={result['mean']:.4f} (threshold {PASS_THRESHOLD})")
+    return 0 if verdict == "PASS" else 1
+
+
+def cmd_fts(args) -> int:
+    out = Path(args.out)
+    dates = processed_issue_dates(out, _years(args))
+    started = time.perf_counter()
+    rows = build_fts(out, dates)
+    size_mb = fts_path(out).stat().st_size / 1e6
+    print(f"Indexed {rows:,} chunks from {len(dates)} issues in {time.perf_counter() - started:.0f}s "
+          f"({size_mb:.0f} MB at {fts_path(out)})")
+    return 0
+
+
+def cmd_upload(args, client_factory) -> int:
+    out = Path(args.out)
+    settings = get_settings()
+    bucket, index = settings.vector_bucket, settings.vector_index
+    dates = processed_issue_dates(out, _years(args))
+    plans, warnings = plan_upload(dates, out, args.model, bucket, index, force=args.force)
+    for w in warnings[:20]:
+        print(f"warning: {w}")
+    if len(warnings) > 20:
+        print(f"warning: … and {len(warnings) - 20} more")
+    estimate = total(plans)
+    print(f"Target: s3vectors://{bucket}/{index} ({settings.aws_region})")
+    print(f"To upload: {len(plans)} issues, {estimate.format()}")
+    if not plans:
+        print("Nothing to upload.")
+        return 0
+    if not args.yes:
+        print("DRY RUN: nothing was sent to AWS. Add --yes to upload.")
+        return 0
+    if estimate.vectors > args.max_vectors:
+        print(f"Refusing: {estimate.vectors:,} vectors exceeds the cap --max-vectors {args.max_vectors:,}")
+        return 1
+    if estimate.put_usd > args.max_cost_usd:
+        print(f"Refusing: upload ~ ${estimate.put_usd:.2f} exceeds the cap --max-cost-usd {args.max_cost_usd:.2f}")
+        return 1
+
+    client = client_factory()
+    if not index_exists(client, bucket, index):
+        if not args.create_index:
+            print(f"Index {bucket}/{index} does not exist. Re-run with --create-index to create it.")
+            return 1
+        create_index(client, bucket, index)
+        print(f"Created {bucket}/{index}")
+
+    def progress(i, total_, date, n):
+        print(f"[{i}/{total_}] {date} {n} vectors", flush=True)
+
+    sent = upload(plans, out, args.model, client, bucket, index, on_result=progress)
+    print(f"\nUploaded {sent:,} vectors.")
+    return 0
+
+
+def cmd_search(args, client_factory, embedder_factory) -> int:
+    out = Path(args.out)
+    if args.backend == "fts":
+        hits = fts_search(fts_path(out), args.query, args.year_from, args.year_to, args.limit)
+        rows = [(h["issue_date"], h["page"], h["score"], h["text"]) for h in hits]
+    else:
+        settings = get_settings()
+        vector = embedder_factory(args.embedder).encode([args.query])[0].tolist()
+        hits = query(client_factory(), settings.vector_bucket, settings.vector_index, vector,
+                     args.limit, year_filter(args.year_from, args.year_to))
+        rows = [(h["metadata"].get("issue_date"), h["metadata"].get("page"), h["distance"],
+                 h["metadata"].get("text", "")) for h in hits]
+    if not rows:
+        print("No results.")
+    for i, (date, page, score, text) in enumerate(rows, 1):
+        snippet = text.replace("\n", " ")[:160]
+        print(f"{i}. [{date} p.{page}] {score:.4f}  {snippet}")
+    return 0
+
+
+def main(argv: list[str] | None = None, *, client_factory=None, embedder_factory=None) -> int:
     # Redirected output on Windows is cp1252: never crash on a character it lacks.
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(errors="replace")
     args = build_parser().parse_args(argv)
+    client_factory = client_factory or _default_client
+    embedder_factory = embedder_factory or _default_embedder
     if args.command == "process":
         return cmd_process(args)
-    return cmd_report(args)
-
+    if args.command == "report":
+        return cmd_report(args)
+    if args.command == "embed":
+        return cmd_embed(args, embedder_factory)
+    if args.command == "compat":
+        return cmd_compat(args, embedder_factory)
+    if args.command == "fts":
+        return cmd_fts(args)
+    if args.command == "upload":
+        return cmd_upload(args, client_factory)
+    return cmd_search(args, client_factory, embedder_factory)
 
 if __name__ == "__main__":
     raise SystemExit(main())

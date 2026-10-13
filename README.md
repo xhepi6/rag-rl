@@ -42,13 +42,22 @@ uv run pytest
 Re-running `process` skips issues already done and retries errors. `--force` redoes everything, `--limit N` processes only N issues, `--workers N` sets parallelism (default: CPU threads − 2).
 
 
+### Embedding, keyword index and S3 Vectors
+
 ```bash
-# Start Qdrant, embed, and search
-docker compose up -d qdrant
-uv run python scripts/embed_and_store.py
-uv run python scripts/search.py "Tito"
-uv run python scripts/search.py "Kosovë" --date-from 1980-01-01
+uv run python -m pipeline.cli embed --years 1981          # bge-m3 on the local GPU -> data/embeddings/
+uv run python -m pipeline.cli fts --years 1981            # SQLite FTS5 -> data/fts.sqlite
+uv run python -m pipeline.cli search "Tito" --backend fts
+uv run python -m pipeline.cli compat                      # needs OPENROUTER_API_KEY in .env
+
+# S3 Vectors: dry run by default - prints vectors, GB and cost, sends nothing
+uv run python -m pipeline.cli upload --years 1981
+# Real upload (costs money): needs --yes; capped by --max-vectors and --max-cost-usd
+uv run python -m pipeline.cli upload --years 1981 --yes --create-index
+uv run python -m pipeline.cli search "Tito" --backend vectors
 ```
+
+The legacy Qdrant path (`scripts/embed_and_store.py`) still backs the current app until Phase 3 switches it to S3 Vectors.
 
 ## Running the app
 

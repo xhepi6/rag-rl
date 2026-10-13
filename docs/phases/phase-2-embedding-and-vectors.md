@@ -28,3 +28,24 @@ Creating the vector bucket and index in AWS.
 ## Issues touched
 
 #12 (incremental upload design), #27 (ColBERT stays local-only; noted), #20 (model fixed to bge-m3 for now)
+
+## Results (local, 2026-10-13 — no AWS calls made)
+
+Full Phase 1 extraction: 8,016 PDFs read in 11 min → 7,823 usable issues, 133,180 pages, **6,415,954 chunks**, 1.3 GB. Anomalies: 1987 (177 empty files), 1978 (16 issues without text layer).
+
+| Measure | 1981 | Full corpus (projected from 1981) |
+|---|---|---|
+| Chunks | 324,752 | 6.42 M |
+| GPU embedding (RTX 3060 Ti, fp16, batch 64) | 21.5 min, ~251 chunks/s | ~7 h |
+| Embeddings on disk (float16) | 636 MB | ~12.6 GB |
+| FTS5 keyword index | 177 MB, 33 s | ~3.5 GB |
+| S3 Vectors logical size (dry run) | 1.36 GB | ~27 GB |
+| S3 Vectors upload (one-off) | **$0.27** | ~$5.40 |
+| S3 Vectors storage | **$0.08/month** | ~$1.60/month |
+
+Quality spot checks:
+- FTS: "Podujeva" returns headlines naming Podujeva; "Tito" returns poems/tributes (exact-term matching works, diacritics folded).
+- Dense (numpy over 1981 vectors): "demonstratat e studentëve në Prishtinë" → 1981-04-07 p.2 "Pas demonstratës së parë të studentëve në Prishtinë…" (cosine 0.77). English queries partly work cross-lingually.
+- Chunks are short fragments (v1 chunking) — confirms Phase 4 block merging is the main quality and cost lever (fewer, longer chunks → smaller index, better context).
+
+Pending (needs user approval / API key): OpenRouter compatibility check, creating the vector bucket/index, the 1981 sample upload, and a live query.
