@@ -1,11 +1,13 @@
 """LLM generation layer using OpenRouter (OpenAI-compatible API)."""
 
 import httpx
-from fastapi import HTTPException
 
 from app.config import Settings
+from app.errors import ServiceError
 from app.models import SearchResponse, Source
-from app.retrieval import RetrievalResult
+from app.retrieval import Hit
+
+NO_SOURCES = "Nuk u gjetën burime relevante për këtë pyetje."
 
 SYSTEM_PROMPT = """\
 You are a research assistant for the Rilindja newspaper archive (1945-1990), \
@@ -19,74 +21,44 @@ RULES:
 5. Përgjigju GJITHMONË në shqip."""
 
 
-def _build_user_message(query: str, results: list[RetrievalResult]) -> str:
-    source_blocks = []
-    for i, r in enumerate(results, 1):
-        source_blocks.append(
-            f"[{i}] Date: {r.issue_date} | Page: {r.page}\n{r.text_clean}"
-        )
-    sources_text = "\n---\n".join(source_blocks)
+def _build_user_message(query: str, hits: list[Hit]) -> str:
+    blocks = [f"[{i}] Date: {h.issue_date} | Page: {h.page}\n{h.text}" for i, h in enumerate(hits, 1)]
+    sources_text = "\n---\n".join(blocks)
     return f"SOURCES:\n---\n{sources_text}\n---\n\nQUESTION: {query}"
 
 
-def _build_sources(results: list[RetrievalResult]) -> list[Source]:
-    return [
-        Source(
-            date=r.issue_date,
-            page=r.page,
-            text_excerpt=r.text_clean,
-            score=r.score,
-        )
-        for r in results
-    ]
+def _build_sources(hits: list[Hit]) -> list[Source]:
+    return [Source(rank=i, date=h.issue_date, page=h.page, text_excerpt=h.text, score=h.score)
+            for i, h in enumerate(hits, 1)]
 
 
-async def generate(
-    query: str, results: list[RetrievalResult], settings: Settings
-) -> SearchResponse:
-    if not results:
-        return SearchResponse(
-            answer="Nuk u gjetën burime relevante për këtë pyetje.",
-            sources=[],
-            query=query,
-        )
+async def generate(query: str, hits: list[Hit], settings: Settings,
+                   transport: httpx.AsyncBaseTransport | None = None) -> SearchResponse:
+    if not hits:
+        return SearchResponse(answer=NO_SOURCES, sources=[], query=query)
+    if not settings.openrouter_api_key:
+        raise ServiceError(503, "answers are not configured (missing OpenRouter key)")
 
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT},
-        {"role": "user", "content": _build_user_message(query, results)},
+        {"role": "user", "content": _build_user_message(query, hits)},
     ]
-
-    async with httpx.AsyncClient(timeout=60.0) as client:
-        try:
+    try:
+        async with httpx.AsyncClient(base_url=settings.openrouter_base_url,
+                                     timeout=settings.llm_timeout, transport=transport) as client:
             resp = await client.post(
-                f"{settings.llm_base_url}/chat/completions",
-                headers={
-                    "Authorization": f"Bearer {settings.openrouter_api_key}",
-                    "Content-Type": "application/json",
-                },
-                json={
-                    "model": settings.llm_model,
-                    "messages": messages,
-                    "max_tokens": settings.llm_max_tokens,
-                    "temperature": 0,
-                },
+                "/chat/completions",
+                headers={"Authorization": f"Bearer {settings.openrouter_api_key}"},
+                json={"model": settings.llm_model, "messages": messages,
+                      "max_tokens": settings.llm_max_tokens, "temperature": 0},
             )
-            resp.raise_for_status()
-        except httpx.HTTPStatusError as e:
-            raise HTTPException(
-                status_code=502,
-                detail=f"LLM API error: {e.response.status_code} {e.response.text[:200]}",
-            )
-        except httpx.RequestError as e:
-            raise HTTPException(
-                status_code=502, detail=f"LLM API connection error: {e}"
-            )
+    except httpx.HTTPError:
+        raise ServiceError(502, "answer service unreachable") from None
+    if resp.status_code != 200:
+        raise ServiceError(502, f"answer service error ({resp.status_code})")
+    try:
+        answer = resp.json()["choices"][0]["message"]["content"]
+    except (ValueError, KeyError, IndexError, TypeError):
+        raise ServiceError(502, "answer service returned an unexpected response") from None
 
-    data = resp.json()
-    answer = data["choices"][0]["message"]["content"]
-
-    return SearchResponse(
-        answer=answer,
-        sources=_build_sources(results),
-        query=query,
-    )
+    return SearchResponse(answer=answer, sources=_build_sources(hits), query=query)
