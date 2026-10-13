@@ -1,0 +1,420 @@
+[
+ {
+  "id": "bosna-nashua",
+  "question": "Me çfarë rezultati e mundi Bosna kampionin e Holandës Nashua?",
+  "type": "event",
+  "answers": [
+   {
+    "issue_date": "1981-02-07",
+    "page": 20
+   }
+  ]
+ },
+ {
+  "id": "libi-punetoret",
+  "question": "Si e kalojnë kohën e lirë punëtorët nga Kosova që punojnë larg në Libi dhe çfarë bëjnë me paratë e kursyera?",
+  "type": "paraphrase",
+  "answers": [
+   {
+    "issue_date": "1981-02-08",
+    "page": 8
+   }
+  ]
+ },
+ {
+  "id": "regan-cun",
+  "question": "Vizita e Çun Du Hvanit te Regani në Uashington",
+  "type": "entity",
+  "answers": [
+   {
+    "issue_date": "1981-02-09",
+    "page": 13
+   }
+  ]
+ },
+ {
+  "id": "gromiko-heig",
+  "question": "Letra e Gromikos për Heigun për lirimin e pengjeve",
+  "type": "entity",
+  "answers": [
+   {
+    "issue_date": "1981-02-13",
+    "page": 3
+   }
+  ]
+ },
+ {
+  "id": "srzentiq-marreveshjet",
+  "question": "Vojo Sërzentiqi për marrëveshjet vetëqeverisëse në punën e bashkuar",
+  "type": "entity",
+  "answers": [
+   {
+    "issue_date": "1981-02-16",
+    "page": 4
+   }
+  ]
+ },
+ {
+  "id": "hasan-prishtina-memorandumi",
+  "question": "Memorandumi prej 14 pikash i Hasan Prishtinës",
+  "type": "entity",
+  "answers": [
+   {
+    "issue_date": "1981-02-20",
+    "page": 11
+   }
+  ]
+ },
+ {
+  "id": "ferizaj-kryengritesit",
+  "question": "Kur e çliruan kryengritësit Ferizajn dhe kush erdhi në pushtet në Stamboll?",
+  "type": "event",
+  "answers": [
+   {
+    "issue_date": "1981-02-20",
+    "page": 11
+   }
+  ]
+ },
+ {
+  "id": "palm-bic-gjoba",
+  "question": "Ku mund të përfundojë në burg një burrë që ecën me gjoks zhveshur larg plazhit?",
+  "type": "paraphrase",
+  "answers": [
+   {
+    "issue_date": "1981-02-22",
+    "page": 3
+   }
+  ]
+ },
+ {
+  "id": "turniri-prishtina-buduqnost",
+  "question": "Turniri i futbollit ku morën pjesë Prishtina, Buduqnosti, Liria dhe Zvezda",
+  "type": "event",
+  "answers": [
+   {
+    "issue_date": "1981-03-03",
+    "page": 8
+   }
+  ]
+ },
+ {
+  "id": "qosja-mbretereshe",
+  "question": "Drama e Qosjes me mbretëreshën dhe monologjet e Melihates",
+  "type": "entity",
+  "answers": [
+   {
+    "issue_date": "1981-03-21",
+    "page": 12
+   }
+  ]
+ },
+ {
+  "id": "te-rinjte-bullgaria",
+  "question": "Ndeshja e futbollistëve të rinj të Jugosllavisë me Bullgarinë që përfundoi baras",
+  "type": "event",
+  "answers": [
+   {
+    "issue_date": "1981-03-26",
+    "page": 16
+   }
+  ]
+ },
+ {
+  "id": "1-prilli-emisioni",
+  "question": "Emisioni për fëmijë kushtuar 1 prillit, Ditës së aksioneve punuese, autor Metush Shkodra",
+  "type": "entity",
+  "answers": [
+   {
+    "issue_date": "1981-03-31",
+    "page": 20
+   }
+  ]
+ },
+ {
+  "id": "zyrefaja-partizane",
+  "question": "Zyrefaja dhe shoqet që thurnin fanella e çarapë për partizanë",
+  "type": "entity",
+  "answers": [
+   {
+    "issue_date": "1981-04-04",
+    "page": 16
+   }
+  ]
+ },
+ {
+  "id": "njesite-si",
+  "question": "Pse mjekët duhet të fillojnë të përdorin njësi të reja matëse për analizat e gjakut?",
+  "type": "paraphrase",
+  "answers": [
+   {
+    "issue_date": "1981-04-20",
+    "page": 13
+   }
+  ]
+ },
+ {
+  "id": "provimi-shoferit",
+  "question": "Çfarë ndryshon në rregullat e reja për marrjen e lejes së shoferit?",
+  "type": "paraphrase",
+  "answers": [
+   {
+    "issue_date": "1981-05-10",
+    "page": 11
+   }
+  ]
+ },
+ {
+  "id": "spiune-shqiperi",
+  "question": "Kujtimet e një gruaje të burgosur në Shqipëri me akuzën se ishte spiune jugosllave",
+  "type": "paraphrase",
+  "answers": [
+   {
+    "issue_date": "1981-06-18",
+    "page": 9
+   }
+  ]
+ },
+ {
+  "id": "universiteti-demonstratat",
+  "question": "Si u gjykuan demonstratat armiqësore në Universitetin e Prishtinës nga studentët dhe punonjësit?",
+  "type": "event",
+  "answers": [
+   {
+    "issue_date": "1981-06-27",
+    "page": 4
+   }
+  ]
+ },
+ {
+  "id": "demi-terbuar",
+  "question": "Filmi Demi i tërbuar i Martin Skorsezit dhe Robert de Niro fitojnë shpërblimet në Hollivud",
+  "type": "entity",
+  "answers": [
+   {
+    "issue_date": "1981-08-03",
+    "page": 11
+   }
+  ]
+ },
+ {
+  "id": "dobrusha-gjilan",
+  "question": "Konkursi për rregullimin e lumit Dobrusha në Gjilan",
+  "type": "entity",
+  "answers": [
+   {
+    "issue_date": "1981-08-19",
+    "page": 18
+   }
+  ]
+ },
+ {
+  "id": "volejboll-varna",
+  "question": "Përgatitjet e volejbollistëve jugosllavë për kampionatin evropian në Varnë",
+  "type": "event",
+  "answers": [
+   {
+    "issue_date": "1981-08-20",
+    "page": 17
+   }
+  ]
+ },
+ {
+  "id": "vokrri-duboqica",
+  "question": "Vokrri shënon gol në ndeshjen Prishtina - Duboçica",
+  "type": "entity",
+  "answers": [
+   {
+    "issue_date": "1981-08-31",
+    "page": 12
+   }
+  ]
+ },
+ {
+  "id": "tito-havana",
+  "question": "Çfarë mbrojti Tito në Samitin e Havanës për Lindjen e Afërme dhe Afrikën?",
+  "type": "event",
+  "answers": [
+   {
+    "issue_date": "1981-09-03",
+    "page": 16
+   }
+  ]
+ },
+ {
+  "id": "shteti-palestinez",
+  "question": "A mund të jetojnë bashkë çifutët, të krishterët dhe myslimanët në një shtet të ri palestinez?",
+  "type": "paraphrase",
+  "answers": [
+   {
+    "issue_date": "1981-11-01",
+    "page": 5
+   }
+  ]
+ },
+ {
+  "id": "tucoviq",
+  "question": "Dimitrije Tucoviq dhe socialdemokracia serbe, lufta kundër luftës",
+  "type": "entity",
+  "answers": [
+   {
+    "issue_date": "1981-11-07",
+    "page": 18
+   }
+  ]
+ },
+ {
+  "id": "prishtina-beograd-0-2",
+  "question": "Prishtina humbi 0:2 në Beograd pas një goli të pësuar herët",
+  "type": "event",
+  "answers": [
+   {
+    "issue_date": "1981-11-10",
+    "page": 15
+   }
+  ]
+ },
+ {
+  "id": "protekcionizmi-kosova",
+  "question": "Pse Kosova duhet të zhvillohet më shpejt se pjesa tjetër e vendit në kohë krize energjetike dhe proteksionizmi?",
+  "type": "paraphrase",
+  "answers": [
+   {
+    "issue_date": "1981-11-11",
+    "page": 7
+   }
+  ]
+ },
+ {
+  "id": "artisti-autodidakt",
+  "question": "Loja e Rugovës, Motive kosovare dhe maskat e një artisti autodidakt",
+  "type": "entity",
+  "answers": [
+   {
+    "issue_date": "1981-11-14",
+    "page": 12
+   }
+  ]
+ },
+ {
+  "id": "bora-shale",
+  "question": "Bora një metër e lartë në rajonin e Shalës në komunën e Mitrovicës",
+  "type": "event",
+  "answers": [
+   {
+    "issue_date": "1981-11-17",
+    "page": 6
+   }
+  ]
+ },
+ {
+  "id": "boks-montreal",
+  "question": "Kupa e dytë botërore në boks në Montreal dhe kubanezët",
+  "type": "event",
+  "answers": [
+   {
+    "issue_date": "1981-11-20",
+    "page": 17
+   }
+  ]
+ },
+ {
+  "id": "buxheti-ushtarak",
+  "question": "Sa para shtesë kërkoi Amerika për divizione të blinduara dhe aeroplanmbajtëse të reja?",
+  "type": "paraphrase",
+  "answers": [
+   {
+    "issue_date": "1981-11-24",
+    "page": 15
+   }
+  ]
+ },
+ {
+  "id": "plani-saudit",
+  "question": "Plani saudit për paqe me shtet palestinez dhe Jerusalemin kryeqytet",
+  "type": "entity",
+  "answers": [
+   {
+    "issue_date": "1981-11-25",
+    "page": 3
+   }
+  ]
+ },
+ {
+  "id": "statuti-lkj",
+  "question": "Diskutimet për ndryshimet statutare të LKJ dhe strukturën sociale klasore",
+  "type": "event",
+  "answers": [
+   {
+    "issue_date": "1981-12-21",
+    "page": 4
+   }
+  ]
+ },
+ {
+  "id": "hendboll-baja-mare",
+  "question": "Kampionati i Ballkanit në hendboll në Baja Mare ku fitoi Rumania",
+  "type": "event",
+  "answers": [
+   {
+    "issue_date": "1981-12-22",
+    "page": 19
+   }
+  ]
+ },
+ {
+  "id": "erendira-ulisesi",
+  "question": "Erendira dhe Ulisesi, tregimi me mintanin e artë",
+  "type": "entity",
+  "answers": [
+   {
+    "issue_date": "1981-02-03",
+    "page": 11
+   }
+  ]
+ },
+ {
+  "id": "djali-jemen",
+  "question": "Tregimi për plakun që priste djalin të kthehej nga Jemeni, ku ishte sëmurë nga malarja",
+  "type": "paraphrase",
+  "answers": [
+   {
+    "issue_date": "1981-03-17",
+    "page": 15
+   }
+  ]
+ },
+ {
+  "id": "prizren-drejtore",
+  "question": "Shaka se pse në Prizren asnjë grua nuk është drejtoreshë",
+  "type": "paraphrase",
+  "answers": [
+   {
+    "issue_date": "1981-02-14",
+    "page": 19
+   }
+  ]
+ },
+ {
+  "id": "arcarovi-lulet",
+  "question": "Arçarovi propozon që banorët të mbjellin trëndafila në oborr",
+  "type": "entity",
+  "answers": [
+   {
+    "issue_date": "1981-03-01",
+    "page": 11
+   }
+  ]
+ },
+ {
+  "id": "familjarizmi-kuadrot",
+  "question": "Familjarizmi dhe keqpërdorimet në politikën e kuadrove si shkak i pakënaqësisë pas demonstratave",
+  "type": "event",
+  "answers": [
+   {
+    "issue_date": "1981-05-24",
+    "page": 7
+   }
+  ]
+ }
+]
