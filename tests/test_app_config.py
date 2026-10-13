@@ -33,3 +33,12 @@ def test_env_file_extra_keys_ignored(tmp_path, monkeypatch):
 def test_env_example_matches_default_llm():
     text = (REPO_ROOT / ".env.example").read_text(encoding="utf-8")
     assert "LLM_MODEL=google/gemini-2.5-flash" in text
+
+
+def test_limits_cannot_be_disabled():
+    import pytest
+    from pydantic import ValidationError
+
+    for field in ("rate_limit_per_minute", "daily_question_cap"):
+        with pytest.raises(ValidationError):
+            Settings(_env_file=None, **{field: 0})

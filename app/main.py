@@ -1,53 +1,72 @@
-"""FastAPI backend for the Rilindja RAG system."""
+"""FastAPI backend for the Rilindja RAG system. No model in RAM: see docs/phases/phase-3."""
 
-from contextlib import asynccontextmanager
+import logging
+import threading
 
-from fastapi import FastAPI
-from qdrant_client import QdrantClient
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 
-from app.config import get_settings
+from app.config import Settings, get_settings
+from app.embedding import embed_query
+from app.errors import ServiceError
 from app.generation import generate
+from app.limits import DailyCap, RateLimiter, client_ip
 from app.models import HealthResponse, SearchRequest, SearchResponse
-from app.retrieval import COLLECTION, load_embedding_model, retrieve
+from app.retrieval import retrieve
+from pipeline import vectors
+
+log = logging.getLogger(__name__)
 
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    settings = get_settings()
-    app.state.settings = settings
-    print("Loading bge-m3 embedding model...")
-    app.state.model = load_embedding_model()
-    print("Connecting to Qdrant...")
-    app.state.qdrant = QdrantClient(
-        url=settings.qdrant_url, check_compatibility=False
-    )
-    print("Ready.")
-    yield
-    app.state.qdrant.close()
+def create_app(settings: Settings | None = None, client_factory=None, embed=embed_query,
+               llm_transport=None) -> FastAPI:
+    settings = settings or get_settings()
+    client_factory = client_factory or (lambda: vectors.make_client(settings.aws_region))
+    app = FastAPI(title="Rilindja RAG")
+    limiter = RateLimiter(settings.rate_limit_per_minute)
+    cap = DailyCap(settings.daily_question_cap)
+    client_lock = threading.Lock()
+    state = {"client": None}
+
+    def s3_client():
+        with client_lock:
+            if state["client"] is None:
+                state["client"] = client_factory()
+            return state["client"]
+
+    @app.exception_handler(ServiceError)
+    async def _service_error(request: Request, exc: ServiceError):
+        return JSONResponse(status_code=exc.status, content={"detail": exc.detail})
+
+    @app.get("/health", response_model=HealthResponse)
+    def health():
+        # Liveness only: no AWS or OpenRouter call, so health checks cost nothing.
+        fts = settings.fts_path
+        return HealthResponse(
+            status="ok",
+            vector_index=settings.vector_index,
+            keyword_index=bool(fts and fts.is_file()),
+            llm_configured=bool(settings.openrouter_api_key),
+            questions_today=cap.count,
+            daily_cap=cap.cap,
+        )
+
+    @app.post("/search", response_model=SearchResponse)
+    async def search(body: SearchRequest, request: Request):
+        if not settings.openrouter_api_key:
+            raise ServiceError(503, "search is not configured (missing OpenRouter key)")
+        if not limiter.allow(client_ip(request)):
+            raise ServiceError(429, "too many questions, try again in a minute")
+        if not cap.take():
+            raise ServiceError(429, "the daily question limit is reached, try again tomorrow")
+        log.info("question %d/%d today", cap.count, cap.cap)
+        hits = await retrieve(body.query, mode=body.mode, limit=body.limit,
+                              year_from=body.year_from, year_to=body.year_to,
+                              settings=settings, client=s3_client() if body.mode != "keyword" else None,
+                              embed=embed)
+        return await generate(body.query, hits, settings, transport=llm_transport)
+
+    return app
 
 
-app = FastAPI(title="Rilindja RAG", lifespan=lifespan)
-
-
-@app.get("/health", response_model=HealthResponse)
-def health():
-    count = app.state.qdrant.count(COLLECTION).count
-    return HealthResponse(
-        status="ok",
-        collection=COLLECTION,
-        points_count=count,
-    )
-
-
-@app.post("/search", response_model=SearchResponse)
-async def search(request: SearchRequest):
-    results = retrieve(
-        model=app.state.model,
-        client=app.state.qdrant,
-        query=request.query,
-        year_from=request.year_from,
-        year_to=request.year_to,
-        mode=request.mode,
-        limit=request.limit,
-    )
-    return await generate(request.query, results, app.state.settings)
+app = create_app()

@@ -3,6 +3,8 @@
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import Field
+
 from pipeline.settings import REPO_ROOT, PipelineSettings
 
 
@@ -13,8 +15,8 @@ class Settings(PipelineSettings):
     llm_timeout: float = 60.0
     fts_path: Path | None = REPO_ROOT / "data" / "fts.sqlite"
     # Cost guards: every question costs an embedding, an S3 Vectors query and an LLM call.
-    rate_limit_per_minute: int = 6
-    daily_question_cap: int = 60
+    rate_limit_per_minute: int = Field(default=6, ge=1)
+    daily_question_cap: int = Field(default=60, ge=1)
 
 
 @lru_cache
