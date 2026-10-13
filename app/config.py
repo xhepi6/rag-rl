@@ -1,19 +1,20 @@
+"""Server settings. Extends the pipeline settings so bucket, index and region live in one place."""
+
 from functools import lru_cache
+from pathlib import Path
 
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pipeline.settings import REPO_ROOT, PipelineSettings
 
 
-class Settings(BaseSettings):
-    openrouter_api_key: str
-    qdrant_url: str = "http://localhost:6333"
-    collection_name: str = "rilindja"
+class Settings(PipelineSettings):
+    embed_model: str = "baai/bge-m3"
     llm_model: str = "google/gemini-2.5-flash"
-    llm_base_url: str = "https://openrouter.ai/api/v1"
     llm_max_tokens: int = 1024
-    retrieval_limit: int = 5
-    retrieval_mode: str = "hybrid"
-
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
+    llm_timeout: float = 60.0
+    fts_path: Path | None = REPO_ROOT / "data" / "fts.sqlite"
+    # Cost guards: every question costs an embedding, an S3 Vectors query and an LLM call.
+    rate_limit_per_minute: int = 6
+    daily_question_cap: int = 60
 
 
 @lru_cache

@@ -1,0 +1,35 @@
+from app.config import Settings
+from pipeline.settings import REPO_ROOT, PipelineSettings
+
+
+def test_defaults(monkeypatch):
+    for var in ("OPENROUTER_API_KEY", "LLM_MODEL", "FTS_PATH"):
+        monkeypatch.delenv(var, raising=False)
+    s = Settings(_env_file=None)
+    assert s.openrouter_api_key is None  # optional: the app starts without it (#24)
+    assert s.embed_model == "baai/bge-m3"
+    assert s.llm_model == "google/gemini-2.5-flash"
+    assert s.vector_index == "rilindja-bge-m3-v1"
+    assert s.fts_path == REPO_ROOT / "data" / "fts.sqlite"
+    assert s.rate_limit_per_minute == 6
+    assert s.daily_question_cap == 60
+
+
+def test_shares_pipeline_settings():
+    # One source of truth for bucket, index and region (#34).
+    assert issubclass(Settings, PipelineSettings)
+
+
+def test_env_file_extra_keys_ignored(tmp_path, monkeypatch):
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    env = tmp_path / ".env"
+    env.write_text("OPENROUTER_API_KEY=sk-test\nQDRANT_URL=old\nDAILY_QUESTION_CAP=5\n",
+                   encoding="utf-8")
+    s = Settings(_env_file=env)
+    assert s.openrouter_api_key == "sk-test"
+    assert s.daily_question_cap == 5
+
+
+def test_env_example_matches_default_llm():
+    text = (REPO_ROOT / ".env.example").read_text(encoding="utf-8")
+    assert "LLM_MODEL=google/gemini-2.5-flash" in text
