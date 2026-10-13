@@ -147,3 +147,24 @@ def test_real_aws_client_is_blocked_in_tests():
         vectors.make_client("us-east-1")
     with pytest.raises(RuntimeError, match="blocked"):
         cli._default_client()
+
+
+def test_eval_command_writes_results(tmp_path, capsys):
+    import json
+
+    _issue(tmp_path, "1981-04-01", ["Kuvendi i Krahinës", "Minatorët e Trepçës"])
+    emb = FakeEmbedder()
+    assert _run(["embed"], tmp_path, embedder=emb) == 0
+    assert _run(["fts"], tmp_path) == 0
+    golden = tmp_path / "golden.json"
+    golden.write_text(json.dumps([{"id": "t", "question": "Trepçës", "type": "entity",
+                                   "answers": [{"issue_date": "1981-04-01", "page": 1}]}]),
+                      encoding="utf-8")
+    results = tmp_path / "results"
+    assert _run(["eval", "--golden", str(golden), "--results-dir", str(results),
+                 "--label", "t1"], tmp_path, embedder=emb) == 0
+    out = capsys.readouterr().out
+    assert "hybrid" in out and "hit@5" in out
+    saved = json.loads((results / "t1.json").read_text(encoding="utf-8"))
+    assert saved["modes"]["keyword"]["hit@1"] == 1.0
+    assert saved["chunks"] == 2
