@@ -19,7 +19,8 @@ def test_match_query_quotes_words():
 def test_build_and_search_ranks_matches(tmp_path):
     _issue(tmp_path, "1981-04-01", ["Kuvendi i Kosovës mblodhi", "Tito vizitoi Prishtinën"])
     _issue(tmp_path, "1987-01-03", ["Tito Tito Tito në Beograd"])
-    assert build(tmp_path, ["1981-04-01", "1987-01-03"]) == 3
+    # Term-frequency ranking needs positions (detail=full); the default trades it for size.
+    assert build(tmp_path, ["1981-04-01", "1987-01-03"], detail="full") == 3
 
     hits = search(fts_path(tmp_path), "Tito")
     assert [h["chunk_id"] for h in hits] == ["1987-01-03-p1-b000", "1981-04-01-p1-b001"]
@@ -57,3 +58,49 @@ def test_unusable_query_returns_nothing(tmp_path):
     _issue(tmp_path, "1981-04-01", ["Tito"])
     build(tmp_path, ["1981-04-01"])
     assert search(fts_path(tmp_path), "?!") == []
+
+
+def test_text_is_stored_compressed(tmp_path):
+    import sqlite3
+
+    _issue(tmp_path, "1981-04-01", ["Kuvendi i Kosovës mblodhi " * 20])
+    build(tmp_path, ["1981-04-01"])
+    con = sqlite3.connect(fts_path(tmp_path))
+    (blob,) = con.execute("SELECT ztext FROM docs").fetchone()
+    con.close()
+    assert isinstance(blob, bytes) and len(blob) < 200
+    assert search(fts_path(tmp_path), "Kuvendi")[0]["text"].startswith("Kuvendi i Kosovës")
+
+
+def test_old_format_file_raises_version_error(tmp_path):
+    import sqlite3
+
+    import pytest
+
+    from pipeline.fts import FtsVersionError
+
+    db = tmp_path / "old.sqlite"
+    con = sqlite3.connect(db)
+    con.execute("CREATE VIRTUAL TABLE chunks USING fts5(chunk_id UNINDEXED, issue_date UNINDEXED, page UNINDEXED, text)")
+    con.close()
+    with pytest.raises(FtsVersionError):
+        search(db, "Tito")
+    assert issubclass(FtsVersionError, sqlite3.Error)  # the app's sqlite3.Error handler covers it
+
+
+def test_search_never_creates_a_file(tmp_path):
+    import sqlite3
+
+    import pytest
+
+    with pytest.raises(sqlite3.Error):
+        search(tmp_path / "missing.sqlite", "Tito")
+    assert not (tmp_path / "missing.sqlite").exists()
+
+
+def test_rebuild_after_build_of_other_year_keeps_it(tmp_path):
+    _issue(tmp_path, "1981-04-01", ["Tito"])
+    _issue(tmp_path, "1987-01-03", ["Tito"])
+    build(tmp_path, ["1981-04-01", "1987-01-03"])
+    build(tmp_path, ["1981-04-01"])
+    assert len(search(fts_path(tmp_path), "Tito")) == 2
