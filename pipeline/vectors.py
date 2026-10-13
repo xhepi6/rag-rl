@@ -1,0 +1,117 @@
+"""Thin wrapper over the boto3 's3vectors' client. Every AWS call lives here."""
+
+import time
+
+from botocore.exceptions import ClientError
+
+BATCH = 500
+FILTERABLE = ("year", "issue_date", "page")
+NON_FILTERABLE = ["text", "bbox"]
+MAX_TEXT_BYTES = 30_000
+RETRYABLE = {
+    "TooManyRequestsException", "ServiceUnavailableException",
+    "InternalServerException", "RequestTimeoutException",
+}
+MAX_ATTEMPTS = 6
+
+
+def make_client(region: str):
+    import boto3
+
+    return boto3.client("s3vectors", region_name=region)
+
+
+def _code(e: ClientError) -> str:
+    return e.response.get("Error", {}).get("Code", "")
+
+
+def index_exists(client, bucket: str, index: str) -> bool:
+    try:
+        client.get_index(vectorBucketName=bucket, indexName=index)
+        return True
+    except ClientError as e:
+        if _code(e) == "NotFoundException":
+            return False
+        raise
+
+
+def create_index(client, bucket: str, index: str) -> None:
+    try:
+        client.create_vector_bucket(vectorBucketName=bucket)
+    except ClientError as e:
+        if _code(e) != "ConflictException":  # bucket already exists
+            raise
+    client.create_index(
+        vectorBucketName=bucket,
+        indexName=index,
+        dataType="float32",
+        dimension=1024,
+        distanceMetric="cosine",
+        metadataConfiguration={"nonFilterableMetadataKeys": NON_FILTERABLE},
+    )
+
+
+def _truncate_utf8(text: str, max_bytes: int) -> str:
+    raw = text.encode("utf-8")
+    if len(raw) <= max_bytes:
+        return text
+    return raw[:max_bytes].decode("utf-8", errors="ignore")
+
+
+def chunk_metadata(chunk: dict) -> dict:
+    return {
+        "year": int(chunk["issue_date"][:4]),
+        "issue_date": chunk["issue_date"],
+        "page": chunk["page"],
+        "text": _truncate_utf8(chunk["text_clean"], MAX_TEXT_BYTES),
+        "bbox": chunk["bbox"],
+    }
+
+
+def _with_retry(call, sleep):
+    for attempt in range(MAX_ATTEMPTS):
+        try:
+            return call()
+        except ClientError as e:
+            if _code(e) not in RETRYABLE or attempt == MAX_ATTEMPTS - 1:
+                raise
+            sleep(2 ** attempt)
+
+
+def put_vectors(client, bucket: str, index: str, items, sleep=time.sleep) -> None:
+    payload = [
+        {"key": key, "data": {"float32": vector}, "metadata": metadata}
+        for key, vector, metadata in items
+        if any(x != 0 for x in vector)
+    ]
+    for i in range(0, len(payload), BATCH):
+        batch = payload[i : i + BATCH]
+        _with_retry(lambda: client.put_vectors(
+            vectorBucketName=bucket, indexName=index, vectors=batch), sleep)
+
+
+def delete_keys(client, bucket: str, index: str, keys: list[str], sleep=time.sleep) -> None:
+    for i in range(0, len(keys), BATCH):
+        batch = keys[i : i + BATCH]
+        _with_retry(lambda: client.delete_vectors(
+            vectorBucketName=bucket, indexName=index, keys=batch), sleep)
+
+
+def year_filter(year_from: int | None, year_to: int | None) -> dict | None:
+    cond = {}
+    if year_from is not None:
+        cond["$gte"] = year_from
+    if year_to is not None:
+        cond["$lte"] = year_to
+    return {"year": cond} if cond else None
+
+
+def query(client, bucket: str, index: str, vector: list[float], top_k: int,
+          flt: dict | None = None) -> list[dict]:
+    kwargs = dict(vectorBucketName=bucket, indexName=index, topK=top_k,
+                  queryVector={"float32": vector}, returnMetadata=True, returnDistance=True)
+    if flt:
+        kwargs["filter"] = flt
+    resp = client.query_vectors(**kwargs)
+    return [{"key": v["key"], "distance": v.get("distance"), "metadata": v.get("metadata", {})}
+            for v in resp["vectors"]]
