@@ -1,0 +1,108 @@
+import json
+
+import pytest
+from botocore.exceptions import ClientError
+
+from pipeline.embed import embed_issues, embedding_path
+from pipeline.store import issue_path, write_issue
+from pipeline.upload import plan_upload, record_path, total, upload
+from pipeline.vectors import create_index
+from tests.fakes import FakeEmbedder, FakeS3Vectors, client_error
+
+B, I = "rilindja-vectors", "rilindja-bge-m3-v1"
+
+
+def _issue(out, date, texts):
+    write_issue(issue_path(out, date), [
+        {"chunk_id": f"{date}-p1-b{i:03d}", "issue_date": date, "page": 1,
+         "bbox": [0, 0, 1, 1], "text_clean": t}
+        for i, t in enumerate(texts)
+    ])
+    embed_issues([date], out, FakeEmbedder(), force=True)
+
+
+def _client():
+    c = FakeS3Vectors()
+    create_index(c, B, I)
+    return c
+
+
+def test_plan_counts_and_estimates(tmp_path):
+    _issue(tmp_path, "1981-04-01", ["a", "b"])
+    _issue(tmp_path, "1981-04-02", ["c"])
+    plans, warnings = plan_upload(["1981-04-01", "1981-04-02"], tmp_path, "fake", B, I)
+    assert warnings == []
+    assert [p.issue_date for p in plans] == ["1981-04-01", "1981-04-02"]
+    assert plans[0].keys == ["1981-04-01-p1-b000", "1981-04-01-p1-b001"]
+    est = total(plans)
+    assert est.vectors == 3
+    assert est.bytes > 3 * 4096
+
+
+def test_plan_skips_missing_embeddings(tmp_path):
+    _issue(tmp_path, "1981-04-01", ["a"])
+    write_issue(issue_path(tmp_path, "1981-04-02"), [
+        {"chunk_id": "x", "issue_date": "1981-04-02", "page": 1, "bbox": [0, 0, 1, 1], "text_clean": "x"}])
+    plans, warnings = plan_upload(["1981-04-01", "1981-04-02"], tmp_path, "fake", B, I)
+    assert [p.issue_date for p in plans] == ["1981-04-01"]
+    assert any("1981-04-02" in w for w in warnings)
+
+
+def test_plan_skips_mismatched_embeddings(tmp_path):
+    _issue(tmp_path, "1981-04-01", ["a", "b"])
+    # Re-extract with 3 chunks but keep the old 2-row embedding file.
+    path = embedding_path(tmp_path, "fake", "1981-04-01")
+    old = path.read_bytes()
+    write_issue(issue_path(tmp_path, "1981-04-01"), [
+        {"chunk_id": f"k{i}", "issue_date": "1981-04-01", "page": 1, "bbox": [0, 0, 1, 1],
+         "text_clean": "t"} for i in range(3)])
+    path.write_bytes(old)
+    plans, warnings = plan_upload(["1981-04-01"], tmp_path, "fake", B, I)
+    assert plans == []
+    assert any("1981-04-01" in w for w in warnings)
+
+
+def test_upload_writes_vectors_and_records(tmp_path):
+    _issue(tmp_path, "1981-04-01", ["a", "b"])
+    c = _client()
+    plans, _ = plan_upload(["1981-04-01"], tmp_path, "fake", B, I)
+    assert upload(plans, tmp_path, "fake", c, B, I) == 2
+    stored = c.vectors[(B, I)]
+    assert set(stored) == {"1981-04-01-p1-b000", "1981-04-01-p1-b001"}
+    assert stored["1981-04-01-p1-b000"]["metadata"]["text"] == "a"
+    record = json.loads(record_path(tmp_path, B, I, "1981-04-01").read_text(encoding="utf-8"))
+    assert record["keys"] == ["1981-04-01-p1-b000", "1981-04-01-p1-b001"]
+
+    again, _ = plan_upload(["1981-04-01"], tmp_path, "fake", B, I)
+    assert again == []
+
+
+def test_reupload_deletes_stale_keys(tmp_path):
+    _issue(tmp_path, "1981-04-01", ["a", "b", "c"])
+    c = _client()
+    upload(plan_upload(["1981-04-01"], tmp_path, "fake", B, I)[0], tmp_path, "fake", c, B, I)
+
+    _issue(tmp_path, "1981-04-01", ["a2"])  # re-extracted: now one chunk
+    plans, _ = plan_upload(["1981-04-01"], tmp_path, "fake", B, I)
+    upload(plans, tmp_path, "fake", c, B, I)
+    assert set(c.vectors[(B, I)]) == {"1981-04-01-p1-b000"}
+    assert c.vectors[(B, I)]["1981-04-01-p1-b000"]["metadata"]["text"] == "a2"
+
+
+def test_failed_put_leaves_no_record(tmp_path):
+    _issue(tmp_path, "1981-04-01", ["a"])
+    c = _client()
+    c.fail_next = [client_error("AccessDeniedException")]
+    plans, _ = plan_upload(["1981-04-01"], tmp_path, "fake", B, I)
+    with pytest.raises(ClientError):
+        upload(plans, tmp_path, "fake", c, B, I)
+    assert not record_path(tmp_path, B, I, "1981-04-01").exists()
+    assert len(plan_upload(["1981-04-01"], tmp_path, "fake", B, I)[0]) == 1
+
+
+def test_records_are_per_index(tmp_path):
+    _issue(tmp_path, "1981-04-01", ["a"])
+    c = _client()
+    upload(plan_upload(["1981-04-01"], tmp_path, "fake", B, I)[0], tmp_path, "fake", c, B, I)
+    other, _ = plan_upload(["1981-04-01"], tmp_path, "fake", B, "rilindja-bge-m3-v2")
+    assert len(other) == 1
