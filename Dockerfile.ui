@@ -1,10 +1,16 @@
 FROM python:3.11-slim
 
+COPY --from=ghcr.io/astral-sh/uv:0.11.1 /uv /usr/local/bin/uv
+
+ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy PYTHONUNBUFFERED=1
 WORKDIR /app
 
-RUN pip install --no-cache-dir streamlit httpx pydantic pydantic-settings
+COPY pyproject.toml uv.lock ./
+RUN uv sync --frozen --only-group ui --no-install-project && useradd --system --create-home app
 
-COPY app/ app/
+COPY app/ui.py app/ui.py
 
+USER app
 EXPOSE 8501
-CMD ["streamlit", "run", "app/ui.py", "--server.port=8501", "--server.address=0.0.0.0"]
+CMD [".venv/bin/streamlit", "run", "app/ui.py", "--server.port=8501", "--server.address=0.0.0.0", \
+     "--server.headless=true", "--browser.gatherUsageStats=false"]

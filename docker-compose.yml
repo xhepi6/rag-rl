@@ -1,51 +1,34 @@
+# Local run of the hosted app. Ports bind to localhost only.
+#   1. Build the keyword index:  uv run python -m pipeline.cli fts --years 1981
+#   2. Put OPENROUTER_API_KEY and read-only AWS keys in .env (see deploy/README.md)
+#   3. docker compose up --build   ->  http://localhost:8501
 services:
-  qdrant:
-    image: qdrant/qdrant:v1.14.0
-    ports:
-      - "6333:6333"
-      - "6334:6334"
-    volumes:
-      - qdrant_data:/qdrant/storage
-    healthcheck:
-      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/6333'"]
-      interval: 5s
-      timeout: 3s
-      retries: 5
-
   api:
     build:
       context: .
       dockerfile: Dockerfile.api
-    ports:
-      - "8088:8000"
-    volumes:
-      - model_cache:/root/.cache
-    depends_on:
-      qdrant:
-        condition: service_healthy
+    env_file: .env
     environment:
-      - QDRANT_URL=http://qdrant:6333
-    env_file:
-      - .env
+      - FTS_PATH=/app/data/fts.sqlite
+    volumes:
+      - ./data/fts.sqlite:/app/data/fts.sqlite:ro
+    ports:
+      - "127.0.0.1:8088:8000"
     healthcheck:
-      test: ["CMD-SHELL", "curl -sf http://localhost:8000/health || exit 1"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
       interval: 10s
       timeout: 5s
-      retries: 10
-      start_period: 60s
+      retries: 5
+      start_period: 10s
 
   ui:
     build:
       context: .
       dockerfile: Dockerfile.ui
+    environment:
+      - API_URL=http://api:8000
     ports:
-      - "8501:8501"
+      - "127.0.0.1:8501:8501"
     depends_on:
       api:
         condition: service_healthy
-    environment:
-      - API_URL=http://api:8000
-
-volumes:
-  qdrant_data:
-  model_cache:

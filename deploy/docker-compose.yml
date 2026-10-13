@@ -1,0 +1,43 @@
+# Runs on operavps in /opt/apps/rag-rl, next to the server-only .env and data/fts.sqlite.
+# Images are built on the server from the source tree (see deploy/README.md).
+services:
+  rilindja-api:
+    container_name: rilindja-api
+    image: rilindja-api:live
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      - FTS_PATH=/app/data/fts.sqlite
+    volumes:
+      - ./data/fts.sqlite:/app/data/fts.sqlite:ro
+    expose:
+      - "8000"
+    # A 2 GB host shared with every other site.
+    mem_limit: 300m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+    networks:
+      - proxy_network
+
+  rilindja-ui:
+    container_name: rilindja-ui
+    image: rilindja-ui:live
+    restart: unless-stopped
+    environment:
+      - API_URL=http://rilindja-api:8000
+    expose:
+      - "8501"
+    mem_limit: 400m
+    depends_on:
+      rilindja-api:
+        condition: service_healthy
+    networks:
+      - proxy_network
+
+networks:
+  proxy_network:
+    external: true

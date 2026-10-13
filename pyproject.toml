@@ -10,26 +10,38 @@ name = "rag-rl"
 version = "0.1.0"
 description = "RAG system over the Rilindja newspaper archive (1945-1990)"
 requires-python = ">=3.11"
+# Server only: the hosted app on a 2 GB VPS. No model, no PDF tooling.
 dependencies = [
     "boto3>=1.40",
     "fastapi>=0.136.0",
-    "flagembedding>=1.3.5",
     "httpx>=0.28.1",
     "pydantic-settings>=2.13.1",
-    "pymupdf>=1.25.0",
-    "pymupdf4llm>=1.27.2.2",
-    "qdrant-client>=1.17.1",
-    "requests>=2.33.1",
-    "streamlit>=1.56.0",
-    "torch>=2.6",
-    "transformers<5",
     "uvicorn[standard]>=0.44.0",
 ]
 
 [dependency-groups]
+# Local PC: extraction and embedding (GPU).
+pipeline = [
+    "flagembedding>=1.3.5",
+    "numpy>=1.26",
+    "pymupdf>=1.25.0",
+    "pymupdf4llm>=1.27.2.2",
+    "qdrant-client>=1.17.1",
+    "requests>=2.33.1",
+    "torch>=2.6",
+    "transformers<5",
+]
+ui = [
+    "httpx>=0.28.1",
+    "streamlit>=1.56.0",
+]
 dev = [
     "pytest>=8.3",
 ]
+
+[tool.uv]
+# Plain `uv sync` on the dev PC installs everything; images pick their groups.
+default-groups = ["dev", "pipeline", "ui"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
