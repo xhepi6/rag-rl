@@ -23,3 +23,28 @@ Any change to operavps, Caddy config or DNS.
 ## Issues touched
 
 #33, #34, #24 (API key optional pattern), #7 (UI score display)
+
+## Status (2026-10-13)
+
+**Built and tested locally:**
+- **API** (`app/`):
+  - OpenRouter bge-m3 question embedding, S3 Vectors dense search, FTS5 keyword search, RRF fusion and OpenRouter answers;
+  - modes `hybrid`, `dense` and `keyword`;
+  - validation (422), a per-client rate limit and a global daily cap (429), safe upstream errors (502/503);
+  - a `/health` that makes no paid calls.
+- **Images:** the API image has no torch. It is 477 MB and idles at **~45 MB RAM**. The UI image is Streamlit only.
+- **Deploy kit:** `deploy/` has the operavps compose (with `mem_limit`s), the read-only IAM policy and step-by-step instructions.
+
+**Not yet done:**
+- **Needs the owner's approval:**
+  - the read-only IAM user;
+  - the OpenRouter server key with a credit limit;
+  - copying `fts.sqlite` to the VPS;
+  - Caddy and DNS for the subdomain.
+- **Needs `OPENROUTER_API_KEY`:** the live end-to-end run (OpenRouter embedding against the 1981 index) and `pipeline.cli compat`.
+
+**Expected running cost** at ≤ 60 questions/day (the default cap):
+- S3 Vectors queries: < $0.01/month;
+- OpenRouter embeddings: ~$0;
+- LLM: ~$0.001–0.003 per answer with `gemini-2.5-flash`;
+- storage: $0.08/month for 1981.

@@ -7,21 +7,28 @@ v1 scope: 5–10 issues, end-to-end pipeline from PDF to searchable Q&A with sou
 ## Architecture
 
 ```
-[Streamlit :8501] → [FastAPI :8000] → [bge-m3 + Qdrant] + [OpenRouter LLM]
+Local PC (heavy):  USB zips -> extract -> bge-m3 on GPU -> S3 Vectors  +  data/fts.sqlite
+Hosted (light):    [Streamlit :8501] -> [FastAPI :8000] -> OpenRouter bge-m3 (question)
+                                                         -> S3 Vectors + FTS5, fused with RRF
+                                                         -> OpenRouter LLM (answer)
 ```
 
-- **bge-m3** — dense (1024-dim) + sparse (lexical weights) embeddings in one pass
-- **Qdrant** — vector DB with native hybrid search (RRF)
-- **OpenRouter** — LLM generation (configurable via `.env`, swap to Anthropic/Ollama/etc.)
-- **FastAPI** — backend API, loads embedding model once at startup
-- **Streamlit** — lightweight frontend, talks only to FastAPI
+- **bge-m3**: the same model embeds the archive locally and each question via OpenRouter
+- **S3 Vectors**: the dense index (pay per GB stored and per query, no server)
+- **SQLite FTS5**: keyword index for exact names and phrases, diacritics-insensitive
+- **FastAPI**: no model in RAM (~45 MB), per-client rate limit and a daily question cap
+- **Streamlit**: lightweight frontend, talks only to FastAPI
+
+Phases and costs: [`docs/phases/`](docs/phases/README.md).
 
 ## Setup
 
 ```bash
-uv sync
+uv sync               # dev PC: server + pipeline (torch, PyMuPDF) + UI + tests
 cp .env.example .env  # fill in OPENROUTER_API_KEY
 ```
+
+Dependencies are split: `[project.dependencies]` is the server only; the `pipeline`, `ui` and `dev` groups are installed by default locally and left out of the server image.
 
 ## Pipeline
 
@@ -57,34 +64,40 @@ uv run python -m pipeline.cli upload --years 1981 --yes --create-index
 uv run python -m pipeline.cli search "Tito" --backend vectors
 ```
 
-The legacy Qdrant path (`scripts/embed_and_store.py`) still backs the current app until Phase 3 switches it to S3 Vectors.
+`scripts/embed_and_store.py` (the old Qdrant path) is kept for reference; the app no longer uses it.
 
 ## Running the app
 
 ```bash
-# Option 1: Local dev
-docker compose up -d qdrant
+# Option 1: local dev (needs OPENROUTER_API_KEY and AWS credentials that can query the index)
 uv run uvicorn app.main:app --port 8080
 API_URL=http://127.0.0.1:8080 uv run streamlit run app/ui.py
 
-# Option 2: Docker (everything)
+# Option 2: Docker (build data/fts.sqlite first, or Docker creates an empty directory there)
 docker compose up --build
 ```
+
+Deploying to operavps: [`deploy/README.md`](deploy/README.md).
 
 **Endpoints:**
 - UI: http://localhost:8501
 - API: http://localhost:8088 (Docker) or http://localhost:8080 (local)
-- API health: `GET /health`
-- Search: `POST /search` with `{query, year_from?, year_to?, limit?, mode?}`
+- `GET /health`: liveness, keyword index and key present, questions used today. Makes no paid calls.
+- `POST /search` with `{query, year_from?, year_to?, limit?, mode?}`
+  - `query`: 1–500 chars; `limit`: 1–20; years: 1945–1990 with `year_from <= year_to`
+  - `mode`: `hybrid` (default), `dense` or `keyword` (FTS only, no embedding call)
+  - Errors: 422 bad input, 429 rate limit or daily cap, 502 upstream failure, 503 no API key
 
 ## Application structure
 
 ```
 app/
-  config.py        # pydantic-settings, reads .env
-  models.py        # Pydantic request/response schemas
-  retrieval.py     # Shared retrieval (bge-m3 + Qdrant hybrid search)
+  config.py        # Settings (extends pipeline settings: bucket, index, region)
+  models.py        # Request/response schemas and validation
+  embedding.py     # Question embedding via OpenRouter bge-m3
+  retrieval.py     # S3 Vectors + FTS5 search, RRF fusion
   generation.py    # LLM client + prompt template
+  limits.py        # Rate limit and daily question cap
   main.py          # FastAPI application
   ui.py            # Streamlit frontend
 ```
@@ -95,10 +108,12 @@ All settings via `.env` (see `.env.example`):
 
 | Variable | Purpose |
 |---|---|
-| `OPENROUTER_API_KEY` | LLM auth |
-| `QDRANT_URL` | Vector DB connection (default: `http://localhost:6333`) |
-| `LLM_MODEL` | Model identifier (default: `anthropic/claude-sonnet-4`) |
-| `LLM_BASE_URL` | API endpoint — swap OpenRouter/Anthropic/Ollama |
+| `OPENROUTER_API_KEY` | Question embedding and answers. Optional at startup; `/search` returns 503 without it |
+| `LLM_MODEL` | Answer model (default: `google/gemini-2.5-flash`) |
+| `AWS_REGION`, `VECTOR_BUCKET`, `VECTOR_INDEX` | S3 Vectors index (defaults: `us-east-1`, `rilindja-vectors`, `rilindja-bge-m3-v1`) |
+| `FTS_PATH` | Keyword index (default: `data/fts.sqlite`); hybrid falls back to dense without it |
+| `RATE_LIMIT_PER_MINUTE` | Questions per client per minute (default 6) |
+| `DAILY_QUESTION_CAP` | Questions per day across all clients (default 60) |
 
 ## v1 corpus
 
