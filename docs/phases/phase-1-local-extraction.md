@@ -38,7 +38,21 @@
 
 ## Results
 
-_Filled in after the trial run: time per issue, chunks per issue, output size per year, projected full-run time and size._
+Trial run on 2026-10-13, 14 workers, source on the USB drive (SanDisk USB 3.2, ~150 MB/s).
+
+| Measure | 1981 |
+|---|---|
+| Issues processed | 330 (ok 330, no_text_layer 0, error 0) |
+| Wall-clock time | 33 s for 325 issues (5.1 GB read) — limited by USB read speed, not CPU |
+| Chunks | 324,752 total, ~984 per issue |
+| Output size | 58 MB for the year (~0.18 MB per issue) |
+
+Projection for all 8,016 issues (scaled from 1981): ~12–15 min to read 106 GB, ~1.4 GB on `C:`, **~7.5M chunks** with v1 chunking (higher than the earlier 6M estimate — block merging in Phase 4 matters for index size and cost).
+
+Anomalies:
+- **1987:** 177 of 194 files are empty (`empty_file`). Only 17 real issues (330 pages).
+- **1978:** 16 issues (1978-08-03 … late August) have pages but no text layer (`no_text_layer`) — they are scans without OCR. Skipped for now; candidates for OCR later.
+- No `error` records in 846 issues.
 
 ## Issues touched
 
