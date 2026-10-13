@@ -1,8 +1,7 @@
 """SQLite FTS5 keyword index over chunk text (exact names, phrases).
 
 Format 2 keeps the file small enough for the VPS: a contentless FTS5 index (no copy of the
-text, no word positions) plus a `docs` table with the text zlib-compressed. Queries are OR'ed
-quoted words, so positions are never needed.
+text) plus a `docs` table with the text zlib-compressed.
 """
 
 import re
@@ -15,7 +14,9 @@ from pipeline.store import issue_path, read_issue
 _WORD = re.compile(r"\w{2,}")
 
 FORMAT_VERSION = 2
-DETAIL = "column"  # "full" stores positions; "column"/"none" are smaller (see Phase 4 doc)
+# "full" keeps term frequencies, which bm25 ranking needs ("column" made every match tie:
+# keyword hit@5 0.00 vs 0.84 on the golden set) and costs only ~8% more space.
+DETAIL = "full"
 
 
 class FtsVersionError(sqlite3.DatabaseError):

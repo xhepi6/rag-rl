@@ -19,8 +19,7 @@ def test_match_query_quotes_words():
 def test_build_and_search_ranks_matches(tmp_path):
     _issue(tmp_path, "1981-04-01", ["Kuvendi i Kosovës mblodhi", "Tito vizitoi Prishtinën"])
     _issue(tmp_path, "1987-01-03", ["Tito Tito Tito në Beograd"])
-    # Term-frequency ranking needs positions (detail=full); the default trades it for size.
-    assert build(tmp_path, ["1981-04-01", "1987-01-03"], detail="full") == 3
+    assert build(tmp_path, ["1981-04-01", "1987-01-03"]) == 3
 
     hits = search(fts_path(tmp_path), "Tito")
     assert [h["chunk_id"] for h in hits] == ["1987-01-03-p1-b000", "1981-04-01-p1-b001"]
