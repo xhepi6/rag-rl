@@ -55,7 +55,7 @@ def build_parser() -> argparse.ArgumentParser:
     e.add_argument("--out", default=str(DEFAULT_OUT))
     e.add_argument("--years", type=int, nargs="+")
     e.add_argument("--force", action="store_true")
-    e.add_argument("--batch-size", type=int, default=64)
+    e.add_argument("--batch-size", type=int, default=16)
 
     c = sub.add_parser("compat", help="Compare local and OpenRouter bge-m3 vectors")
     c.add_argument("--out", default=str(DEFAULT_OUT))

@@ -32,7 +32,8 @@ class LocalBgeM3:
 
     name = "bge-m3"
 
-    def __init__(self, batch_size: int = 64, max_length: int = 1024):
+    # 16: larger batches of article-length chunks overflow the 8 GB GPU and run slower.
+    def __init__(self, batch_size: int = 16, max_length: int = 1024):
         import torch
         from FlagEmbedding import BGEM3FlagModel
 
