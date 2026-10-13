@@ -6,6 +6,7 @@
 
 import argparse
 import os
+import sys
 import time
 from collections import Counter
 from pathlib import Path
@@ -57,8 +58,12 @@ def cmd_process(args) -> int:
         detail = r["error"] or f"{r['pages']}p {r['chunks']} chunks"
         print(f"[{i}/{total}] {r['issue_date']} {r['status']} {detail} {r['seconds']}s", flush=True)
 
-    records = run(sources, out, workers=args.workers, force=args.force,
-                  limit=args.limit, on_result=progress)
+    try:
+        records = run(sources, out, workers=args.workers, force=args.force,
+                      limit=args.limit, on_result=progress)
+    except KeyboardInterrupt:
+        print("\nInterrupted. Finished issues are saved; re-run the same command to resume.")
+        return 130
 
     counts = Counter(r["status"] for r in records)
     elapsed = time.perf_counter() - started
@@ -86,6 +91,10 @@ def cmd_report(args) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
+    # Redirected output on Windows is cp1252: never crash on a character it lacks.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")
     args = build_parser().parse_args(argv)
     if args.command == "process":
         return cmd_process(args)

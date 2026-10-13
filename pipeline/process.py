@@ -1,8 +1,10 @@
 """Process issue PDFs: one worker per PDF, resumable, manifest per issue."""
 
+import signal
 import time
 from collections.abc import Callable
-from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
+from concurrent.futures.process import BrokenProcessPool
 from pathlib import Path
 
 from pipeline.clean import clean_text
@@ -63,6 +65,7 @@ def run(
     force: bool = False,
     limit: int | None = None,
     on_result: Callable[[int, int, dict], None] | None = None,
+    process: Callable[[PdfSource, Path], dict] = process_source,
 ) -> list[dict]:
     manifest_file = manifest_path(out_dir)
     manifest = read_manifest(manifest_file)
@@ -80,16 +83,65 @@ def run(
 
     if workers <= 1:
         for src in todo:
-            finish(process_source(src, out_dir))
+            finish(process(src, out_dir))
         return records
 
-    with ProcessPoolExecutor(max_workers=workers) as pool:
-        futures = {pool.submit(process_source, src, out_dir): src for src in todo}
-        for future in as_completed(futures):
-            src = futures[future]
-            try:
-                record = future.result()
-            except Exception as e:  # worker process died
-                record = _record(src, "error", time.perf_counter(), error=f"worker: {e}")
-            finish(record)
+    queue = list(reversed(todo))  # pop() takes the next issue in date order
+    while queue:
+        suspects = _run_pool(queue, out_dir, workers, process, finish)
+        # A worker died: one of the issues in flight killed it. Run each alone
+        # so only the real culprit is recorded as an error.
+        for src in suspects:
+            finish(_run_isolated(src, out_dir, process))
     return records
+
+
+def _ignore_sigint() -> None:
+    # Ctrl+C is handled by the main process, which cancels the pool.
+    signal.signal(signal.SIGINT, signal.SIG_IGN)
+
+
+def _run_pool(queue, out_dir, workers, process, finish) -> list[PdfSource]:
+    """Run issues until the queue is empty or the pool breaks.
+
+    Keeps at most `workers` issues in flight, so a broken pool or Ctrl+C only
+    affects those. Returns the in-flight issues if a worker died, else [].
+    """
+    pool = ProcessPoolExecutor(max_workers=workers, initializer=_ignore_sigint)
+    in_flight: dict = {}
+    try:
+        while queue or in_flight:
+            while queue and len(in_flight) < workers:
+                try:
+                    future = pool.submit(process, queue[-1], out_dir)
+                except BrokenProcessPool:
+                    if not in_flight:  # an idle worker died; start a fresh pool
+                        pool.shutdown(wait=False, cancel_futures=True)
+                        return []
+                    break  # the failed future is reported by wait()
+                in_flight[future] = queue.pop()
+            done, _ = wait(in_flight, return_when=FIRST_COMPLETED)
+            for future in done:
+                src = in_flight.pop(future)
+                try:
+                    record = future.result()
+                except BrokenProcessPool:
+                    suspects = [src, *in_flight.values()]
+                    pool.shutdown(wait=False, cancel_futures=True)
+                    return suspects
+                finish(record)
+    except BaseException:
+        pool.shutdown(wait=False, cancel_futures=True)
+        raise
+    pool.shutdown()
+    return []
+
+
+def _run_isolated(src: PdfSource, out_dir: Path, process) -> dict:
+    started = time.perf_counter()
+    with ProcessPoolExecutor(max_workers=1, initializer=_ignore_sigint) as pool:
+        try:
+            return pool.submit(process, src, out_dir).result()
+        except BrokenProcessPool:
+            return _record(src, "error", started,
+                           error="worker crashed (process died while handling this PDF)")

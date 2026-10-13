@@ -41,3 +41,30 @@ def test_process_years_without_matches(tmp_path, capsys):
 def test_report_without_manifest(tmp_path, capsys):
     assert main(["report", "--out", str(tmp_path / "d")]) == 0
     assert "No manifest" in capsys.readouterr().out
+
+
+def test_redirected_cp1252_stdout_does_not_crash(tmp_path, monkeypatch):
+    import io
+    import sys
+
+    src = _usb(tmp_path)
+    make_zip(src / "RV-1982.zip", {"shënimeł.txt": b"x"})  # warning text with a non-cp1252 char
+    buffer = io.BytesIO()
+    monkeypatch.setattr(sys, "stdout", io.TextIOWrapper(buffer, encoding="cp1252", errors="strict"))
+
+    code = main(["process", "--source", str(src), "--out", str(tmp_path / "d"), "--workers", "1"])
+    sys.stdout.flush()
+    assert code == 0
+    assert b"1981-04-01" in buffer.getvalue()
+
+
+def test_keyboard_interrupt_exits_130(tmp_path, monkeypatch, capsys):
+    import pipeline.cli as cli
+
+    def interrupted(*args, **kwargs):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(cli, "run", interrupted)
+    code = main(["process", "--source", str(_usb(tmp_path)), "--out", str(tmp_path / "d")])
+    assert code == 130
+    assert "re-run" in capsys.readouterr().out

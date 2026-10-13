@@ -89,3 +89,54 @@ def test_process_pool(tmp_path):
     sources, _ = find_sources(_corpus(tmp_path))
     records = run(sources, tmp_path / "data", workers=2)
     assert sorted(r["status"] for r in records) == ["empty_file", "error", "ok"]
+
+
+def crash_on_second_issue(src, out_dir):
+    """Worker stand-in that kills its process on one issue, like a MuPDF segfault."""
+    import os
+    if src.issue_date == "1981-04-02":
+        os._exit(1)
+    return process_source(src, out_dir)
+
+
+def slow_process(src, out_dir):
+    import time
+    time.sleep(1.0)
+    return process_source(src, out_dir)
+
+
+def _valid_corpus(tmp_path: Path, n: int) -> Path:
+    src = tmp_path / "usb"
+    src.mkdir()
+    pdf = make_pdf([two_column_page()])
+    make_zip(src / "RV-1981.zip", {f"RV-198104{d:02d}.pdf": pdf for d in range(1, n + 1)})
+    return src
+
+
+def test_worker_crash_only_fails_the_culprit(tmp_path):
+    sources, _ = find_sources(_valid_corpus(tmp_path, 6))
+    records = run(sources, tmp_path / "data", workers=2, process=crash_on_second_issue)
+
+    statuses = {r["issue_date"]: r["status"] for r in records}
+    assert len(statuses) == 6
+    assert statuses.pop("1981-04-02") == "error"
+    assert set(statuses.values()) == {"ok"}
+    crashed = next(r for r in records if r["issue_date"] == "1981-04-02")
+    assert "crashed" in crashed["error"]
+
+
+def test_interrupt_stops_without_draining_queue(tmp_path):
+    import time
+    import pytest
+
+    sources, _ = find_sources(_valid_corpus(tmp_path, 16))
+
+    def interrupt(i, total, r):
+        raise KeyboardInterrupt
+
+    started = time.perf_counter()
+    with pytest.raises(KeyboardInterrupt):
+        run(sources, tmp_path / "data", workers=2, process=slow_process, on_result=interrupt)
+    # Draining 16 one-second tasks on 2 workers would take ~8 s.
+    assert time.perf_counter() - started < 5
+    assert len(read_manifest(manifest_path(tmp_path / "data"))) == 1
