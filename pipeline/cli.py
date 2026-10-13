@@ -22,7 +22,7 @@ from botocore.exceptions import BotoCoreError, ClientError
 from pipeline.compat import PASS_THRESHOLD, compare, sample_texts
 from pipeline.embed import embed_issues, processed_issue_dates
 from pipeline.fts import build as build_fts, fts_path, search as fts_search
-from pipeline.process import run
+from pipeline.process import process_source, process_source_v2, run
 from pipeline.report import format_table, summarize
 from pipeline.settings import get_settings
 from pipeline.sources import find_sources
@@ -45,6 +45,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--workers", type=int, default=DEFAULT_WORKERS)
     p.add_argument("--limit", type=int, help="Process at most N issues (for quick trials)")
     p.add_argument("--force", action="store_true", help="Reprocess issues already done")
+    p.add_argument("--chunking", choices=["v1", "v2"], default="v1",
+                   help="v1: one chunk per block; v2: article chunks with headlines (use a separate --out)")
 
     r = sub.add_parser("report", help="Summarize the manifest per year")
     r.add_argument("--out", default=str(DEFAULT_OUT))
@@ -116,7 +118,8 @@ def cmd_process(args) -> int:
 
     try:
         records = run(sources, out, workers=args.workers, force=args.force,
-                      limit=args.limit, on_result=progress)
+                      limit=args.limit, on_result=progress,
+                      process=process_source_v2 if args.chunking == "v2" else process_source)
     except KeyboardInterrupt:
         print("\nInterrupted. Finished issues are saved; re-run the same command to resume.")
         return 130

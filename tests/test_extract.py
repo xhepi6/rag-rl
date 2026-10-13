@@ -66,3 +66,26 @@ def test_sparse_text_counts_as_no_text_layer():
     # One short line per page: well under 200 chars/page on average.
     data = make_pdf([[(50, 100, LOREM[:60])]])
     assert extract_issue(data, "1981-04-01").status == "no_text_layer"
+
+
+def test_v2_chunks_articles_with_headlines():
+    page = [
+        (50, 80, "KUVENDI MBLODHI", 18),
+        (50, 110, "LEFT " + LOREM),
+        (50, 400, "TREPCA REKORD", 18),
+        (50, 430, "BOTTOM " + LOREM),
+        (320, 110, "RIGHT " + LOREM),
+    ]
+    result = extract_issue(make_pdf([page]), "1981-04-01", chunking="v2")
+    assert result.status == "ok"
+    heads = [c["headline"] for c in result.chunks]
+    assert heads[:2] == ["KUVENDI MBLODHI", "TREPCA REKORD"]
+    assert result.chunks[0]["chunk_id"] == "1981-04-01-p1-c000"
+    assert "Kuvendi i Krahines" in result.chunks[0]["text_clean"]
+    assert set(result.chunks[0]) == {"chunk_id", "issue_date", "page", "bbox", "headline", "text_clean"}
+
+
+def test_v2_keeps_short_blocks():
+    page = [(50, 110, LOREM), (50, 300, "Prishtine, 6 prill"), (50, 330, LOREM)]
+    result = extract_issue(make_pdf([page]), "1981-04-01", chunking="v2")
+    assert any("Prishtine, 6 prill" in c["text_clean"] for c in result.chunks)

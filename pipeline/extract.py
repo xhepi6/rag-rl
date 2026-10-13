@@ -66,6 +66,27 @@ def page_text_blocks(page: fitz.Page) -> list[tuple[list[float], str]]:
     return blocks
 
 
+def page_sized_blocks(page: fitz.Page) -> list[dict]:
+    """All non-empty text blocks with their char-weighted font size (for v2 chunking)."""
+    blocks = []
+    for block in page.get_text("dict")["blocks"]:
+        if block.get("type") != 0:
+            continue
+        lines, weight, size_sum = [], 0, 0.0
+        for line in block["lines"]:
+            spans = line["spans"]
+            lines.append("".join(span["text"] for span in spans))
+            for span in spans:
+                n = len(span["text"].strip())
+                weight += n
+                size_sum += span["size"] * n
+        text = "\n".join(lines).strip()
+        if text:
+            blocks.append({"bbox": list(block["bbox"]), "text": text,
+                           "size": round(size_sum / weight, 1) if weight else 0.0})
+    return blocks
+
+
 def layout_blocks(
     blocks: list[tuple[list[float], str]], page_width: float
 ) -> list[dict]:
@@ -90,8 +111,13 @@ def layout_blocks(
     return text_blocks
 
 
-def extract_issue(data: bytes, issue_date: str) -> IssueResult:
-    """Extract chunks and page stats from one issue's PDF bytes. Never raises."""
+def extract_issue(data: bytes, issue_date: str, chunking: str = "v1") -> IssueResult:
+    """Extract chunks and page stats from one issue's PDF bytes. Never raises.
+
+    v1: one chunk per text block of 50+ chars. v2: article-sized chunks with headlines
+    (pipeline.chunk), every block kept.
+    """
+    from pipeline.chunk import build_chunks
     if not data:
         return IssueResult(issue_date, "empty_file")
 
@@ -107,9 +133,14 @@ def extract_issue(data: bytes, issue_date: str) -> IssueResult:
         chunks: list[dict] = []
         for page in doc:
             page_num = page.number + 1
+            images += len(page.get_images())
+            if chunking == "v2":
+                sized = page_sized_blocks(page)
+                chars += sum(len(b["text"]) for b in sized)
+                chunks.extend(build_chunks(sized, issue_date, page_num, page.rect.width))
+                continue
             blocks = page_text_blocks(page)
             chars += sum(len(text) for _, text in blocks)
-            images += len(page.get_images())
             for i, block in enumerate(layout_blocks(blocks, page.rect.width)):
                 chunks.append({
                     "chunk_id": f"{issue_date}-p{page_num}-b{i:03d}",

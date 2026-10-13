@@ -140,3 +140,15 @@ def test_interrupt_stops_without_draining_queue(tmp_path):
     # Draining 16 one-second tasks on 2 workers would take ~8 s.
     assert time.perf_counter() - started < 5
     assert len(read_manifest(manifest_path(tmp_path / "data"))) == 1
+
+
+def test_process_source_v2_writes_article_chunks(tmp_path):
+    from pipeline.process import process_source_v2
+
+    sources, _ = find_sources(_corpus(tmp_path))
+    out = tmp_path / "data"
+    record = process_source_v2(sources[0], out)
+    assert record["status"] == "ok" and record["chunking"] == "v2"
+    chunks = read_issue(issue_path(out, "1981-04-01"))
+    assert chunks and all(c["chunk_id"].startswith("1981-04-01-p1-c") for c in chunks)
+    assert all(c["text_clean"] and "\n" not in c["text_clean"] for c in chunks)

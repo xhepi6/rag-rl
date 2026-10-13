@@ -30,23 +30,32 @@ def _record(src: PdfSource, status: str, started: float, **fields) -> dict:
     }
 
 
-def process_source(src: PdfSource, out_dir: Path) -> dict:
+def process_source(src: PdfSource, out_dir: Path, chunking: str = "v1") -> dict:
     """Read, extract, clean and store one issue. Never raises."""
     started = time.perf_counter()
     try:
         data = read_bytes(src)
-        result = extract_issue(data, src.issue_date)
+        result = extract_issue(data, src.issue_date, chunking=chunking)
         if result.status == "ok":
             for chunk in result.chunks:
-                chunk["text_clean"] = clean_text(chunk["text_raw"])
+                if "text_clean" not in chunk:  # v2 chunks arrive cleaned
+                    chunk["text_clean"] = clean_text(chunk["text_raw"])
             write_issue(issue_path(out_dir, src.issue_date), result.chunks)
-        return _record(
+        record = _record(
             src, result.status, started,
             pages=result.pages, chars=result.chars, images=result.images,
             chunks=len(result.chunks), error=result.error,
         )
+        if chunking != "v1":
+            record["chunking"] = chunking
+        return record
     except Exception as e:
         return _record(src, "error", started, error=f"{type(e).__name__}: {e}")
+
+
+def process_source_v2(src: PdfSource, out_dir: Path) -> dict:
+    """Module-level so worker processes can pickle it."""
+    return process_source(src, out_dir, chunking="v2")
 
 
 def is_done(record: dict | None, out_dir: Path) -> bool:
