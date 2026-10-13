@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# First deploy of the Rilindja app to operavps. Run from the rag-rl repo root (Git Bash):
+#   bash deploy/first-deploy.sh
+# Safe to re-run: it never creates a second AWS key if the server .env already has one.
+# Secrets are piped straight to the server and never printed.
+set -euo pipefail
+
+HOST=operavps
+DIR=/opt/apps/rag-rl
+IAM_USER=rilindja-query
+
+cd "$(dirname "$0")/.."
+[ -f data/fts.sqlite ] || { echo "data/fts.sqlite missing: run 'uv run python -m pipeline.cli fts --years 1981'"; exit 1; }
+grep -q '^OPENROUTER_API_KEY=sk-or-' .env || { echo "OPENROUTER_API_KEY missing in .env"; exit 1; }
+
+echo "== 1/5 Read-only AWS user (free)"
+if ! aws iam get-user --user-name "$IAM_USER" >/dev/null 2>&1; then
+  aws iam create-user --user-name "$IAM_USER" --query 'User.Arn' --output text
+fi
+aws iam put-user-policy --user-name "$IAM_USER" --policy-name query-rilindja \
+  --policy-document file://deploy/iam-query-policy.json
+ssh "$HOST" "mkdir -p $DIR/data && touch $DIR/.env && chmod 600 $DIR/.env"
+if ssh "$HOST" "grep -q '^AWS_ACCESS_KEY_ID=' $DIR/.env"; then
+  echo "server .env already has AWS keys, not creating another"
+else
+  aws iam create-access-key --user-name "$IAM_USER" \
+    --query 'AccessKey.[AccessKeyId,SecretAccessKey]' --output text |
+    ssh "$HOST" "read -r id secret && printf 'AWS_ACCESS_KEY_ID=%s\nAWS_SECRET_ACCESS_KEY=%s\nAWS_REGION=us-east-1\n' \"\$id\" \"\$secret\" >> $DIR/.env"
+  echo "AWS keys written to $HOST:$DIR/.env"
+fi
+
+echo "== 2/5 OpenRouter key and limits"
+ssh "$HOST" "sed -i '/^OPENROUTER_API_KEY=/d;/^LLM_MODEL=/d' $DIR/.env"
+grep -E '^(OPENROUTER_API_KEY|LLM_MODEL)=' .env | ssh "$HOST" "cat >> $DIR/.env"
+ssh "$HOST" "grep -q '^DAILY_QUESTION_CAP=' $DIR/.env || printf 'RATE_LIMIT_PER_MINUTE=6\nDAILY_QUESTION_CAP=60\n' >> $DIR/.env"
+ssh "$HOST" "cut -d= -f1 $DIR/.env | tr '\n' ' '; echo"
+
+echo "== 3/5 Source and keyword index"
+ssh "$HOST" "rm -rf $DIR/src && mkdir $DIR/src"
+git archive --format=tar main | ssh "$HOST" "tar -x -C $DIR/src"
+scp -q data/fts.sqlite "$HOST:$DIR/data/fts.sqlite"
+ssh "$HOST" "ls -lh $DIR/data/fts.sqlite"
+
+echo "== 4/5 Build images and start"
+ssh "$HOST" "set -e; cd $DIR
+  docker build -q -t rilindja-api:live -f src/Dockerfile.api src
+  docker build -q -t rilindja-ui:live -f src/Dockerfile.ui src
+  cp src/deploy/docker-compose.yml docker-compose.yml
+  docker compose up -d
+  for i in \$(seq 1 30); do
+    [ \"\$(docker inspect -f '{{.State.Health.Status}}' rilindja-api)\" = healthy ] && break; sleep 2
+  done
+  docker compose ps
+  docker exec rilindja-ui .venv/bin/python -c \"import httpx; print(httpx.get('http://rilindja-api:8000/health').json())\"
+  free -m | head -2"
+
+echo "== 5/5 Done. Next: push the Caddy entry in caddy-infra to publish https://rilindja.xhepi.dev"
