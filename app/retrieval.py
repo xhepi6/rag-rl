@@ -1,125 +1,87 @@
-"""Shared retrieval logic for hybrid search over the Rilindja collection."""
+"""Retrieval: dense hits from S3 Vectors, keyword hits from SQLite FTS5, fused with RRF."""
 
+import asyncio
+import logging
+import sqlite3
 from dataclasses import dataclass
 
-from FlagEmbedding import BGEM3FlagModel
-from qdrant_client import QdrantClient, models
+from botocore.exceptions import BotoCoreError, ClientError
 
-COLLECTION = "rilindja"
+from app.config import Settings
+from app.embedding import embed_query
+from app.errors import ServiceError
+from pipeline import fts, vectors
+
+log = logging.getLogger(__name__)
+
+MAX_TOP_K = 30  # S3 Vectors QueryVectors limit
+RRF_K = 60
+CANDIDATES_PER_RESULT = 3
 
 
 @dataclass
-class RetrievalResult:
+class Hit:
     chunk_id: str
     issue_date: str
     page: int
-    text_clean: str
+    text: str
     score: float
 
 
-def load_embedding_model() -> BGEM3FlagModel:
-    return BGEM3FlagModel("BAAI/bge-m3", use_fp16=True)
+def rrf(lists: list[list[Hit]], limit: int, k: int = RRF_K) -> list[Hit]:
+    scores: dict[str, float] = {}
+    first: dict[str, Hit] = {}
+    for hits in lists:
+        for rank, hit in enumerate(hits, 1):
+            scores[hit.chunk_id] = scores.get(hit.chunk_id, 0.0) + 1.0 / (k + rank)
+            first.setdefault(hit.chunk_id, hit)
+    ordered = sorted(scores, key=lambda cid: -scores[cid])[:limit]
+    return [Hit(**{**first[cid].__dict__, "score": scores[cid]}) for cid in ordered]
 
 
-def encode_query(
-    model: BGEM3FlagModel, query: str
-) -> tuple[list[float], models.SparseVector]:
-    output = model.encode(
-        [query],
-        return_dense=True,
-        return_sparse=True,
-        return_colbert_vecs=False,
-    )
-    dense_vec = output["dense_vecs"][0].tolist()
-    sw = output["lexical_weights"][0]
-    sparse_vec = models.SparseVector(
-        indices=list(sw.keys()),
-        values=list(sw.values()),
-    )
-    return dense_vec, sparse_vec
+def dense_search(client, settings: Settings, vector: list[float], year_from: int | None,
+                 year_to: int | None, top_k: int) -> list[Hit]:
+    try:
+        rows = vectors.query(client, settings.vector_bucket, settings.vector_index, vector,
+                             min(top_k, MAX_TOP_K), vectors.year_filter(year_from, year_to))
+    except (ClientError, BotoCoreError) as e:
+        log.warning("vector search failed: %s", e)
+        raise ServiceError(502, "vector search failed") from None
+    hits = []
+    for row in rows:
+        meta = row["metadata"]
+        distance = row["distance"] if row["distance"] is not None else 1.0
+        hits.append(Hit(chunk_id=row["key"], issue_date=meta.get("issue_date", ""),
+                        page=int(meta.get("page", 0)), text=meta.get("text", ""),
+                        score=1.0 - distance))
+    return hits
 
 
-def build_filter(
-    year_from: int | None = None, year_to: int | None = None
-) -> models.Filter | None:
-    conditions = []
-    if year_from is not None:
-        conditions.append(
-            models.FieldCondition(key="year", range=models.Range(gte=year_from))
-        )
-    if year_to is not None:
-        conditions.append(
-            models.FieldCondition(key="year", range=models.Range(lte=year_to))
-        )
-    return models.Filter(must=conditions) if conditions else None
+def keyword_search(settings: Settings, query: str, year_from: int | None, year_to: int | None,
+                   limit: int) -> list[Hit]:
+    path = settings.fts_path
+    if path is None or not path.is_file():  # sqlite3.connect would create an empty file
+        return []
+    try:
+        rows = fts.search(path, query, year_from, year_to, limit)
+    except sqlite3.Error as e:
+        log.warning("keyword search failed: %s", e)
+        return []
+    return [Hit(chunk_id=r["chunk_id"], issue_date=r["issue_date"], page=r["page"],
+                text=r["text"], score=-r["score"]) for r in rows]
 
 
-def search(
-    client: QdrantClient,
-    dense_vec: list[float],
-    sparse_vec: models.SparseVector,
-    search_filter: models.Filter | None,
-    mode: str,
-    limit: int,
-) -> list:
-    if mode == "hybrid":
-        result = client.query_points(
-            collection_name=COLLECTION,
-            prefetch=[
-                models.Prefetch(
-                    query=dense_vec,
-                    using="dense",
-                    limit=limit * 4,
-                    filter=search_filter,
-                ),
-                models.Prefetch(
-                    query=sparse_vec,
-                    using="sparse",
-                    limit=limit * 4,
-                    filter=search_filter,
-                ),
-            ],
-            query=models.FusionQuery(fusion=models.Fusion.RRF),
-            limit=limit,
-        )
-    elif mode == "dense":
-        result = client.query_points(
-            collection_name=COLLECTION,
-            query=dense_vec,
-            using="dense",
-            limit=limit,
-            query_filter=search_filter,
-        )
-    else:  # sparse
-        result = client.query_points(
-            collection_name=COLLECTION,
-            query=sparse_vec,
-            using="sparse",
-            limit=limit,
-            query_filter=search_filter,
-        )
-    return result.points
-
-
-def retrieve(
-    model: BGEM3FlagModel,
-    client: QdrantClient,
-    query: str,
-    year_from: int | None = None,
-    year_to: int | None = None,
-    mode: str = "hybrid",
-    limit: int = 5,
-) -> list[RetrievalResult]:
-    dense_vec, sparse_vec = encode_query(model, query)
-    search_filter = build_filter(year_from, year_to)
-    points = search(client, dense_vec, sparse_vec, search_filter, mode, limit)
-    return [
-        RetrievalResult(
-            chunk_id=p.payload["chunk_id"],
-            issue_date=p.payload["issue_date"],
-            page=p.payload["page"],
-            text_clean=p.payload["text_clean"],
-            score=p.score,
-        )
-        for p in points
-    ]
+async def retrieve(query: str, *, mode: str, limit: int, year_from: int | None,
+                   year_to: int | None, settings: Settings, client,
+                   embed=embed_query) -> list[Hit]:
+    candidates = limit * CANDIDATES_PER_RESULT if mode == "hybrid" else limit
+    if mode == "keyword":
+        return await asyncio.to_thread(keyword_search, settings, query, year_from, year_to, limit)
+    vector = await embed(query, settings)
+    dense = await asyncio.to_thread(dense_search, client, settings, vector, year_from, year_to,
+                                    candidates)
+    if mode == "dense":
+        return dense[:limit]
+    keyword = await asyncio.to_thread(keyword_search, settings, query, year_from, year_to,
+                                      candidates)
+    return rrf([dense, keyword], limit=limit)
