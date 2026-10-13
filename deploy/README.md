@@ -7,7 +7,7 @@ Nothing here runs automatically. Every step changes the server, AWS or DNS, so d
 | Container | Image | RAM cap | Reachable from |
 |---|---|---|---|
 | `rilindja-ui` | Streamlit | 400 MB | Caddy (public) |
-| `rilindja-api` | FastAPI, no model | 300 MB | `rilindja-ui` only (no Caddy route) |
+| `rilindja-api` | FastAPI, no model | 300 MB | `rilindja-ui` only (private `rilindja_internal` network) |
 
 Each question makes one OpenRouter embedding call, one S3 Vectors query and one OpenRouter chat call. The API caps this with a per-client rate limit (`RATE_LIMIT_PER_MINUTE`, default 6) and a global daily cap (`DAILY_QUESTION_CAP`, default 60). `/health` makes no paid calls.
 
@@ -36,7 +36,7 @@ Create a separate key for the server and set a **credit limit** on it in the Ope
   docker-compose.yml # copied from src/deploy/
 ```
 
-The 1981 keyword index is about 180 MB; the full archive will be ~3.5 GB, so check `df -h` first.
+The 1981 keyword index is about 180 MB; the full archive will be ~3.5 GB, so check `df -h` first. Copy it before `docker compose up`: the mount refuses to start without the file.
 
 ## 4. Build and start
 

@@ -9,7 +9,13 @@ services:
     environment:
       - FTS_PATH=/app/data/fts.sqlite
     volumes:
-      - ./data/fts.sqlite:/app/data/fts.sqlite:ro
+      # Long form: if the file is missing, fail instead of creating a directory in its place.
+      - type: bind
+        source: ./data/fts.sqlite
+        target: /app/data/fts.sqlite
+        read_only: true
+        bind:
+          create_host_path: false
     expose:
       - "8000"
     # A 2 GB host shared with every other site.
@@ -20,8 +26,10 @@ services:
       timeout: 5s
       start_period: 15s
       retries: 3
+    # Private network only: Caddy and the other sites on proxy_network cannot reach the API,
+    # so the per-client rate limit can trust the X-Forwarded-For the UI passes on.
     networks:
-      - proxy_network
+      - rilindja_internal
 
   rilindja-ui:
     container_name: rilindja-ui
@@ -37,7 +45,11 @@ services:
         condition: service_healthy
     networks:
       - proxy_network
+      - rilindja_internal
 
 networks:
   proxy_network:
     external: true
+  # A private bridge of this project only. Not `internal: true`: the API needs outbound
+  # access to OpenRouter and AWS.
+  rilindja_internal: {}

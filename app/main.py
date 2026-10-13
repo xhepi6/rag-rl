@@ -4,6 +4,7 @@ import logging
 import threading
 
 from fastapi import FastAPI, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 
 from app.config import Settings, get_settings
@@ -39,7 +40,7 @@ def create_app(settings: Settings | None = None, client_factory=None, embed=embe
         return JSONResponse(status_code=exc.status, content={"detail": exc.detail})
 
     @app.get("/health", response_model=HealthResponse)
-    def health():
+    async def health():
         # Liveness only: no AWS or OpenRouter call, so health checks cost nothing.
         fts = settings.fts_path
         return HealthResponse(
@@ -60,13 +61,20 @@ def create_app(settings: Settings | None = None, client_factory=None, embed=embe
         if not cap.take():
             raise ServiceError(429, "the daily question limit is reached, try again tomorrow")
         log.info("question %d/%d today", cap.count, cap.cap)
+        client = None
+        if body.mode != "keyword":
+            try:  # importing boto3 and loading its service model is slow, keep it off the loop
+                client = await run_in_threadpool(s3_client)
+            except Exception as e:
+                log.warning("could not create S3 Vectors client: %s", e)
+                raise ServiceError(502, "vector search unavailable") from None
         hits = await retrieve(body.query, mode=body.mode, limit=body.limit,
                               year_from=body.year_from, year_to=body.year_to,
-                              settings=settings, client=s3_client() if body.mode != "keyword" else None,
-                              embed=embed)
+                              settings=settings, client=client, embed=embed)
         return await generate(body.query, hits, settings, transport=llm_transport)
 
     return app
 
 
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 app = create_app()

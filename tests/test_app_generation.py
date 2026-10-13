@@ -59,3 +59,26 @@ def test_llm_failures_are_502_without_leaks(response):
         asyncio.run(generate("q", HITS, _settings(),
                              transport=httpx.MockTransport(lambda r: response)))
     assert e.value.status == 502 and KEY not in e.value.detail
+
+
+@pytest.mark.parametrize("content", [None, "", "   "])
+def test_empty_llm_content_is_502(content):
+    transport = httpx.MockTransport(lambda r: httpx.Response(
+        200, json={"choices": [{"message": {"content": content}, "finish_reason": "length"}]}))
+    with pytest.raises(ServiceError) as e:
+        asyncio.run(generate("q", HITS, _settings(), transport=transport))
+    assert e.value.status == 502
+
+
+def test_each_source_is_truncated_in_the_prompt():
+    from app.generation import MAX_SOURCE_CHARS
+
+    seen = {}
+
+    def handler(request):
+        seen["user"] = json.loads(request.content)["messages"][1]["content"]
+        return httpx.Response(200, json={"choices": [{"message": {"content": "ok"}}]})
+
+    long_hits = [Hit(str(i), "1981-04-01", 1, "x" * 50_000, 0.0) for i in range(20)]
+    asyncio.run(generate("q", long_hits, _settings(), transport=httpx.MockTransport(handler)))
+    assert len(seen["user"]) < 20 * (MAX_SOURCE_CHARS + 100)

@@ -48,7 +48,7 @@ if st.button("Kërko", type="primary") and query.strip():
                     "mode": mode,
                 },
                 headers=forwarded_headers(),
-                timeout=90.0,
+                timeout=75.0,
             )
         except httpx.RequestError:
             st.error("Shërbimi nuk është i arritshëm për momentin.")

@@ -7,6 +7,9 @@ from app.errors import ServiceError
 from app.models import SearchResponse, Source
 from app.retrieval import Hit
 
+# Bounds the prompt (and the bill): S3 metadata holds up to 30 KB per chunk.
+MAX_SOURCE_CHARS = 2000
+
 NO_SOURCES = "Nuk u gjetën burime relevante për këtë pyetje."
 
 SYSTEM_PROMPT = """\
@@ -22,7 +25,7 @@ RULES:
 
 
 def _build_user_message(query: str, hits: list[Hit]) -> str:
-    blocks = [f"[{i}] Date: {h.issue_date} | Page: {h.page}\n{h.text}" for i, h in enumerate(hits, 1)]
+    blocks = [f"[{i}] Date: {h.issue_date} | Page: {h.page}\n{h.text[:MAX_SOURCE_CHARS]}" for i, h in enumerate(hits, 1)]
     sources_text = "\n---\n".join(blocks)
     return f"SOURCES:\n---\n{sources_text}\n---\n\nQUESTION: {query}"
 
@@ -60,5 +63,8 @@ async def generate(query: str, hits: list[Hit], settings: Settings,
         answer = resp.json()["choices"][0]["message"]["content"]
     except (ValueError, KeyError, IndexError, TypeError):
         raise ServiceError(502, "answer service returned an unexpected response") from None
+    # A content-filter block or a reasoning model hitting max_tokens returns no text.
+    if not isinstance(answer, str) or not answer.strip():
+        raise ServiceError(502, "answer service returned no text")
 
     return SearchResponse(answer=answer, sources=_build_sources(hits), query=query)

@@ -134,3 +134,36 @@ def test_daily_cap_resets_next_day():
     assert cap.take() and not cap.take()
     day[0] = date(2026, 10, 14)
     assert cap.count == 0 and cap.take()
+
+
+def test_s3_client_is_built_off_the_event_loop(world):  # noqa: F811
+    import asyncio
+
+    client, settings, _ = world
+    on_loop = []
+
+    def factory():
+        try:
+            asyncio.get_running_loop()
+            on_loop.append(True)
+        except RuntimeError:
+            on_loop.append(False)
+        return client
+
+    spy = Spy()
+    tc = TestClient(create_app(settings=settings, client_factory=factory, embed=spy.embed,
+                               llm_transport=spy.transport()))
+    assert _ask(tc).status_code == 200
+    assert _ask(tc).status_code == 200
+    assert on_loop == [False]  # built once, in a worker thread
+
+
+def test_real_http_is_blocked_in_tests():
+    import asyncio
+
+    async def go():
+        async with httpx.AsyncClient() as c:
+            await c.get("https://openrouter.ai/api/v1/models")
+
+    with pytest.raises(RuntimeError, match="real HTTP blocked"):
+        asyncio.run(go())

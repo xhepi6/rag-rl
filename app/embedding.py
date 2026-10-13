@@ -15,7 +15,7 @@ async def embed_query(text: str, settings: Settings,
     if not settings.openrouter_api_key:
         raise ServiceError(503, "search is not configured (missing OpenRouter key)")
     try:
-        async with httpx.AsyncClient(base_url=settings.openrouter_base_url, timeout=30.0,
+        async with httpx.AsyncClient(base_url=settings.openrouter_base_url, timeout=settings.embed_timeout,
                                      transport=transport) as client:
             resp = await client.post(
                 "/embeddings",

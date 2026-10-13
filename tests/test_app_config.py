@@ -42,3 +42,16 @@ def test_limits_cannot_be_disabled():
     for field in ("rate_limit_per_minute", "daily_question_cap"):
         with pytest.raises(ValidationError):
             Settings(_env_file=None, **{field: 0})
+
+
+def test_timeouts_fit_inside_the_ui_timeout():
+    import re
+
+    s = Settings(_env_file=None)
+    from pipeline.vectors import client_config
+
+    cfg = client_config()
+    aws = cfg.connect_timeout + cfg.read_timeout
+    ui = float(re.search(r"timeout=(\d+(?:\.\d+)?)", (REPO_ROOT / "app" / "ui.py").read_text(encoding="utf-8")).group(1))
+    assert cfg.retries["max_attempts"] <= 3
+    assert s.embed_timeout + aws + s.llm_timeout < ui

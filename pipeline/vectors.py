@@ -15,10 +15,18 @@ RETRYABLE = {
 MAX_ATTEMPTS = 6
 
 
+def client_config():
+    from botocore.config import Config
+
+    # Fail fast: a hung query must not hold a worker thread for minutes.
+    return Config(connect_timeout=3, read_timeout=10,
+                  retries={"max_attempts": 3, "mode": "standard"})
+
+
 def make_client(region: str):
     import boto3
 
-    return boto3.client("s3vectors", region_name=region)
+    return boto3.client("s3vectors", region_name=region, config=client_config())
 
 
 def _code(e: ClientError) -> str:

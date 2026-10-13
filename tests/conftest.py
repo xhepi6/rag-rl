@@ -50,6 +50,19 @@ def _blocked(*args, **kwargs):
     raise RuntimeError("real AWS client blocked in tests: pass a FakeS3Vectors client")
 
 
+def _no_http(*args, **kwargs):
+    raise RuntimeError("real HTTP blocked in tests: pass an httpx.MockTransport")
+
+
+@pytest.fixture(autouse=True)
+def block_real_http(monkeypatch):
+    """No test may reach OpenRouter (a real key in .env means a real bill)."""
+    import httpx
+
+    monkeypatch.setattr(httpx.AsyncHTTPTransport, "handle_async_request", _no_http)
+    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", _no_http)
+
+
 @pytest.fixture(autouse=True)
 def block_real_aws(monkeypatch):
     """No test may ever build a real boto3 client (real credentials, real bill)."""
