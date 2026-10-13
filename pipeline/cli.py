@@ -74,6 +74,7 @@ def build_parser() -> argparse.ArgumentParser:
     u.add_argument("--max-vectors", type=int, default=500_000)
     u.add_argument("--max-cost-usd", type=float, default=1.00, help="Cap on the upload (PUT) cost")
     u.add_argument("--force", action="store_true", help="Re-upload even if unchanged")
+    u.add_argument("--workers", type=int, default=4, help="Issues uploaded in parallel")
 
     v = sub.add_parser("eval", help="Score retrieval on a golden set (local GPU, free)")
     v.add_argument("--out", default=str(DEFAULT_OUT))
@@ -261,7 +262,8 @@ def cmd_upload(args, client_factory) -> int:
         print(f"[{i}/{total_}] {date} {n} vectors", flush=True)
 
     try:
-        sent = upload(plans, out, args.model, client, bucket, index, on_result=progress)
+        sent = upload(plans, out, args.model, client, bucket, index, on_result=progress,
+                      workers=args.workers)
     except UploadStopped as stop:
         if isinstance(stop.cause, KeyboardInterrupt):
             print(f"\nInterrupted at {stop.issue_date}. {stop.done}/{stop.total} issues uploaded; "

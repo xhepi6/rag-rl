@@ -1,6 +1,7 @@
 """Thin wrapper over the boto3 's3vectors' client. Every AWS call lives here."""
 
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 from botocore.exceptions import ClientError
 
@@ -13,6 +14,9 @@ RETRYABLE = {
     "InternalServerException", "RequestTimeoutException",
 }
 MAX_ATTEMPTS = 6
+# Values are sent as JSON text: 5 decimals is about half the bytes of a full float repr,
+# and moves a unit vector's cosine by < 1e-4. Storage is float32 either way.
+DECIMALS = 5
 
 
 def client_config():
@@ -86,16 +90,26 @@ def _with_retry(call, sleep):
             sleep(2 ** attempt)
 
 
-def put_vectors(client, bucket: str, index: str, items, sleep=time.sleep) -> None:
-    payload = [
-        {"key": key, "data": {"float32": vector}, "metadata": metadata}
-        for key, vector, metadata in items
-        if any(x != 0 for x in vector)
-    ]
-    for i in range(0, len(payload), BATCH):
-        batch = payload[i : i + BATCH]
+def put_vectors(client, bucket: str, index: str, items, sleep=time.sleep, workers: int = 1) -> None:
+    payload = []
+    for key, vector, metadata in items:
+        rounded = [round(float(x), DECIMALS) for x in vector]
+        if any(x != 0 for x in rounded):
+            payload.append({"key": key, "data": {"float32": rounded}, "metadata": metadata})
+    batches = [payload[i : i + BATCH] for i in range(0, len(payload), BATCH)]
+
+    def send(batch):
         _with_retry(lambda: client.put_vectors(
             vectorBucketName=bucket, indexName=index, vectors=batch), sleep)
+
+    if workers <= 1 or len(batches) <= 1:
+        for batch in batches:
+            send(batch)
+        return
+    # Parallel requests fill the uplink; any failure is raised after the in-flight ones end.
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        for future in [pool.submit(send, b) for b in batches]:
+            future.result()
 
 
 def delete_keys(client, bucket: str, index: str, keys: list[str], sleep=time.sleep) -> None:

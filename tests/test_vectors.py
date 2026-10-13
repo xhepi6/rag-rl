@@ -119,3 +119,37 @@ def test_query_returns_nearest_with_metadata():
     assert hits[0]["metadata"]["issue_date"] == "1987-01-03"
     assert all(h["metadata"]["year"] == 1987 for h in hits)
     assert hits[0]["distance"] == pytest.approx(0.0, abs=1e-5)
+
+
+def test_put_rounds_values_to_shrink_the_request():
+    import numpy as np
+
+    c = _ready()
+    items = _items(2)
+    put_vectors(c, B, I, items)
+    stored = c.vectors[(B, I)][items[0][0]]["data"]
+    assert all(round(x, 5) == x for x in stored)
+    v = np.array(stored)
+    assert abs(np.linalg.norm(v) - 1) < 1e-3
+    assert float(v @ np.array(items[0][1])) > 0.9999
+
+
+def test_put_drops_vectors_that_round_to_zero():
+    c = _ready()
+    put_vectors(c, B, I, [("tiny", [1e-7] * 1024, {})] + _items(1))
+    assert "tiny" not in c.vectors[(B, I)]
+
+
+def test_put_parallel_batches_store_everything():
+    c = _ready()
+    put_vectors(c, B, I, _items(1700), workers=4)
+    counts = sorted(kw["count"] for name, kw in c.calls if name == "put_vectors")
+    assert counts == [200, 500, 500, 500]
+    assert len(c.vectors[(B, I)]) == 1700
+
+
+def test_put_parallel_failure_raises():
+    c = _ready()
+    c.fail_next = [None, client_error("AccessDeniedException")]
+    with pytest.raises(ClientError):
+        put_vectors(c, B, I, _items(1700), workers=2)

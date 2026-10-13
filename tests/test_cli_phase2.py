@@ -119,7 +119,8 @@ def test_upload_error_prints_clear_message(tmp_path, capsys):
     create_index(client, B, I)
     from tests.fakes import client_error
     client.fail_next = [None, client_error("AccessDeniedException")]
-    code = _run(["upload", "--model", "fake", "--yes"], tmp_path, client=client)
+    # Serial run: with parallel workers the done-count at the stop depends on timing.
+    code = _run(["upload", "--model", "fake", "--yes", "--workers", "1"], tmp_path, client=client)
     out = capsys.readouterr().out
     assert code == 1
     assert "Stopped at 1981-04-02" in out
@@ -168,3 +169,14 @@ def test_eval_command_writes_results(tmp_path, capsys):
     saved = json.loads((results / "t1.json").read_text(encoding="utf-8"))
     assert saved["modes"]["keyword"]["hit@1"] == 1.0
     assert saved["chunks"] == 2
+
+
+def test_upload_parallel_workers_flag(tmp_path, capsys):
+    for d in ("1981-04-01", "1981-04-02", "1981-04-03"):
+        _issue(tmp_path, d, [f"{d} Tito"])
+    _run(["embed"], tmp_path, embedder=FakeEmbedder())
+    client = FakeS3Vectors()
+    create_index(client, B, I)
+    assert _run(["upload", "--model", "fake", "--yes", "--workers", "3"], tmp_path, client=client) == 0
+    assert len(client.vectors[(B, I)]) == 3
+    assert "sent" in capsys.readouterr().out
