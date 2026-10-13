@@ -13,6 +13,7 @@ HEADLINE_RATIO = 1.3
 HEADLINE_MAX_CHARS = 200
 MIN_TAIL_CHARS = 200
 MIN_ALNUM = 20
+COLUMN_ANCHOR_CHARS = 50  # same as v1's MIN_BLOCK_CHARS
 
 
 def body_size(blocks: list[dict]) -> float:
@@ -60,7 +61,10 @@ def build_chunks(blocks: list[dict], issue_date: str, page: int, page_width: flo
     blocks = [b for b in blocks if b["text"].strip()]
     if not blocks:
         return []
-    columns = detect_columns([b["bbox"][0] for b in blocks], page_width)
+    # Columns come from body-length blocks only: short fragments sit at odd x positions and
+    # would chain neighbouring column clusters into one.
+    anchors = [b["bbox"][0] for b in blocks if len(b["text"].strip()) >= COLUMN_ANCHOR_CHARS]
+    columns = detect_columns(anchors or [b["bbox"][0] for b in blocks], page_width)
     ordered = sorted(blocks, key=lambda b: (assign_column(b["bbox"][0], columns), b["bbox"][1]))
     body = body_size(blocks)
 

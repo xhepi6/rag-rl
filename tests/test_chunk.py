@@ -81,3 +81,13 @@ def test_bbox_is_union_and_ids_are_stable():
     assert one == two
     x0, y0, x1, y1 = one[0]["bbox"]
     assert (x0, y0) == (50, 40) and x1 == 180 and y1 > 200
+
+
+def test_short_fragments_do_not_merge_columns():
+    # Fragments at odd x positions would chain the 8%-of-width clusters into one column.
+    left = [b(50, 40 + i * 60, f"LEFT{i} " + BODY_A[:150]) for i in range(4)]
+    right = [b(320, 40 + i * 60, f"RIGHT{i} " + BODY_B[:150]) for i in range(4)]
+    frags = [b(x, 300 + x, "fragm", w=20) for x in (100, 150, 200, 250, 290)]
+    chunks = build_chunks(left + right + frags, "1981-04-01", 1, W, target=5000, max_chars=6000)
+    text = " ".join(c["text_clean"] for c in chunks)
+    assert text.index("LEFT3") < text.index("RIGHT0")
