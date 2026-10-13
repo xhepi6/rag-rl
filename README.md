@@ -23,22 +23,26 @@ uv sync
 cp .env.example .env  # fill in OPENROUTER_API_KEY
 ```
 
-## Pipeline scripts
+## Pipeline
 
-| Script | Purpose | Input | Output |
-|---|---|---|---|
-| `scripts/inspect_pdfs.py` | Inspect PDF quality, DPI, text layers | `data/raw/*.pdf` | `data/inspection-report.json` |
-| `scripts/extract_text.py` | Column-aware block extraction | `data/raw/*.pdf` | `data/extracted/*.json` |
-| `scripts/postprocess.py` | De-hyphenation, char fixes, Unicode NFC | `data/extracted/*.json` | `data/processed/*.json` |
-| `scripts/embed_and_store.py` | Embed with bge-m3, upload to Qdrant | `data/processed/*.json` | Qdrant collection |
-| `scripts/search.py` | Hybrid search CLI | Query string | Top-k results |
+Runs locally. Reads PDFs straight out of the yearly zips (`RV-1981.zip`, …) or a folder of `RV-YYYYMMDD.pdf` files — nothing is unzipped or copied.
 
 ```bash
-# Run the full pipeline
-uv run python scripts/inspect_pdfs.py
-uv run python scripts/extract_text.py
-uv run python scripts/postprocess.py
+# Extract + clean (parallel, resumable). Output: data/processed/<year>/<date>.json.gz
+uv run python -m pipeline.cli process --source D:/rilindja --years 1981
+uv run python -m pipeline.cli process --source D:/rilindja            # everything
 
+# Per-year summary: ok / empty_file / no_text_layer / error, pages, chunks
+uv run python -m pipeline.cli report
+
+# Tests
+uv run pytest
+```
+
+Re-running `process` skips issues already done and retries errors. `--force` redoes everything, `--limit N` processes only N issues, `--workers N` sets parallelism (default: CPU threads − 2).
+
+
+```bash
 # Start Qdrant, embed, and search
 docker compose up -d qdrant
 uv run python scripts/embed_and_store.py

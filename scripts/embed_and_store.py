@@ -7,12 +7,13 @@ Usage:
   docker compose run app uv run python scripts/embed_and_store.py
 """
 
-import json
 import os
 from pathlib import Path
 
 from FlagEmbedding import BGEM3FlagModel
 from qdrant_client import QdrantClient, models
+
+from pipeline.store import read_issue
 
 PROCESSED_DIR = Path(__file__).resolve().parent.parent / "data" / "processed"
 QDRANT_URL = os.environ.get("QDRANT_URL", "http://localhost:6333")
@@ -24,8 +25,8 @@ UPLOAD_BATCH = 100
 
 def load_chunks() -> list[dict]:
     chunks = []
-    for path in sorted(PROCESSED_DIR.glob("*.json")):
-        chunks.extend(json.loads(path.read_text()))
+    for path in sorted(PROCESSED_DIR.rglob("*.json.gz")):
+        chunks.extend(read_issue(path))
     return chunks
 
 
