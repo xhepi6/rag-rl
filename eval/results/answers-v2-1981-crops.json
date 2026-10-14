@@ -1,0 +1,1122 @@
+{
+  "label": "answers-v2-1981-crops",
+  "model": "google/gemini-2.5-flash",
+  "page_context_pages": 0,
+  "page_context_chars": 6000,
+  "variants": {
+    "chunks": {
+      "n": 38,
+      "cites_correct_page": 0.9736842105263158,
+      "no_answer": 0.0,
+      "avg_citations": 2.0789473684210527,
+      "questions": {
+        "bosna-nashua": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-02-07",
+              20
+            ]
+          ]
+        },
+        "libi-punetoret": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-02-08",
+              8
+            ],
+            [
+              "1985-01-21",
+              10
+            ]
+          ]
+        },
+        "regan-cun": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-02-03",
+              3
+            ],
+            [
+              "1981-02-09",
+              13
+            ]
+          ]
+        },
+        "gromiko-heig": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-02-13",
+              3
+            ]
+          ]
+        },
+        "srzentiq-marreveshjet": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-02-16",
+              4
+            ],
+            [
+              "1985-02-22",
+              16
+            ]
+          ]
+        },
+        "hasan-prishtina-memorandumi": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1973-08-09",
+              16
+            ],
+            [
+              "1974-08-09",
+              12
+            ],
+            [
+              "1981-02-20",
+              11
+            ]
+          ]
+        },
+        "ferizaj-kryengritesit": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-02-20",
+              11
+            ]
+          ]
+        },
+        "palm-bic-gjoba": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-02-22",
+              3
+            ]
+          ]
+        },
+        "turniri-prishtina-buduqnost": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-02-26",
+              16
+            ],
+            [
+              "1981-03-01",
+              12
+            ],
+            [
+              "1981-03-03",
+              8
+            ]
+          ]
+        },
+        "qosja-mbretereshe": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-03-21",
+              12
+            ]
+          ]
+        },
+        "te-rinjte-bullgaria": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-03-26",
+              16
+            ]
+          ]
+        },
+        "1-prilli-emisioni": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-03-31",
+              20
+            ]
+          ]
+        },
+        "zyrefaja-partizane": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1980-12-06",
+              16
+            ],
+            [
+              "1981-04-04",
+              16
+            ]
+          ]
+        },
+        "njesite-si": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-01-06",
+              7
+            ],
+            [
+              "1981-02-17",
+              15
+            ],
+            [
+              "1981-04-20",
+              13
+            ]
+          ]
+        },
+        "provimi-shoferit": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-05-10",
+              11
+            ],
+            [
+              "1981-11-05",
+              6
+            ]
+          ]
+        },
+        "spiune-shqiperi": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-06-15",
+              6
+            ],
+            [
+              "1981-06-18",
+              9
+            ],
+            [
+              "1981-06-20",
+              8
+            ]
+          ]
+        },
+        "universiteti-demonstratat": {
+          "correct_citation": false,
+          "cited": [
+            [
+              "1981-03-29",
+              2
+            ],
+            [
+              "1981-05-28",
+              4
+            ]
+          ]
+        },
+        "demi-terbuar": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-04-02",
+              10
+            ],
+            [
+              "1981-08-03",
+              11
+            ]
+          ]
+        },
+        "dobrusha-gjilan": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-05-18",
+              6
+            ],
+            [
+              "1981-08-19",
+              18
+            ]
+          ]
+        },
+        "volejboll-varna": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-08-20",
+              17
+            ],
+            [
+              "1981-09-16",
+              14
+            ],
+            [
+              "1981-09-17",
+              16
+            ]
+          ]
+        },
+        "vokrri-duboqica": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-06-11",
+              14
+            ],
+            [
+              "1981-08-31",
+              12
+            ]
+          ]
+        },
+        "tito-havana": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-09-03",
+              16
+            ]
+          ]
+        },
+        "shteti-palestinez": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1980-03-29",
+              3
+            ],
+            [
+              "1980-06-15",
+              3
+            ],
+            [
+              "1981-11-01",
+              5
+            ]
+          ]
+        },
+        "tucoviq": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1980-11-04",
+              12
+            ],
+            [
+              "1981-05-18",
+              12
+            ],
+            [
+              "1981-06-17",
+              13
+            ],
+            [
+              "1981-06-22",
+              13
+            ],
+            [
+              "1981-11-07",
+              18
+            ]
+          ]
+        },
+        "prishtina-beograd-0-2": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-11-10",
+              15
+            ]
+          ]
+        },
+        "protekcionizmi-kosova": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-06-18",
+              6
+            ],
+            [
+              "1981-06-19",
+              8
+            ],
+            [
+              "1981-11-11",
+              7
+            ]
+          ]
+        },
+        "artisti-autodidakt": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-11-14",
+              12
+            ]
+          ]
+        },
+        "bora-shale": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-11-17",
+              6
+            ]
+          ]
+        },
+        "boks-montreal": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-11-18",
+              20
+            ],
+            [
+              "1981-11-20",
+              17
+            ]
+          ]
+        },
+        "buxheti-ushtarak": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-11-24",
+              15
+            ]
+          ]
+        },
+        "plani-saudit": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-11-01",
+              3
+            ],
+            [
+              "1981-11-04",
+              4
+            ],
+            [
+              "1981-11-06",
+              1
+            ],
+            [
+              "1981-11-25",
+              3
+            ]
+          ]
+        },
+        "statuti-lkj": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-09-30",
+              5
+            ],
+            [
+              "1981-12-21",
+              4
+            ],
+            [
+              "1982-03-19",
+              5
+            ],
+            [
+              "1982-03-21",
+              6
+            ]
+          ]
+        },
+        "hendboll-baja-mare": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-12-18",
+              16
+            ],
+            [
+              "1981-12-19",
+              21
+            ],
+            [
+              "1981-12-20",
+              16
+            ],
+            [
+              "1981-12-22",
+              19
+            ]
+          ]
+        },
+        "erendira-ulisesi": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-02-03",
+              11
+            ]
+          ]
+        },
+        "djali-jemen": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-03-17",
+              15
+            ]
+          ]
+        },
+        "prizren-drejtore": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-02-14",
+              19
+            ],
+            [
+              "1981-03-07",
+              8
+            ]
+          ]
+        },
+        "arcarovi-lulet": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-03-01",
+              11
+            ]
+          ]
+        },
+        "familjarizmi-kuadrot": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-05-06",
+              10
+            ],
+            [
+              "1981-05-06",
+              13
+            ],
+            [
+              "1981-05-24",
+              7
+            ],
+            [
+              "1981-07-24",
+              5
+            ]
+          ]
+        }
+      },
+      "errors": 0,
+      "answers": {
+        "bosna-nashua": "Bosna e mundi kampionin e Holandës, ekipin e Nashuas së Den-Boshit me rezultatin 101:87 (50:41) (1981-02-07, p. 20).",
+        "libi-punetoret": "Punëtorët nga Kosova në Libi kohën e lirë e kalojnë \"në banesa duke vizituar njëri-tjetrin\", dhe gëzimi më i madh i tyre është \"kur dëgjojnë për ardhjen e ndonjë grupi të ri punëtorësh të cilët me vete zakonisht sjellin ndonjë gazetë a revistë, nga Krahina jonë\" (1985-01-21, p.10).\n\nLidhur me paratë e kursyera, \"mesatarisht një punëtor realizon 40.000 dinarë, prej të cilave 80 për qind transferohen në kursimoren e Bankës së Kosovës në Prishtinë\" (1981-02-08, p.8).",
+        "regan-cun": "Çun Du Hvan, shefi i juntës ushtarake të Koresë Jugore, arriti në Uashington për vizitë zyrtare me ftesën e kryetarit amerikan, Ronald Reganit, më 2 shkurt 1981. Ai u prit në aeroportin ushtarak \"Endrus\" nga sekretari shtetëror amerikan, Aleksandër Hejgu. Para kësaj vizite në Uashington, Çun Du Hvan qëndroi në Los-Anxhelos dhe Nju-Jork. Gjatë kësaj vizite, u forcua \"miqësia e vjetër\", ushtarët amerikanë mbetën në Korenë Jugore, dhe regjimi ushtarak në Seul priste ndihmë më të madhe nga Uashingtoni. Megjithatë, ardhja e tij shkaktoi protesta të mijëra banorëve në Los-Angjelos (1981-02-09, f. 13; 1981-02-03, f. 3).",
+        "gromiko-heig": "Në letrën e Gromikos për Heigun, pasoi ankesa se Shtetet e Bashkuara nuk kanë thënë asnjë fjalë të mirë rreth angazhimit sovjetik për lirimin e të zënëve peng. (1981-02-13, p.3) Kjo letër ishte si përgjigje e letrës së gjeneralit Heig, me të cilën kërkohej \"vendosmërisht dhe i tërhiqej vërejtja Bashkimit Sovjetik që ,,mos të\" (1981-02-13, p.3).\n\nMoska kishte pritur \"falënderim\" prej Uashingtonit për kontributin e saj, pasi delegacioni Sovjetik votoi për rezolutën e aprovuar në Këshillin e Sigurimit me të cilën kërkohej lirimi i pengjeve dhe zgjidhja e mosmarrëveshjeve me mjete paqësore, por amerikanët \"si kur harruan ta bëjnë këtë\". (1981-02-13, p.3)",
+        "srzentiq-marreveshjet": "Vojo Sërzentiqi theksoi se me anë të marrëveshjeve vetëqeverisëse punëtorët drejtpërdrejt marrin \"mbi vete shumë kompetenca në fushën e riprodhimit shoqëror, të cilat më parë i kishte shteti dhe me këtë vështrim vetë rregullojnë të drejtat e tyre reciproke, detyrimet dhe përgjegjësitë, duke ndërtuar kështu një sistem të ri juridik vetëqeverisës\" (1981-02-16, p.4). Ai gjithashtu tha se marrëveshjet vetëqeverisëse mbi bashkimin e punëtorëve në OTHPB duhet vlerësuar sipas asaj se sa u sigurojnë ato punëtorëve disponimin e të ardhurave dhe sa japin mundësi që t'i bashkojnë më të tjerët në procesin e riprodhimit dhe në të gjitha segmentet e bashkimit ta kenë në kontroll procesin e tij (1981-02-16, p.4).\n\nSërzentiqi shtoi se vetëqeverimi dhe sigurimi i pozitës vetëqeverisëse konsekuente të çdo punëtori duhet të jetë veçori e procesit të lidhjes së marrëveshjeve vetëqeverisëse (1981-02-16, p.4). Ai theksoi se, ndonëse shpesh dëgjohen kritika se nuk po shënohen rezultate të mira, analizat objektive dëshmojnë se lidhja e marrëveshjeve vetëqeverisëse po jep efekte të mira, dhe se kritikat e pathemelta janë \"qëllimkëqija dhe të papranueshme\" (1981-02-16, p.4).\n\nNë një tjetër rast, Vojo Sërzentiqi theksoi se planifikimi duhet të sigurojë politikën e përbashkët të zhvillimit të vendit (1985-02-22, p.16).",
+        "hasan-prishtina-memorandumi": "Memorandumi prej 14 pikash i Hasan Prishtinës iu dorëzua komisionit qeveritar turk në Prishtinë në ditën e sotme të vitit 1912. (1973-08-09, f.16), (1974-08-09, f.12). Hasan Prishtina e formuloi këtë memorandum dhe kërkoi një përgjigje të prerë brenda dy ditësh, në rast të kundërt kryengritësit do të sulmonin Shkupin. (1981-02-20, f.11).\n\nKy memorandum përmblidhte këto pika kryesore:\n*   Emërimi i nëpunësve në Shqipëri, të cilët njohin gjuhën dhe zakonet e vendit. (1973-08-09, f.16), (1974-08-09, f.12).\n*   Shërbimi ushtarak i shqiptarëve vetëm në rajonet e Shqipërisë. (1973-08-09, f.16), (1974-08-09, f.12).\n*   Liria e përdorimit të gjuhës shqipe dhe hapja e shkollave shqipe private. (1973-08-09, f.16), (1974-08-09, f.12).\n*   Zgjerimi i punëve botore. (1973-08-09, f.16), (1974-08-09, f.12).\n*   Amnestia e përgjithshme për pjesëmarrësit e lëvizjes opozitare. (1973-08-09, f.16), (1974-08-09, f.12).\n*   Nxjerrja para gjyqit e anëtarëve të dy kabineteve të xhonturqve, Haki Pashës dhe Sahit Pashës. (1973-08-09, f.16), (1974-08-09, f.12).\n*   Kthimi i armëve popullsisë shqiptare të vilajetit të Kosovës të marra nga ekspeditat ndëshkuese. (1973-08-09, f.16), (1974-08-09, f.12).\n\nQeveria turke i pranoi gati plotësisht këto kërkesa, por ato nuk u realizuan për shkak të shpërthimit të Luftës Ballkanike. (1973-08-09, f.16).",
+        "ferizaj-kryengritesit": "Kryengritësit e çliruan Ferizajn \"nga mbarimi i javës së parë të gushtit, në një kohë kur në Stamboll u zhvilluan ngjarje të tjera që çuan në rrëzimin e Ahmet pashës dhe ardhjen në pushtet të Qamil pashës\" (1981-02-20, p. 11).",
+        "palm-bic-gjoba": "Një burrë mund të përfundojë në burg në Palm-Biç nëse është meshkull i moshës mbi 11 vjeçare dhe gjendet \"diçka më tepër se 15 metra larg ndonjë plazhi e nuk keni të veshur ndonjë fanelë pa mëngë apo nëse pjesa e sipërme e trupit tuaj nuk është e gmbuluar si duhet\" (1981-02-22, p.3).",
+        "turniri-prishtina-buduqnost": "Turniri i futbollit ku morën pjesë Prishtina, Buduqnosti, Liria dhe Cërvena Zvezda ishte turniri tradicional memorial \"Ali-Cici-Nazim\", i gjashti me radhë, i cili u mbajt në Gjilan. (1981-03-01, p.12) (1981-02-26, p.16)\n\nNë këtë turnir, Buduqnosti dhe Cërvena Zvezda u takuan në ndeshjen e parë, ndërsa Prishtina dhe Liria në të dytën. (1981-03-01, p.12) Ndeshjet u zhvilluan në stadiumin e qytetit në Gjilan, para mbi 1500 spektatorësh. (1981-03-01, p.12)\n\nFillimisht ishte parashikuar që të merrte pjesë edhe Radniçki i Pirotit, por hoqi dorë në momentin e fundit. (1981-02-26, p.16)\n\nTurniri pati sukses në organizim dhe u ndoq nga një numër i konsiderueshëm spektatorësh, të cilët panë 21 gola. (1981-03-03, p.8) Megjithatë, aftësia fizike e lojtarëve ishte e pamjaftueshme, sidomos te finalistët e Prishtinës dhe Buduqnostit, për shkak të mungesës së lojërave kontrolluese dhe lodhjes nga udhëtimet. (1981-03-03, p.8)",
+        "qosja-mbretereshe": "Në monodramën e Rexhep Qosjes \"Vdekja e një mbretëreshe\", fajin për pushtimin dhe tragjikën e popullit të mbretëreshës nuk e sheh vetëm te pushtuesit, por edhe te njerëzit e saj, te \"gjithfarë 'komandarësh' e tradhtarësh, te gjithfarë 'blydëlëpirësish' e puthadorësh, që dje i kanë puthur dorën e këmbën e mbretëreshës së vet e sot do t'ua puthin këto edhe pushtuesve të vet\" (1981-03-21, f. 12).\n\nNë monologjet e Melihates, ironia më drastike është në llogari të kësaj kategorie të njerëzve të popullit të saj, i cili \"nuk e duron shpatën e të vetit e aq më pak... shpatën e të huajit\" (1981-03-21, f. 12). Ajo nuk ironizon me të huajin, sepse e di se \"paqja e pushtuesit\", gjithmonë do të varet \"prej durimit të të pushtuarit\", dhe në tokën e saj, gjithmonë \"prej luleve... bëhen therrat, prej qengjave... ujqit, prej kaprojve... arinjtë, e prej 'dafinave' farkohen shpesh shigjetat\" (1981-03-21, f. 12). Në këto relacione me pushtuesit, \"mbretëresha\" e Melihate Ajetit në monologjet e saj është shumë e drejtpërdrejtë, e bindur dhe vizionare (1981-03-21, f. 12).",
+        "te-rinjte-bullgaria": "Ndeshja e futbollistëve të rinj të Jugosllavisë me Bullgarinë, e luajtur në Dimitrovgrad, përfundoi baras 0:0. Kjo ndeshje ishte në kuadër të kualifikimeve për Kupën e UEFA-së në futboll. (1981-03-26, f. 16)",
+        "1-prilli-emisioni": "Emisioni për fëmijë i kushtuar 1 prillit, Ditës së aksioneve punuese, me autor Metush Shkodrën, titullohet \"Pionierët aksionistë\" dhe transmetohet në kuadër të emisionit \"Dritarja\". (1981-03-31, p.20)",
+        "zyrefaja-partizane": "Zyrefaja, bashkë me shoqet e saj, thurte fanella dhe çorape për partizanët në shtëpinë e shoqes Nurije (1981-04-04, f. 16; 1980-12-06, f. 16). Ajo merrte lesh nga gra antifashiste për të thurur këto veshje, fshehurazi prindërve (1981-04-04, f. 16).",
+        "njesite-si": "Mjekët duhet të fillojnë të përdorin njësi të reja matëse për analizat e gjakut sepse ligji i detyron ata \"që në praktikën dhe punën e përditshme t'i përdorin njësitë matëse ndërkombëtare\" (1981-04-20, f. 13). Këto njësi njihen si njësi S-I- (njësi internacionale) dhe zbatimi i tyre ka filluar më 1 janar të vitit 1981 (1981-04-20, f. 13). Përparësia e këtyre masave të reja është se \"rezultatet e analizave të reja që jepen dhe shprehen me njësi të reja, mund të lexohet dhe interpretohet në cilindo vend të botës\" (1981-04-20, f. 13). Gjithashtu, kjo bëhet për \"harmonizim me obligimet ndërkombëtare të marra mbi vete\" (1981-01-06, f. 7). Shtypja e gjakut tani e tutje duhet të shprehet në kilopaskal (kPa) (1981-02-17, f. 15).",
+        "provimi-shoferit": "Në rregullat e reja për marrjen e lejes së shoferit, nxënësit e arsimit të mesëm të orientuar, të cilët shkollohen për profesionin e shoferit, mund të ushtrohen dhe aftësohen për ngarje praktike para se të mbushin 16 vjet. Gjithashtu, propozohet që në komisionin vlerësues për dhënien e provimit për shofer, një anëtar të jetë nga shoqata auto-moto, ndërsa kryetari i komisionit patjetër të jetë nga organi i SPB-së. Një risi tjetër është heqja e klauzolës \"hiqet klauzola xi mirret patentshofe-\" (1981-11-05, f. 6).\n\nSipas një projektligji tjetër, provimi për shofer do të jepet vetëm në qendrat për aftësimin e shoferëve, të cilat do të formonin komisione provimi. Njëri nga ekzaminatorët (për rregullat e komunikacionit dhe drejtimin e automjetit) do të ishte punëtor i organeve të Punëve të Brendshme, kurse ekzaminatori i dytë (për pjesën praktike) do të ishte shofer-instruktor. Provimi për shofer mund të jepet në cilëndo qendër për aftësim, pavarësisht nga vendi i stërvitjes dhe banimit të kandidatit, por kandidati duhet të dëshmojë aftësinë me certifikatë të organizatës së punës së bashkuar (1981-05-10, f. 11). Këto qendra duhet të plotësojnë kushtet e parapara me ligj, të kenë sinjalizime rrugore, udhëkryqe të rregulluara dhe rrugë me komunikacion intensiv (1981-05-10, f. 11).",
+        "spiune-shqiperi": "Vidosava Açimoviq, luftëtare e LNÇ-së që nga viti 1942, kaloi rreth 14 vjet në kampet e përqendrimit të Shqipërisë, e dënuar si fajtore politike me motivimin se ishte spiune jugosllave (1981-06-20, f. 8). Ajo u akuzua se ishte spiune e Jugosllavisë dhe kur pyeti në bazë të cilave fakte, përgjigjja ishte: \"Fakti është se je jugosllave, e nëse heq dorë nga shtetësia jote, ndoshta do të mund të bënim diçka\" (1981-06-15, f. 6). Ajo nuk pranoi të hiqte dorë nga shtetësia jugosllave (1981-06-15, f. 6).\n\nAçimoviq u burgos në një qeli në Tiranë pa aktvendim gjyqësor të prerë (1981-06-15, f. 6). Kushtet në burg ishin pothuajse të padurueshme, me qeli jashtëzakonisht të ftohtë dhe uri (1981-06-15, f. 6). Ajo u mor në pyetje nga hetuesi Ferhat Matohiti (1981-06-15, f. 6).\n\nNë Shqipëri, ata që nuk pajtoheshin me Enver Hoxhën shpalleshin menjëherë spiunë jugosllavë (1981-06-18, f. 9). Vidosava Açimoviq vuri në dukje se në Shqipëri nuk dënohet vetëm një njeri, por i gjithë farefisi i tij, të afërm e të largët, shpeshherë edhe fqinjët (1981-06-18, f. 9).",
+        "universiteti-demonstratat": "Studentët dhe punonjësit e Universitetit të Prishtinës i gjykuan demonstratat armiqësore në mënyrë energjike.\n\nNë mbledhjen e Organizatës Themelore të Lidhjes së Komunistëve të Bashkësisë Punonjëse të Sekretariatit të Universitetit të Kosovës, komunistët dhe punonjësit e tjerë \"dënuan në mënyrë energjike demonstratat armiqësore dhe kundërrevolucionare, të cilat u bënë në disa qendra të Kosovës, e që ishin pjesë përbërëse e veprimit të organizuar të armikut të jashtëm dhe të brendshëm nga pozitat e nacionalizmit dhe të irredentizmit shqiptar\" (1981-05-28, p. 4). U theksua se \"asnjë anëtar i LK dhe asnjë punëtor i kësaj organizate nuk ka marrë pjesë në demonstrata dhe as që ka qenë nxitës i tyre, përkundrazi, që nga momenti i parë i shpërthimit të demon- 'stratave punëtorët e këtushëm\" (1981-05-28, p. 4).\n\nGjithashtu, \"edhe-studentët e Universitetit të Prishtinës dhe rinia në tërësi, si edhe punonjësit e qytetarët e Prishtinës, jo vetëm që nuk iu kanë përgjigjur thirrjes së demonsiruesve, por e kanë gjykuar ashpër aksionin £ tillë armiqësor dhe bartësit e tij, duke kërkuar që ndaj aksioneve të këti- Ila dhe të ngjashme armiqësore dhe ndaj aktorëve të tyre të ndërmerren masa më të ashpra dhe më efikase\" (1981-03-29, p. 2).",
+        "demi-terbuar": "Po, filmi \"Demi i tërbuar\" i Martin Skorsizit fitoi pesë mirënjohje në kuadër të dhënies së shpërblimit vjetor filmor të Hollivudit, duke përfshirë \"Gran-Prinë\" si filmi më i mirë. Filmi u shpërblye gjithashtu për regjinë më të mirë, rolin më të mirë të mashkullit (Robert de Niro), montazhin më të mirë dhe \"Mejkapin\" më të mirë (1981-08-03, f. 11). Robert de Niro gjithashtu fitoi çmimin \"Oskar\" si aktori më i mirë për rolin e tij në filmin \"Demi i tërbuar\" (1981-04-02, f. 10).",
+        "dobrusha-gjilan": "Bashkësia vetëqeverisëse për banim dhe veprimtari komunale e komunës së Gjilanit ka shpallur konkurs për cedimin e punëve ndërtimore në rregullimin e lumit Dobrushë në Gjilan (1981-08-19, f. 18). Të gjitha organizatat bazë të punës së bashkuar dhe të interesuarit që merren me këtë veprimtari, duhet të paraqesin ofertën në adresën: Bashkësia vetëqeverisëse për banim dhe veprimtari komunale e komunës së Gjilanit në Gjilan, rruga KB. Maksimoviqiv nr. 112, me shenjën \"OFERTA PËR RREGULLIMIN E LUMIT DOBRUSHË NË GJILAN\" (1981-08-19, f. 18). Afati i fundit për dorëzimin e ofertave është 15 ditë nga dita e shpalljes së konkursit në shtyp (1981-08-19, f. 18). Ofertës duhet t'i bashkangjitet dokumentacioni mbi volitshmërinë e kryesit të punëve, bilancin për vitin 1980 dhe regjistrimin në regjistër të gjykatës (1981-08-19, f. 18). Informata dhe parallogarinë e paplotësuar nga projekti, si dhe ofertën, të interesuarit mund ta marrin nëpërmjet Shërbimit profesional të Bashkësisë vetëqeverisëse të interesit për banim dhe veprimtari të komunës së Gjilanit, rr. KB. Maksimoviqy nr. 112, ose në telefon nr. 175-065 dhe 77-065 (1981-08-19, f. 18). Rregullimi i lumit Dobrusha në Gjilan ishte parashikuar të bëhej brenda vitit 1981 (1981-05-18, f. 6).",
+        "volejboll-varna": "Përgatitjet e volejbollistëve jugosllavë për Kampionatin Evropian në Varnë përfshinin ushtrime intensive nën udhëheqjen e seleksionuesit Urosh Ribariq, me qëllim mbrojtjen e medaljes së bronztë të fituar më parë (1981-08-20, f. 17). Ata zhvilluan një sërë ndeshjesh miqësore në Kubë (1981-08-20, f. 17). Lidhja Volejbollistike e Jugosllavisë punoi për t'u mundësuar atyre një numër maksimal ndeshjesh kontrolluese pas kthimit nga Kuba (1981-08-20, f. 17).\n\nPërgatitjet përfshinin gjithashtu:\n*   Një turnir ndërkombëtar \"Tomis kupa\" në Bukuresht, ku morën pjesë Jugosllavia, BRSS dhe Italia (1981-08-20, f. 17).\n*   Përgatitje të përbashkëta me reprezentacionin e Francës në Tarvu, në brigjet e oqeanit Atlantik (1981-08-20, f. 17).\n*   Ushtrime përfundimtare në Strumicë, ku morën pjesë në një turnir së bashku me Greqinë, Maqedoninë dhe ekipin e Strumicës (1981-08-20, f. 17). Ky turnir ishte testimi i fundit para fillimit të kampionatit evropian (1981-09-17, f. 16).\n*   Stërvitjet bazë u zhvilluan në Zagreb, ndërsa ato teknike dhe ndeshjet kontrolluese në Kubë, Francë dhe Strumicë (1981-09-16, f. 14).\n\nMegjithatë, rezultatet e arritura nuk ishin inkurajuese, pasi në Kubë pësuan pesë disfata pa asnjë fitore, dhe në Paris pësuan tri disfata nga francezët. Seleksionuesi Ribariq e justifikoi këtë me mungesën e disa lojtarëve standardë si Maleviqi, Tasevski dhe Joviq (1981-09-16, f. 14).",
+        "vokrri-duboqica": "Po, Vokrri shënoi gol në ndeshjen Prishtina - Duboçica.\n\nMë 11 qershor 1981, Fadil Vokrri shënoi golin e vetëm në minutën e 90-të, duke i siguruar Prishtinës fitoren 1:0 kundër Duboçicës së Leskovcit. (1981-06-11, f. 14)\n\nMë 31 gusht 1981, Vokrri shënoi një nga golat në fitoren 3:0 të Prishtinës kundër Duboçicës. Goli i tij erdhi në minutën e 20-të, pasi kërceu më lart se Stojanoviqi dhe me kokë dërgoi topin në rrjetë. (1981-08-31, f. 12)",
+        "tito-havana": "Në Samitin e Havanës, Tito u angazhua \"për zgjidhjen e tërësishme të krizës në Lindjen e Afërme, për çrrënjosjen e kolonializmit dhe racizmit në Afrikë\" (1981-09-03, p. 16).",
+        "shteti-palestinez": "Po, sipas burimeve, palestinezët dëshirojnë të krijojnë një shtet ku çifutët, të krishterët dhe myslimanët do të mund të jetonin bashkërisht në paqe. (1981-11-01, f.5) Lideri i OÇP-së, Jaser Arafati, ka theksuar se ata janë duke zhvilluar një luftë jo kundër popullit ebrej, por për realizimin e një shteti demokratik, në të cilin ebrejtë, të krishterët dhe myslimanët do të jetojnë bashkë në paqe e barazi. (1980-06-15, f.3) Ai ka deklaruar gjithashtu se zgjidhja e parë që kanë ofruar ishte formimi i një shteti demokratik ku myslimanët, ebrejtë dhe të krishterët do të jetojnë bashkë në barazi, drejtësi e vëllazëri. (1980-03-29, f.3)",
+        "tucoviq": "Dimitrije Tucoviq dhe socialdemokracia serbe mbajtën një qëndrim të theksuar antimilitarist dhe luftuan kundër militarizmit të vendit dhe politikës luftënxitëse të qarqeve sunduese borgjeze (1981-11-07, f. 18). Kjo luftë kundër luftës u zhvillua përmes tubimeve, mbledhjeve protestuese të proletariatit, shkrimeve në shtypin punëtor, broshurave dhe ngritjes së zërit në parlament, ku një pjesë e madhe e këtij veprimi i atribuohet energjisë së Tucoviqit (1981-11-07, f. 18).\n\nTucoviqi, në prag të Luftës së Parë Botërore, fliste publikisht dhe shkruante kundër luftës (1981-05-18, f. 12). Ai e urrente luftën dhe kishte luftuar gjithmonë kundër saj (1981-06-22, f. 13). Madje, kur u vesh me uniformë, hoqi shenjat e oficerit që të mos dallohej nga ushtarët (1981-06-22, f. 13).\n\nNë tribunën e Internacionales, Dimitrije Tucoviqi foli gjermanisht, duke kërkuar që me Rezolutë të theksohej detyra e demokracisë socialiste për t'u angazhuar për të drejtat e vetëvendosjes së të gjithë popujve dhe për mbrojtjen e kësaj të drejte nga sulmet e luftës dhe shtypja e dhunës (1981-06-17, f. 13). Ai theksoi se gjatë konfliktit mes Austro-Hungarisë dhe Serbisë, demokracia sociale serbe u detyrua të luftonte në rrethana shumë të vështira, por ata kishin thyer megalomaninë dhe entuziazmin militarist brenda Serbisë (1981-06-17, f. 13). Tucoviqi falënderoi shokët në Austro-Hungari që u erdhën në ndihmë duke ngritur fushatë kundër intrigave të dinastisë serbe, por shprehu pritshmërinë që ata të ngriheshin më energjikisht kundër politikës koloniale dhe robërisë së popujve ballkanikë nga faktorët sundues të Austro-Hungarisë (1981-06-17, f. 13).\n\nNë veprën e tij \"Serbia dhe Shqipëria\", Dimitrije Tucoviq, si sekretar i Partisë Socialdemokratike Serbe, sulmoi ashpër borgjezinë serbomadhe dhe politikën e saj drastike militariste kundër shqiptarëve gjatë Luftës së Parë Ballkanike (1980-11-04, f. 12).",
+        "prishtina-beograd-0-2": "Po, Prishtina humbi 0:2 në Beograd. Goli i pësuar herët dhe në mënyrë të çuditshme ndikoi shumë në lojën e futbollistëve të Prishtinës (1981-11-10, f. 15).",
+        "protekcionizmi-kosova": "Kosova duhet të zhvillohet më shpejt se pjesa tjetër e vendit, edhe në kohë krize energjetike dhe proteksionizmi, sepse \"pritet që ajo të ecë më hapa më të shpejtë se të tjerët, në mënyrë që t'i afrohet kolonës së të zhvilluarve\" (1981-11-11, p. 7). Kjo kërkesë për Krahinën e Kosovës ka \"dimension edhe më të madh dhe është domosdoshmëri\" (1981-11-11, p. 7).\n\nPër më tepër, \"me planin shoqëror të Jugosllavisë parashihet që edhe gjatë viteve 1981-1985 Kosova duhet të zhvillohet më shpejtë në krahasim me mesataren e vendit\" (1981-06-18, p. 6). Realizimi i politikës së një zhvillimi më të shpejtë të KSA të Kosovës kërkon \"përpjekje maksimale të punonjësve të Kosovës dhe një kujdes të posaçëm të bashkësisë së gjithmbarshme jugosllave\" (1981-06-19, p. 8). Kjo varet në masë vendimtare nga \"shtimi i prodhimit dhe i efikasitetit të ekonomizimit\" (1981-06-19, p. 8).",
+        "artisti-autodidakt": "Loja e Rugovës dhe Motive kosovare janë vepra të Simon Shirokës, një krijuesi autodidakt, të cilat lidhen me ambientin konkret dhe njeriun e këtij ambienti. (1981-11-14, f.12) Maskat me realizime tredimensionale të tij janë gjithashtu pjesë e ekspozitës së tij personale. (1981-11-14, f.12)",
+        "bora-shale": "Po, bora arriti trashësinë deri në një metër në viset malore të rajonit të Shalës në Komunën e Mitrovicës. (1981-11-17, p. 6)",
+        "boks-montreal": "Kupa e dytë botërore në boks u zhvillua në Montreal (Kanada) dhe në të morën pjesë 89 boksierë nga 17 vende (1981-11-20, f. 17). Në këtë kupë, seleksioni i Amerikës Veriore, në sajë të kubanezëve, zuri më së shumti vende të para (1981-11-20, f. 17). Kubanezët treguan se ishin në formë të mirë, ku kampioni olimpik, Angel Herera, mundi me pikë Viktor Ribakovin (BRSS), ndërsa bashkatdhetari i tij, Hozre Gomesi, mundi me vendim unanim (5:0) boksierin sovjetik Juri Torbek (1981-11-20, f. 17). Adolf Orta, fitues i medaljes së artë në Moskë, shënoi fitoren e tretë për kubanezët mbi boksierët sovjetikë, duke mundur 5:0 Samson Haçiairijanin (1981-11-20, f. 17). Në finale, kubanezët fituan pesë vende të para, ndërsa reprezentuesit e BRSS-së katër (1981-11-20, f. 17).\n\nRezultatet e meçeve finale të Kupës së dytë botërore ishin:\n* Mizë: Santiesteban (Kubë) — Lesov (Bullgari) 2:0 (1981-11-20, f. 17).\n* Pendël: Orta (Kubë) — Haçatrian (BRSS, Evropa 1) 2:0 (1981-11-20, f. 17).\n* E lehtë: Herera (Kubë) — Ribakov (BRSS) 2:0 (1981-11-20, f. 17).\n\nNë gjysmëfinale, Santiesteban (Kubë) mundi Aleksandrov (BRSS) 2:0, dhe Horta (Kuba) mundi Ki Shul Park (Republika e Koresë) 2:0 (1981-11-18, f. 20). Martinez (Kuba) mundi U Jin Shoi (Rep. e Koresë) 2:0 (1981-11-18, f. 20).",
+        "buxheti-ushtarak": "Sipas një raporti të përgatitur për Kongresin, shtimi më i madh i propozuar (38.9 miliardë dollarë) do të shkonte në krijimin e pesë divizioneve të blinduara për shërbim në Evropë dhe në kapacitetet plotësuese për transportimin e trupave deri në kontinentin e vjetër. Tre aeroplanë bartës të rinj do të kushtonin 16 miliardë dollarë. (1981-11-24, f. 15)",
+        "plani-saudit": "Plani saudit për paqe parasheh tërheqjen e Izraelit në kufijtë para vitit 1967 dhe themelimin e shtetit të pavarur palestinez me Jerusalemin kryeqytet (1981-11-25, p.3). Ky plan gjithashtu parasheh të drejtën e të gjitha shteteve në rajon që të jetojnë në paqe (1981-11-25, p.3).\n\nMinistri izraelit i Punëve të Jashtme, Jicak Shamiri, shprehu shqetësim për rëndësinë që SHBA-të i kushtojnë këtij plani, duke deklaruar se ai \"do ta bënte të pamundshme ekzistencën e Izraelit\" (1981-11-01, p.3). Sipas tij, plani saudit është \"në kundërshtim me marrëveshjet e Kemp-Dejvidit\" (1981-11-01, p.3).\n\nKryeministri izraelit, Menahem Begini, e dënoi planin, duke theksuar se ai \"ka për qëllim të eliminojë Izraelin, prandaj nuk do të mund të pranohet madje as si bazë për bisedime\" (1981-11-04, p.4). Ai përtëriu sulmet ndaj planit të princit Fahd, i cili kërkon tërheqjen e Izraelit nga të gjitha territoret e pushtuara në luftën e vitit 1967, përfshirë Jerusalemin Lindor, që do të duhej të bëhej kryeqytet i shtetit të Palestinës (1981-11-04, p.4).\n\nJaser Arafati, udhëheqësi i Revolucionit palestinez, përkundër një rezervimi të konsiderueshëm, është i bindur se plani do të përkrahet në samitin e Marokut (1981-11-06, p.1). Ai gjithashtu u tha sauditëve se edhe Bashkimi Sovjetik sheh \"disa elemente pozitive\" në iniciativën paqësore të princit Fahd, ndonëse Moska nuk miraton të gjitha pikët e planit (1981-11-06, p.1). Asadi dhe Arafati biseduan për tri amendamente të përbashkëta në planin saudit, duke refuzuar paragrafin e shtatë dhe duke kërkuar të definohet më qartë tërheqja e Izraelit nga viset e okupuara arabe, si dhe të precizohen kufijtë (1981-11-25, p.3).",
+        "statuti-lkj": "Komisioni i Çështjeve Statutare i LKJ-së do të hartojë propozime konkrete për ndryshimin e Statutit të LKJ-së pas shqyrtimit të anëtarëve të Komitetit Qendror të LKJ-së (1981-12-21, f. 4). Gjatë punës shumëmuajshe, anëtarët e Komisionit të Çështjeve Organizative dhe Statutare të LK të KQ të LKJ-së shqyrtuan mënyrën e veprimit të LK në sistemin politik të vetëqeverisjes socialiste, realizimin e parimit të centralizmit demokratik në LKJ, punën e organizatës themelore dhe asaj komunale të LK, aktivitetin e forumeve dhe të organeve të LK, si dhe disa çështje aktuale të strukturës sociale klasore të LKJ-së (1981-12-21, f. 4). Edhe pse ka pasur mjaft diskutime dhe propozime të ndryshme, dominoi mendimi se zgjidhjet statutare nuk duhet të pësojnë ndryshime rrënjësore, por duhet të shprehen në mënyrë më precize e të afirmohen, dhe veçanërisht të insistohet në realizimin e tyre konsekuent dhe në zbatimin e tyre në praktikë (1981-12-21, f. 4).\n\nNë propozimet e deritashme për plotësimin dhe ndërrimin e Statutit të LKJ-së ka tendenca që të gjitha çështjet, pra edhe ato më të imëtat, të rregullohen me këtë dokument (1981-09-30, f. 5). Nganjëherë harrohet se statuti i LKJ-së duhet të rregullojë normativisht vetëm ato çështje të cilat bëjnë të mundshëm veprimtarinë dhe organizimin e LKJ-së, si organizatë unike, ndërsa disa çështje duhet të caktohen me statutet e LK të republikave dhe të krahinave, pra edhe me vendimet statutare të organizatave komunale të LK (1981-09-30, f. 5).\n\nNë një këshillim shkencor mbi strukturën sociale-klasore në LKJ, rreth 50 pjesëmarrës e përfunduan debatin treditësh me vlerësimin se duhet vazhduar hulumtimet mbi ndryshimet në përbërjen e Lidhjes së Komunistëve (1982-03-21, f. 6). Branko Mikuliqi theksoi se në dekadën e kaluar u bënë ndryshime të mëdha në strukturën sociale të LKJ-së, ku kah fundi i vitit 1980 në Lidhjen e Komunistëve ishin gati dyfish më shumë punëtorë se para dhjetë vjetësh (1982-03-19, f. 5). Megjithatë, ai theksoi se pjesëmarrja relative e punëtorëve në LKJ tanimë një kohë të gjatë nuk po shtohet (1982-03-19, f. 5). Lidhur me këtë, ai theksoi rëndësinë e luftës për arritjen e shumicës punëtore në Lidhjen e Komunistëve, por edhe nevojën që të sigurohet që interesat e klasës punëtore të jenë dominante në Lidhjen e Komunistëve (1982-03-19, f. 5). Debati në këshillim ishte shumë polemizues, shkaktuar nga një vlerësim i dr. Stipe Shuvarit, i cili konsideron se struktura sociale ekzistuese e LK-së nuk është e pavolitshme (1982-03-21, f. 6). Sipas mendimit të disa pjesëmarrësve të tjerë, si Vladimir Goaties dhe Vlado Staniqit, struktura ekzistuese e LKJ-së nuk është e rastit (1982",
+        "hendboll-baja-mare": "Kampionati Ballkanik i hendbollit në Baja Mare, ku Rumania fitoi, u mbajt në dhjetor të vitit 1981.\n\nRumania fitoi kampionatin me 8 pikë, ndërsa Jugosllavia zuri vendin e dytë me 6 pikë. Bullgaria ishte e treta me 4 pikë, Turqia e katërta me 2 pikë, dhe Greqia pa pikë. (1981-12-22, p.19)\n\nNë finale, Rumania mundi Jugosllavinë me rezultatin 23:21 (14:11). (1981-12-22, p.19)\n\nGjatë kampionatit, Rumania (ekipi i parë) mundi Bullgarinë 27:18 (14:8) (1981-12-19, p.21) dhe Turqinë 36:15 (18:5). (1981-12-20, p.16) Ekipi B i Rumanisë mundi Greqinë 47:14. (1981-12-20, p.16)\n\nJugosllavia mundi Greqinë 46:5 (21:33) (1981-12-18, p.16) dhe Bullgarinë 23:20 (10:9). (1981-12-20, p.16) Gjithashtu, Jugosllavia fitoi me vështirësi kundër ekipit rumun B me rezultatin 21:20 (12:13). (1981-12-19, p.21)",
+        "erendira-ulisesi": "Erendira, pasi doli nga tenda me mintanin e artë, filloi të vraponte buzës së detit në anën e kundërt të qytetit. Ulisesi u përpoq ta ndiqte, duke e thirrur me zë të dëshpëruar, por u mposht nga lodhja. Indianët e gjyshes e gjetën Ulisesin të shtrirë në plazh, duke qarë nga vetmia dhe frika. Erendira vazhdoi të vraponte me mintanin e artë sa më larg erërave të shkretëtirës dhe perëndimit të diellit, dhe kurrë nuk u dëgjua asnjë lajm për të, as nuk u gjet gjurma e mjerimit të saj (1981-02-03, f. 11).",
+        "djali-jemen": "Një plak priste kthimin e të birit nga Jemeni, edhe pse kishte mbërritur lajmi se ai ishte sëmurë atje nga malarja. Plaku nuk donte ta besonte këtë lajm, pasi kishte arsye të mos besonte në të ligat, duke pritur të bëhej gjysh. (1981-03-17, f. 15)",
+        "prizren-drejtore": "Në Prizren, asnjë grua nuk është drejtoreshë, dhe kjo shpjegohet me shaka se \"asnjë mashkull nuk don të jetë sekretareshë\" (1981-02-14, p. 19). Gjithashtu, theksohet se \"në Prizren, në asnjë vend kyç nuk ka femra udhëheqëse\" (1981-03-07, p. 8).",
+        "arcarovi-lulet": "Po, Arçarovi propozon që banorët të mbjellin trëndafila në oborr. Ai thotë: \"Hajde ta zbukurojmë oborrin tonë. Pse, për shembull, të mos mbjellim trëndafila ose manushaqe?\" (1981-03-01, f. 11).",
+        "familjarizmi-kuadrot": "Po, familjarizmi dhe keqpërdorimet në politikën e kuadrove përmenden si shkaqe të pakënaqësisë pas demonstratave.\n\nAzem Vllasi thekson se \"Familjarizmi dhe burokratizmi kanë marrë hov në shumë lëmi të jetës shoqërore, e sidomos në politikën e punësisë\" dhe se \"Ka keqpërdorime të pozitave udhëheqëse dhe sjellje burokratike\" (1981-05-06, f. 10). Ai gjithashtu përmend \"këqpërdorimet e ndryshme në politikën e kuadrove, në plitikën e punësisë, për keqpërdorimet në shfaqjen e familjarizmit\" si dukuri që \"po ndikojnë negativisht në disponimin politik të një numri të konsiderueshëm të punonjësve dhe të qytetarëve\" pas demonstratave (1981-05-24, f. 7).\n\nNjë tjetër burim thekson se \"në politikën e kuadrove ka probleme, që nga ai se kemi lejuar në disa vende të rëndësishme në organizatat themelore të punës së bashkuar gjer te nivelet më të larta të vijnë disa njerëz me kualifikim dhe me kualitete jo të mira, negative, deri te fakti se paraqitet edhe problemi i familjarizmit, edhe probleme të tjera negative që janë prezente\" (1981-05-06, f. 13).\n\nGjithashtu, në zgjedhjen dhe rizgjedhjen e kuadrove janë shprehur dobësi si \"familjarizmi, grupet e ngushta, intervenimet, regjionalizmi, rivaliteti, xhelozia etj.\" (1981-07-24, f. 5)."
+      }
+    },
+    "crops": {
+      "n": 38,
+      "cites_correct_page": 0.9473684210526315,
+      "no_answer": 0.0,
+      "avg_citations": 2.1052631578947367,
+      "questions": {
+        "bosna-nashua": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-02-07",
+              20
+            ]
+          ]
+        },
+        "libi-punetoret": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-02-08",
+              8
+            ],
+            [
+              "1985-01-21",
+              10
+            ]
+          ]
+        },
+        "regan-cun": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-02-03",
+              3
+            ],
+            [
+              "1981-02-09",
+              13
+            ]
+          ]
+        },
+        "gromiko-heig": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-02-13",
+              3
+            ]
+          ]
+        },
+        "srzentiq-marreveshjet": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-02-10",
+              5
+            ],
+            [
+              "1981-02-16",
+              4
+            ],
+            [
+              "1985-02-22",
+              16
+            ]
+          ]
+        },
+        "hasan-prishtina-memorandumi": {
+          "correct_citation": false,
+          "cited": [
+            [
+              "1973-08-09",
+              16
+            ],
+            [
+              "1974-08-09",
+              12
+            ]
+          ]
+        },
+        "ferizaj-kryengritesit": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-02-20",
+              11
+            ]
+          ]
+        },
+        "palm-bic-gjoba": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-02-22",
+              3
+            ]
+          ]
+        },
+        "turniri-prishtina-buduqnost": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-02-26",
+              16
+            ],
+            [
+              "1981-03-01",
+              12
+            ],
+            [
+              "1981-03-03",
+              8
+            ]
+          ]
+        },
+        "qosja-mbretereshe": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-03-21",
+              12
+            ]
+          ]
+        },
+        "te-rinjte-bullgaria": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-03-26",
+              16
+            ]
+          ]
+        },
+        "1-prilli-emisioni": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-03-31",
+              20
+            ]
+          ]
+        },
+        "zyrefaja-partizane": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-04-04",
+              16
+            ],
+            [
+              "1981-11-17",
+              10
+            ]
+          ]
+        },
+        "njesite-si": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-01-06",
+              7
+            ],
+            [
+              "1981-02-17",
+              15
+            ],
+            [
+              "1981-04-20",
+              13
+            ]
+          ]
+        },
+        "provimi-shoferit": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1959-05-20",
+              8
+            ],
+            [
+              "1973-11-17",
+              3
+            ],
+            [
+              "1981-05-10",
+              11
+            ],
+            [
+              "1981-11-05",
+              6
+            ]
+          ]
+        },
+        "spiune-shqiperi": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-06-15",
+              6
+            ],
+            [
+              "1981-06-18",
+              9
+            ],
+            [
+              "1981-06-19",
+              12
+            ],
+            [
+              "1981-06-20",
+              8
+            ]
+          ]
+        },
+        "universiteti-demonstratat": {
+          "correct_citation": false,
+          "cited": [
+            [
+              "1981-03-29",
+              2
+            ],
+            [
+              "1981-05-28",
+              4
+            ]
+          ]
+        },
+        "demi-terbuar": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-04-02",
+              10
+            ],
+            [
+              "1981-08-03",
+              11
+            ]
+          ]
+        },
+        "dobrusha-gjilan": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-05-18",
+              6
+            ],
+            [
+              "1981-08-19",
+              18
+            ]
+          ]
+        },
+        "volejboll-varna": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-08-20",
+              17
+            ],
+            [
+              "1981-09-16",
+              14
+            ],
+            [
+              "1981-09-17",
+              16
+            ]
+          ]
+        },
+        "vokrri-duboqica": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-06-11",
+              14
+            ],
+            [
+              "1981-08-31",
+              12
+            ]
+          ]
+        },
+        "tito-havana": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-09-03",
+              16
+            ]
+          ]
+        },
+        "shteti-palestinez": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1980-03-29",
+              3
+            ],
+            [
+              "1980-06-15",
+              3
+            ],
+            [
+              "1981-11-01",
+              5
+            ]
+          ]
+        },
+        "tucoviq": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1980-11-04",
+              12
+            ],
+            [
+              "1981-05-18",
+              12
+            ],
+            [
+              "1981-06-17",
+              13
+            ],
+            [
+              "1981-06-22",
+              13
+            ],
+            [
+              "1981-11-07",
+              18
+            ]
+          ]
+        },
+        "prishtina-beograd-0-2": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-11-10",
+              15
+            ]
+          ]
+        },
+        "protekcionizmi-kosova": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-06-18",
+              6
+            ],
+            [
+              "1981-06-19",
+              8
+            ],
+            [
+              "1981-11-11",
+              7
+            ]
+          ]
+        },
+        "artisti-autodidakt": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-11-14",
+              12
+            ]
+          ]
+        },
+        "bora-shale": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-11-16",
+              1
+            ],
+            [
+              "1981-11-17",
+              6
+            ]
+          ]
+        },
+        "boks-montreal": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-11-20",
+              17
+            ]
+          ]
+        },
+        "buxheti-ushtarak": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-11-24",
+              15
+            ]
+          ]
+        },
+        "plani-saudit": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-11-01",
+              3
+            ],
+            [
+              "1981-11-04",
+              4
+            ],
+            [
+              "1981-11-06",
+              1
+            ],
+            [
+              "1981-11-25",
+              3
+            ]
+          ]
+        },
+        "statuti-lkj": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-09-30",
+              5
+            ],
+            [
+              "1981-12-21",
+              4
+            ]
+          ]
+        },
+        "hendboll-baja-mare": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-12-18",
+              16
+            ],
+            [
+              "1981-12-19",
+              21
+            ],
+            [
+              "1981-12-20",
+              16
+            ],
+            [
+              "1981-12-22",
+              19
+            ]
+          ]
+        },
+        "erendira-ulisesi": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-02-03",
+              11
+            ]
+          ]
+        },
+        "djali-jemen": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-03-17",
+              15
+            ]
+          ]
+        },
+        "prizren-drejtore": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-02-14",
+              19
+            ],
+            [
+              "1981-03-07",
+              8
+            ]
+          ]
+        },
+        "arcarovi-lulet": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-03-01",
+              11
+            ]
+          ]
+        },
+        "familjarizmi-kuadrot": {
+          "correct_citation": true,
+          "cited": [
+            [
+              "1981-05-06",
+              10
+            ],
+            [
+              "1981-05-06",
+              13
+            ],
+            [
+              "1981-05-24",
+              7
+            ],
+            [
+              "1981-07-24",
+              5
+            ]
+          ]
+        }
+      },
+      "errors": 0,
+      "answers": {
+        "bosna-nashua": "Bosna e mundi kampionin e Holandës, Nashua, me rezultatin 101:87 (50:41) në Sarajevë. (1981-02-07, p.20)",
+        "libi-punetoret": "Punëtorët nga Kosova në Bengazi, Libi, kohën e lirë e kalojnë në banesa duke vizituar njëri-tjetrin. Gëzimi më i madh i tyre është kur dëgjojnë për ardhjen e ndonjë grupi të ri punëtorësh, të cilët zakonisht sjellin ndonjë gazetë a revistë nga Kosova. Ata janë mirënjohës ndaj Radio-Prishtinës, e cila dëgjohet mirë në Bengazi dhe në mbarë Libinë, duke i mbajtur të lidhur me vendin. (1985-01-21, f.10).\n\nLidhur me paratë e kursyera, një punëtor në Libi realizon mesatarisht 40.000 dinarë, prej të cilave 80 për qind transferohen në kursimoren e Bankës së Kosovës në Prishtinë. Jeta në kamp është mjaft e mirë dhe falas, me ushqim cilësor dhe kalorik, dhoma me ajër të kondicionuar dhe ujë të nxehtë. (1981-02-08, f.8).",
+        "regan-cun": "Çun Du Hvan, kryetari i regjimit jugkorean, arriti në Uashington më 2 shkurt për një vizitë zyrtare me ftesë të kryetarit amerikan, Ronald Reganit. Në aeroportin ushtarak \"Endrus\", atë e priti sekretari shtetëror amerikan, Aleksandër Hejgu. (1981-02-03, p.3) Gjatë kësaj vizite, \"u forcua çmëqësia e vjetër\", ushtarët amerikanë mbetën në Korenë Jugore, kurse regjimi ushtarak në Seul priste ndihmë më të madhe nga Uashingtoni. (1981-02-09, p.13) Ardhja e Çun Du Hvanit shkaktoi protesta të mijëra banorëve në Los-Angjelos. (1981-02-09, p.13)",
+        "gromiko-heig": "Nuk ka informacion të mjaftueshëm në burimet e dhëna për të thënë nëse letra e Gromikos për Heigun ishte për lirimin e pengjeve. Megjithatë, burimet përmendin një letër të Gromikos dërguar Heigut në lidhje me situatën në Poloni (1981-02-13, f. 3). Gjithashtu, përmendet një ankesë në letrën e Gromikos për Heigun se Shtetet e Bashkuara nuk kanë thënë asnjë fjalë të mirë rreth angazhimit sovjetik për lirimin e të zënëve peng (1981-02-13, f. 3).",
+        "srzentiq-marreveshjet": "Vojo Sërzentiqi theksoi rëndësinë e lidhjes së marrëveshjeve vetëqeverisëse në punën e bashkuar, duke shpjeguar se me anë të tyre punëtorët marrin drejtpërdrejt shumë kompetenca në fushën e riprodhimit shoqëror, të cilat më parë i kishte shteti. Kështu, ata rregullojnë të drejtat, detyrimet dhe përgjegjësitë e tyre reciproke, duke ndërtuar një sistem të ri juridik vetëqeverisës. (1981-02-16, p.4)\n\nAi gjithashtu theksoi se marrëveshjet vetëqeverisëse mbi bashkimin e punëtorëve në OTHPB duhet vlerësuar sipas asaj se sa u sigurojnë ato punëtorëve disponimin e të ardhurave dhe sa japin mundësi që t'i bashkojnë me të tjerët në procesin e riprodhimit, si dhe në të gjitha segmentet e bashkimit ta kenë në kontroll procesin e tij. (1981-02-16, p.4)\n\nSërzentiqi tha se vetëqeverimi dhe sigurimi i pozitës vetëqeverisëse konsekuente të çdo punëtori duhet të jetë veçori e procesit të lidhjes së marrëveshjeve vetëqeverisëse. (1981-02-16, p.4) Ai shtoi se, ndonëse shpesh dëgjohen kritika se nuk po shënohen rezultate të mira, analizat objektive dëshmojnë se këto marrëveshje po japin efekte të mira, dhe se kritikat e pathemelta janë qëllimkëqija dhe të papranueshme. (1981-02-16, p.4)\n\nVojo Sërzentiqi, kryetar i Këshillit të Malit të Zi, mbajti referatin me temën \"Marrëveshjet vetëqeverisëse në punën e bashkuar\" në Takimin XIII të vetëqeverisësve \"Bajraku i Kuq\" në Kragujevc. (1981-02-10, p.5)\n\nNë vitin 1985, Vojo Sërzentiqi theksoi se planifikimi duhet të sigurojë politikën e përbashkët të zhvillimit të vendit. (1985-02-22, p.16)",
+        "hasan-prishtina-memorandumi": "Memorandumi prej 14 pikash i Hasan Prishtinës iu dorëzua komisionit qeveritar turk në Prishtinë në vitin 1912. (1973-08-09, f. 16), (1974-08-09, f. 12). Ky memorandum përmbante kërkesa si: emërimi i nëpunësve në Shqipëri që njohin gjuhën dhe zakonet e vendit, shërbimi ushtarak i shqiptarëve vetëm në rajonet e Shqipërisë, liria e përdorimit të gjuhës shqipe dhe hapja e shkollave private shqipe. (1973-08-09, f. 16), (1974-08-09, f. 12). Gjithashtu, programi përmbante pikën për zgjerimin e punëve botore. (1973-08-09, f. 16), (1974-08-09, f. 12). Në memorandum kërkohej amnistia e përgjithshme për pjesëmarrësit e lëvizjes opozitare dhe nxjerrja para gjyqit e anëtarëve të dy kabineteve të xhonturqve, Haki Pashës dhe Sahit Pashës, si dhe kthimi i armëve popullsisë shqiptare të vilajetit të Kosovës, të marra nga ekspeditat ndëshkuese. (1973-08-09, f. 16), (1974-08-09, f. 12). Këto pika kryesore u kërkuan nga udhëheqësit e kryengritjes shqiptare nga qeveria turke, të cilat ajo i pranoi gati plotësisht, por nuk u realizuan për shkak të shpërthimit të Luftës Ballkanike. (1973-08-09, f. 16).",
+        "ferizaj-kryengritesit": "Kryengritësit e çliruan Ferizajn pasi nuk arritën në marrëveshje me komisionin qeveritar, në një kohë kur në Stamboll u zhvilluan ngjarje që çuan në rrëzimin e Ahmet Pashës dhe ardhjen në pushtet të Qamil Pashës. Kjo ndodhi nga mbarimi i javës së parë të gushtit. (1981-02-20, f.11).",
+        "palm-bic-gjoba": "Në Palm-Biç, nëse një mashkull mbi 11 vjeç gjendet më tepër se 15 metra larg ndonjë plazhi dhe nuk ka të veshur fanellë pa mëngë ose pjesa e sipërme e trupit nuk është e mbuluar si duhet, mund të përfundojë në burg ose të paguajë një gjobë të lartë. (1981-02-22, p.3)",
+        "turniri-prishtina-buduqnost": "Turniri i futbollit ku morën pjesë Prishtina, Buduqnosti, Liria dhe Cërvena Zvezda quhej \"Ali-Cici-Nazim\" dhe ishte një turnir tradicional memorial. (1981-03-01, p.12), (1981-02-26, p.16). Ky ishte edicioni i gjashtë i turnirit. (1981-03-01, p.12). Turniri u mbajt në Gjilan më 28 shkurt dhe 1 mars. (1981-02-26, p.16). Ndeshjet u zhvilluan në stadiumin e qytetit në Gjilan, para mbi 1500 spektatorësh. (1981-03-01, p.12).\n\nNë ndeshjet e para, Buduqnosti fitoi kundër Cërvena Zvezda me rezultatin 1:0, ndërsa Prishtina fitoi kundër Lirisë me rezultatin 3:2. (1981-03-01, p.12). Finalja ishte mes Prishtinës dhe Buduqnostit. (1981-03-01, p.12).\n\nFillimisht ishte parashikuar që të merrte pjesë edhe Radniçki i Pirotit, por ata hoqën dorë në momentin e fundit. (1981-02-26, p.16). Konkludimi i përgjithshëm ishte se turniri pati sukses, me organizim të lartë dhe një numër të konsiderueshëm spektatorësh. (1981-03-03, p.8). Megjithatë, cilësia e lojës nuk i kënaqi plotësisht spektatorët, edhe pse u shënuan 21 gola. (1981-03-03, p.8). Mungesa e lojërave kontrolluese dhe lodhja nga udhëtimet ndikuan që ekipet të mos kënaqnin të pranishmit. (1981-03-03, p.8).",
+        "qosja-mbretereshe": "Në monologjet e Melihates, gjestet, mimikën, përjetimet dhe qëndrimet e saj, theksohet ironia drastike ndaj njerëzve të popullit të saj, të cilët \"nuk e duron shpatën e të vetit e aq më pak... shpatën e të huajit\". Ajo nuk ironizon me të huajin, sepse e di se \"paqja e pushtuesit, gjithmonë do të varet prej durimit të të pushtuarit\", dhe se në tokën e saj, \"prej luleve... bëhen therrat, prej qengjave... ujqit, prej kaprojve... arinjtë, e prej dafinave farkohen shpesh shigjetat\". Në këto relacione me pushtuesit, \"mbretëresha\" e Melihate Ajetit në monologjet e saj është shumë e drejtpërdrejtë, e bindur dhe vizionare, ndryshe nga momentet intime kur i drejtohet djalit të vogël, të cilin nuk do ta përqafojë. (1981-03-21, f. 12)",
+        "te-rinjte-bullgaria": "Ndeshja e futbollistëve të rinj të Bullgarisë dhe Jugosllavisë, deri 16 vjeç, u luajt në Dimitrovgrad dhe përfundoi baras 0:0. Kjo ndeshje ishte në kuadër të kualifikimeve për Kupën e UEFA-së në futboll. (1981-03-26, p.16).\n\nFutbollistët bullgarë patën më shumë nga loja, por ishin të pavendosur dhe joefikas në aksionet përmbyllëse. Futbollistët e Jugosllavisë ishin të kënaqur me rezultatin baras dhe u përpoqën të bënin që të dështonin sulmet e futbollistëve vendës. (1981-03-26, p.16).\n\nNë pjesën e parë, reprezentacioni jugosllav luajti mirë dhe tregoi anët e veta të mira, duke dominuar në terren dhe duke krijuar raste të volitshme. Por, në gjysmëlojën e dytë, kur u shteruan forcat dhe mungoi koncentrimi për shkak të përgatitjes së pamjaftueshme fizike, reprezentuesit jugosllavë u pasivizuan. (1981-03-26, p.16).\n\nJuria e gazetarëve shpalli Velimir Zajecin lojtarin më të mirë të ndeshjes. (1981-03-26, p.16).\n\nPërshtypje më të mirë nga reprezentacioni jugosllav lanë Zajeci, Pashiqi, Stojkoviqi, Slishkoviq dhe Bulani, kurse ndër mysafirë portieri rezervë, Velinov, Sllavkovi dhe Ç. Cvetkovi. (1981-03-26, p.16).\n\nReferi turk, Erkan Jyksel, e kreu detyrën në mënyrë korrekte. (1981-03-26, p.16).",
+        "1-prilli-emisioni": "Po, Metush Shkodra është autor i emisionit për fëmijë \"Pionierët aksionistë\", i cili i kushtohet 1 prillit - Ditës së aksioneve punuese. (1981-03-31, f.20).",
+        "zyrefaja-partizane": "Zyrefaja, e shtyrë nga dashuria për Fetahun, u njoh me gra antifashiste dhe me leshin që merrte prej tyre, thurte fshehurazi nga prindërit, fanella, çorape dhe doreza për partizanët. (1981-04-04, f.16) Kjo punë vazhdoi dhe u shpeshtua në shtëpinë e shoqes Nurije, ku Zyrefaja ishte tubuar me shoqet e veta dhe kishte bërë fanella e çorape për partizanë. (1981-04-04, f.16)\n\nGjithashtu, mësuesja Stanë u ka folur nxënësve për mënyrën si mund të mundin armikun dhe ka biseduar me gratë e fshatit, të cilat janë betuar se do të thurin çorape e xhampera për partizanët. (1981-11-17, f.10)",
+        "njesite-si": "Mjekët duhet të fillojnë të përdorin njësi të reja matëse për analizat e gjakut sepse ligji i detyron ata, me qëllim që edhe pacientët të njihen me to, dhe përparësia e masave të reja konsiston në faktin se rezultatet e analizave të reja mund të lexohen dhe interpretohen në çdo vend të botës (1981-04-20, f.13). Zbatimi i këtyre njësive të reja, të njohura si njësi S-I- (njësi internacionale), ka filluar më 1 janar të vitit 1981, megjithëse ishte parashikuar të fillonte në vitin 1976 (1981-04-20, f.13). Këto njësi të reja matëse ishin në përdorim edhe më parë, dhe anulimi i 33 njësive të vjetra shërben për të sjellë rregull në këtë fushë dhe për të harmonizuar sistemin me detyrimet ndërkombëtare (1981-01-06, f.7).\n\nShtypja e gjakut, e cila më parë paraqitej me numër të paemërtuar (milimetra të shtyllës së merkurit - mm Hg), tani e tutje duhet të shprehet në kilopaskal (kPa) (1981-02-17, f.15). Manometrat e rinj do të kenë shkallëzim në kilopaskal, por për shkak se manometrat me shkallëzim në mm Hg mund të jenë në përdorim edhe për një dekadë, vlerat e matura në mm Hg duhet të shndërrohen në kilopaskal duke përdorur relacionin 1 mm Hg = 133,32 Pa (1981-02-17, f.15). Për shembull, shtypja normale e gjakut 125/80 mm Hg shndërrohet në 16,7/10,7 kPa (1981-02-17, f.15).",
+        "provimi-shoferit": "Në rregullat e reja për marrjen e lejes së shoferit, nxënësit e arsimit të mesëm të orientuar, të cilët shkollohen për profesionin e shoferit, mund të ushtrohen dhe aftësohen për ngarje praktike para se t'i mbushin 16 vjet. Gjithashtu, propozohet që në komisionin vlerësues për dhënien e provimit për shofer, një anëtar të jetë nga shoqata auto-moto, ndërsa kryetari i komisionit duhet të jetë nga organi i SPB-së. Një risi tjetër është heqja e klauzolës \"mirret patentshofe-\" (1981-11-05, f.6).\n\nProvimi për shofer në të ardhmen do të jepet vetëm në qendrat për aftësimin e shoferëve, të cilat do të formonin komisione provimi. Këto komisione do të përbëheshin nga kryetari dhe dy ekzaminatorë, ku njëri nga ekzaminatorët (për rregullat e komunikacionit dhe drejtimin e automjetit) do të ishte punëtor i organeve të Punëve të Brendshme, ndërsa ekzaminatori i dytë (për pjesën praktike) do të ishte shofer-instruktor. Provimi për shofer mund të jepet në cilëndo qendër për aftësim, pavarësisht nga vendi i stërvitjes dhe banimit të kandidatit, por kandidati duhet të dëshmojë aftësinë me certifikatë të organizatës së punës së bashkuar (1981-05-10, f.11).\n\nNë Libi, dënimet për timonjerët e pakujdesshëm përfshijnë konfiskimin e automobilit ose marrjen e lejes së shoferit. Kjo masë aplikohet për shkak të mospërfilljes së shpeshtë të dispozitave të komunikacionit dhe numrit të madh të aksidenteve (1973-11-17, f.3).\n\nMarrja e lejes së shoferit është propozuar si një masë e re sigurimi për shkak të numrit gjithnjë e më të madh të veprave kriminale të kërcënimit të komunikacionit publik. Kjo masë mund të shqiptohet për një kohë të caktuar, prej 1 deri në 5 vjet (1959-05-20, f.8).",
+        "spiune-shqiperi": "Vidosava Açimoviq, luftëtare e LNÇ-së që nga viti 1942, kaloi rreth 14 vjet në kampet e përqendrimit të Shqipërisë. Ajo u dënua si fajtore politike me motivacionin se ishte spiune jugosllave dhe kaloi dy vjet në qeli pa aktgjykim. (1981-06-20, p.8), (1981-06-15, p.6), (1981-06-19, p.12).\n\nAçimoviq u arrestua në korrik të vitit 1962 nga dy policë civilë dhe u fut në një qeli të burgut të Tiranës pa asnjë arsye, ku iu mor pasaporta jugosllave. (1981-06-15, p.6). Ajo u mor në pyetje nga hetuesi Ferhat Matohiti, i cili i kishte futur frikën të burgosurve politikë. (1981-06-15, p.6). Matohiti e akuzoi Açimoviqin se ishte spiune e Jugosllavisë, duke theksuar se fakti që ajo ishte jugosllave ishte prova e vetme. Ai i ofroi mundësinë që të hiqte dorë nga shtetësia jugosllave, por ajo refuzoi. (1981-06-15, p.6).\n\nKushtet në burg ishin të padurueshme; qelia ishte jashtëzakonisht e ftohtë, ndërsa ajo ishte e veshur vetëm me një fustan vere. Ajo gjithashtu vuante nga uria. (1981-06-15, p.6). Në një rast, ajo kërkoi një kollodont, duke i kujtuar se i kishin marrë para gjatë burgosjes. Ferhat Matohiti personalisht e thirri dhe i ofroi një copë bukë dhe një kollodont. (1981-06-15, p.6).\n\nNë Shqipëri, ata që nuk pajtoheshin me Enver Hoxhën shpalleshin spiunë jugosllavë. (1981-06-18, p.9). Vidosava Açimoviq vuri re se në Shqipëri nuk dënohej vetëm një person, por i gjithë farefisi, të afërm e të largët, dhe shpeshherë edhe fqinjët. (1981-06-18, p.9). Ajo përmend rastin e Beqir Ballukut, i cili, si një jugosllave e akuzuar për spiunazh, mori të njëjtin trajtim si ajo, dhe e gjithë familja e tij ishte në internim. (1981-06-18, p.9).\n\nAçimoviq dëgjoi se shumë jugosllavë kishin kaluar nëpër burgjet shqiptare dhe kishin treguar guxim dhe trimëri të pabesueshme, duke thënë se \"jugosllavët askush nuk mund t'i thyejë\". (1981-06-20, p.8). Ajo ishte krenare për këtë dhe kjo forconte dëshirën dhe vendosmërinë e saj për të mbetur jugosllave. (1981-06-20, p.8).",
+        "universiteti-demonstratat": "Studentët dhe punonjësit e Universitetit të Prishtinës i gjykuan demonstratat armiqësore në mënyrë energjike dhe kundërrevolucionare. Ata i dënuan si aksione kontrarevolucionare të armikut të brendshëm dhe të jashtëm, të drejtuara nga pozitat e nacionalizmit dhe irredentizmit shqiptar (1981-05-28, p.4). Mësimdhënësit dhe studentët e gjykuan ashpër aksionin armiqësor dhe bartësit e tij, duke kërkuar masa më të ashpra dhe më efikase ndaj tyre (1981-03-29, p.2). Ata theksuan se asnjë anëtar i Lidhjes së Komunistëve dhe asnjë punëtor i kësaj organizate nuk ka marrë pjesë në demonstrata dhe as nuk ka qenë nxitës i tyre (1981-05-28, p.4).",
+        "demi-terbuar": "Po, filmi \"Demi i tërbuar\" i Martin Skorsizit dhe Robert de Niro kanë fituar shpërblime.\n\nFilmi \"Demi i tërbuar\" i Martin Skorsizit fitoi pesë mirënjohje në kuadër të shpërblimit vjetor filmor të Hollivudit, duke përfshirë \"Gran-Prinë\" si filmi më i mirë. Filmi u shpërblye gjithashtu për regjinë më të mirë, rolin më të mirë të mashkullit (Robert de Niro), montazhin më të mirë dhe \"Mejkapin\" më të mirë. (1981-08-03, p.11)\n\nRobert de Niro u nderua me shpërblimin \"Oskar\" si aktori më i mirë, për rolin e tij në filmin \"Demi i tërbuar\". (1981-04-02, p.10)",
+        "dobrusha-gjilan": "Konkursi për rregullimin e lumit Dobrusha në Gjilan u shpall më 19 gusht 1981 (1981-08-19, f. 18). Ky konkurs ka të bëjë me \"punët ndërtimore për rregullimin e lumit KDOBRUSHËN NË GJILAN\" (1981-08-19, f. 18). Të gjitha organizatat bazë të punës së bashkuar dhe të interesuarit që merren me këtë veprimtari duhet të paraqesin ofertën në adresën: \"Bashkësia vetëqeverisëse për banim dhe veprimtari komunale e komunës së Gjilanit në Gjilan, rruga KB. Maksimoviqiv nr. 112 me shenjën e veçantë “OFERTA PËR RREGULLIMIN E LUMIT DOBRUSHË- HËN NË GJILANY\" (1981-08-19, f. 18). Afati i fundit për dorëzimin e ofertave është 15 ditë nga dita e shpalljes së konkursit në shtyp (1981-08-19, f. 18). Ofertës duhet t'i bashkëngjitet dokumentacioni mbi volitshmërinë e kryesit të punëve, bilanci për vitin 1980 dhe regjistrimi në regjistër të gjykatës (1981-08-19, f. 18). Informacionet dhe parallogarinë e paplotësuar nga projekti mund të merren nëpërmjet Shërbimit profesional të Bashkësisë vetëqeverisëse të interesit për banim dhe veprimtari të komunës së Gjilanit, në rrugën KB. Maksimoviqi nr. 112, ose nëpërmjet telefonit nr. 175-065 dhe 77-065 (1981-08-19, f. 18).\n\nNë maj të vitit 1981, ishte parashikuar që lumenjtë e vegjël Stanishorka dhe Dobrusha, të cilët rrezikojnë urbanizimin e qytetit, të rregulloheshin brenda atij viti (1981-05-18, f. 6).",
+        "volejboll-varna": "Përgatitjet e volejbollistëve jugosllavë për Kampionatin Evropian në Varnë përfshijnë ushtrime intensive nën udhëheqjen e seleksionuesit Urosh Ribariq, me qëllim mbrojtjen e medaljes së bronztë të fituar dy vite më parë në Paris (1981-08-20, f.17). Ata kanë zhvilluar ndeshje miqësore në Kubë dhe do të marrin pjesë në turne ndërkombëtarë në Paris dhe Strumicë (1981-08-20, f.17).\n\nLidhja Volejbollistike e Jugosllavisë po punon për t'u mundësuar volejbollistëve sa më shumë ndeshje kontrolluese pas kthimit nga Kuba (1981-08-20, f.17). Volejbollistët do të gjenden në Paris nga 27 deri më 29 gusht dhe më 1 shtator, ndërsa nga 3 deri më 5 shtator do të marrin pjesë në turnirin tradicional ndërkombëtar në Bukuresht (1981-08-20, f.17).\n\nPas kthimit nga Kuba më 24 gusht, ata do të shkojnë drejtpërdrejt në Paris për përgatitje të përbashkëta me reprezentacionin e Francës në Tarvu, në brigjet e oqeanit Atlantik (1981-08-20, f.17). Gjatë kësaj kohe, të dy seleksionet do të sprovohen tri herë ndërmjet veti (1981-08-20, f.17).\n\nMë pas, \"të kaltritë\" do të vazhdojnë për në Strumicë, në ushtrimet përfundimtare, ku do të marrin pjesë në një turnir së bashku me reprezentacionin e Greqisë, për nder të hapjes së pallatit të sporteve në këtë qytet (1981-08-20, f.17). Në këtë turnir do të marrin pjesë edhe reprezentacioni i Maqedonisë dhe ekipi i Strumicës (1981-08-20, f.17).\n\nSeleksionuesi Urosh Ribariqi ka qenë kundër pjesëmarrjes së reprezentacionit me formacion komplet në turnirin e Parisit, sepse rumunët do të njiheshin detajisht me cilësitë e \"të kaltërve\" (1981-08-20, f.17).\n\nTurniri ndërkombëtar në Strumicë, ku Jugosllavia zuri vendin e parë, ishte testimi i fundit para fillimit të kampionatit evropian, sidomos për caktimin e lojtarëve (1981-09-17, f.16).\n\nVolejbollistët do të bëjnë gara në grupin e tretë, në Varnë, së bashku me Bullgarinë, Rumaninë dhe Finlandën (1981-09-16, f.14). Stërvitjet bazë u zhvilluan në Zagreb, kurse ato teknike dhe ndeshjet kontrolluese në Kubë, Francë dhe Strumicë (1981-09-16, f.14). Rezultatet e arritura nuk janë inkurajuese, pasi në Kubë pësuan pesë disfata dhe nuk shënuan asnjë fitore, ndërsa në Paris pësuan tri disfata nga francezët (1981-09-16, f.14). Ribariqi e justifikoi këtë me mungesën e disa lojtarëve standardë si Maleviqi, Tasevski dhe Joviq (1981-09-16, f.14).",
+        "vokrri-duboqica": "Po, Vokrri shënon gol në ndeshjen Prishtina - Duboçica.\n\nMë 11 qershor 1981, Fadil Vokrri shënoi golin e vetëm në minutën e 90-të, duke i siguruar Prishtinës fitoren 1:0 kundër Duboçicës së Leskovcit. (1981-06-11, f. 14)\n\nMë 31 gusht 1981, Vokrri shënoi një nga golat në fitoren 3:0 të Prishtinës kundër Duboçicës. Goli i tij erdhi në minutën e 20-të, pas një krosimi nga Matoshi, ku Vokrri kërceu më lart se Stojanoviqi dhe me kokë dërgoi topin në rrjetë. (1981-08-31, f. 12)",
+        "tito-havana": "Në Samitin e Havanës, Tito u angazhua \"për zgjidhjen e tërësishme të krizës në Lindjen e Afërme, për çrrënjosjen e kolonializmit dhe racizmit në Afrikë\" (1981-09-03, f. 16). Ai gjithashtu ngriti zërin \"kundër ashpërsimit të situatës në Azinë Juglindore\" (1981-09-03, f. 16).",
+        "shteti-palestinez": "Po, palestinezët dëshirojnë të krijojnë një shtet ku çifutët, të krishterët dhe myslimanët do të mund të jetonin bashkërisht në paqe (1981-11-01, p.5). Lideri i OÇP-së ka theksuar se ata po zhvillojnë një luftë për realizimin e një shteti demokratik, në të cilin ebrejtë, të krishterët dhe myslimanët do të jetojnë bashkë në paqe e barazi (1980-06-15, p.3). Kjo zgjidhje, ku myslimanët, ebrejtë dhe të krishterët do të jetojnë bashkë në barazi, drejtësi e të vëllazëruar, ishte zgjidhja e parë e ofruar nga Jaser Arafati, kryetar i OÇP-së (1980-03-29, p.3).",
+        "tucoviq": "Dimitrije Tucoviq ishte një figurë kyçe në lëvizjen socialdemokrate serbe, i njohur për qëndrimin e tij antimilitarist dhe luftën kundër luftës. Ai foli gjermanisht në tribunën e Internacionales, duke kërkuar që \"me Rezolutë, ta theksojmë detyrën e demokracisë socialiste që të angazhohet për të drejtat e vetëvendosjes së të gjithë popujve dhe për mbrojtjen e kësaj të drejte nga sulmet e luftës dhe shtypja e dhunës\" (1981-06-17, f.13).\n\nGjatë konfliktit mes Austro-Hungarisë dhe Serbisë, socialdemokracia serbe u detyrua të luftonte në rrethana të vështira, por arriti të thyente \"megalomaninë dhe entuziazmin militarist dhe luftarak brenda në Serbi\" (1981-06-17, f.13). Tucoviq shprehu mirënjohje për ndihmën e shokëve në Austro-Hungari, të cilët ngritën një fushatë kundër \"intrigave të dinastisë serbe\", por theksoi se kishin pritur që ata të ngriheshin \"më energjikisht kundër politikës koloniale dhe robërisë së popujve ballkanikë që po bëjnë faktorët sundues të Austro-Hungarisë\" (1981-06-17, f.13).\n\nTucoviq e urrente luftën dhe gjithmonë kishte luftuar kundër saj, duke e konsideruar atë \"një pakuptimësi e tmerrshme\" (1981-06-22, f.13). Edhe kur u vesh me uniformë, ai hoqi shenjat e oficerit \"që mos të dallohej nga ushtarët\" (1981-06-22, f.13). Vëllai i tij, Vlladimir Tucoviqi, e pyeti pse socialistët serbë, në një vend të sulmuar, votonin kundër kredive të luftës, ndërsa socialistët austriakë, në vendet sulmuese, votonin për to. Dimitrije iu përgjigj: \"Po mendoj disi se ju jeni parti e vogël e popullit të vogël. Kjo nuk do të na pengojë që me qëndrimin tonë të jemi më të mëdhenjtë, në qoftë se jo edhe të vetmit\" (1981-06-22, f.13).\n\nSocialdemokracia serbe, që nga fillimi e deri në fund, mbajti një qëndrim të theksuar antimilitarist, duke kritikuar militarizmin e vendit dhe politikën luftënxitëse të qarqeve sunduese borgjeze. Kjo luftë kundër luftës u zhvillua përmes tubimeve, mbledhjeve protestuese të proletariatit, shkrimeve në shtypin punëtor, broshurave dhe ngritjes së zërit në parlament, dhe i atribuohet në një pjesë të madhe veprimit energjik të Tucoviqit (1981-11-07, f.18).\n\nNë prag të Luftës së Parë Botërore, ai foli dhe shkroi publikisht kundër luftës, por më pas shkoi në luftë dhe u vra në vitin 1914 (1981-05-18, f.12). Pas tij mbeti një punë e rëndësishme politike, duke përfshirë libra dhe broshura si \"Uniteti i lëvizjes\", \"Serbia dhe Shqipëria\", \"Për politikën sociale\" dhe \"Tatimet: një kapitull i mjerë në politikën e borgjezisë serbe\" (1981-05-18, f.12). Në veprën e tij \"Serbia dhe Shqipëria\", ai sulmoi ashpër borgjezinë serbomadhe dhe politikën e saj militariste kundër shqiptarëve gjatë Luftës së Parë Ballkanike (1980-11-04, f.12).",
+        "prishtina-beograd-0-2": "Po, Prishtina humbi 0:2 në Beograd. \"Mirëpo, loja që demonstruan prishtinagit në Beograd dhe rezultati i afritur (0:2) nuk i arsyetuan shpresat e dashamitoren e beogrjadasve. - Goli i pësuar herët dhe në mënyrë të quditshme, ndikoi shumë në lojën e futbollistëve tanë në vazhdim.\" (1981-11-10, p.15).",
+        "protekcionizmi-kosova": "Kosova duhet të zhvillohet më shpejt se pjesa tjetër e vendit, sepse \"ka barrë më të madhe, shi pse pritet që ajo të ecë më hapa më të shpejtë se të tjerët, në mënyrë që t'i afrohet kolonës së të zhvilluarve\" (1981-11-11, f.7). Kjo kërkesë për Krahinën ka dimension edhe më të madh dhe është domosdoshmëri (1981-11-11, f.7).\n\nNë kontekstin e krizës energjetike dhe proteksionizmit, vendi ndeshet në vështirësi, meqë proteksionizmi luan rolin e vet, kriza energjetike krijon situata të padëshirueshme me lëndën e parë, dhe lëkundjet e tregut lënë gjurmët e veta (1981-11-11, f.7).\n\nZhvillimi më i shpejtë i KSA të Kosovës është kusht thelbësor për një zhvillim më të shpejtë dhe më harmonik të vendit në tërësi dhe për realizimin e barazisë së kombeve dhe kombësive, të republikave e krahinave (1981-06-19, f.8). Kongresi thekson se realizimi i politikës së një zhvillimi më të shpejtë të KSA të Kosovës kërkon përpjekje maksimale të punonjësve të Kosovës dhe një kujdes të posaçëm të bashkësisë së gjithmbarshme jugosllave (1981-06-19, f.8). Kjo varet në masë vendimtare nga shtimi i prodhimit dhe i efikasitetit të ekonomizimit (1981-06-19, f.8).\n\nGjithashtu, \"me planin shoqëror të Jugosllavisë parashihet që edhe gjatë viteve 1981-1985 Kosova duhet të zhvillohet më shpejtë në krahasim me mesataren e vendit\" (1981-06-18, f.6). Pavarësisht vështirësive, \"në strategjinë dhe qëllimet e zhvillimit të KSA të Kosovës duhet patjetër të këmbëngulet që Kosova edhe gjatë pesë vjetëve të ardhshme të zhvillohet shumë më shpejtë se sa deri më tash\" (1981-06-18, f.6).",
+        "artisti-autodidakt": "Piktori autodidakt Simon Shiroka ka krijuar vepra si \"Loja e Rugovës\", \"Motive kosovare\" dhe maska me realizime tredimensionale. Këto vepra janë të lidhura me ambientin konkret dhe njeriun e këtij ambienti, duke investuar pjesën më intime dhe të ndjeshme të shpirtit të tij krijues (1981-11-14, f. 12).",
+        "bora-shale": "Po, bora ka arritur trashësinë deri në një metër në viset malore të rajonit të Shalës në Komunën e Mitrovicës. (1981-11-17, f.6).\n\nNë Bajgorë, e cila është pjesë e Shalës, trashësia e borës ka arritur një gjysmë metri dhe vende-vende ka krijuar ortiqe edhe mbi një metër. (1981-11-16, f.1).",
+        "boks-montreal": "Kupa e dytë botërore në boks u zhvillua në Montreal, Kanada. Në këtë kupë morën pjesë 89 boksierë nga 17 vende. Seleksioni i Amerikës Veriore, falë kubanezëve, zuri më së shumti vende të para, gjithsej pesë. Kampioni olimpik, Angel Herera, mundi me pikë Viktor Ribakovin (BRSS), ndërsa bashkatdhetari i tij, Hozre Gomesi, mundi me vendim unanim të gjyqtarëve (5:0) boksierin sovjetik Juri Torbek. Adolf Orta, fitues i medaljes së artë në Moskë, shënoi fitoren e tretë për kubanezët mbi boksierët sovjetikë, duke mundur 5:0 Samson Haçiairijanin. (1981-11-20, f. 17), (1981-11-20, f. 17)",
+        "buxheti-ushtarak": "Sipas një raporti të përgatitur për Kongresin, shtimi më i madh i propozuar prej 38.9 miliardë dollarësh do të shkonte në krijimin e pesë divizioneve të blinduara për shërbim në Evropë dhe në kapacitetet plotësuese për transportimin e trupave deri në kontinentin e vjetër. Tre aeroplanë bartës të rinj do të kushtonin 16 miliardë dollarë. (1981-11-24, f.15)",
+        "plani-saudit": "Plani saudit për paqe parasheh tërheqjen e Izraelit në kufijtë para vitit 1967 dhe themelimin e shtetit të pavarur palestinez me Jerusalemin kryeqytet. Gjithashtu, plani parasheh të drejtën e të gjitha shteteve në rajon që të jetojnë në paqe (1981-11-25, p. 3). Ky plan do ta bënte të pamundur ekzistencën e Izraelit, sipas ministrit izraelit të Punëve të Jashtme, Jicak Shamiri (1981-11-01, p. 3). Kryeministri izraelit, Menahem Begin, e ka dënuar planin saudit, duke theksuar se ai ka për qëllim të eliminojë Izraelin dhe nuk mund të pranohet as si bazë për bisedime (1981-11-04, p. 4).\n\nJaser Arafati, udhëheqësi i Revolucionit palestinez, ka shprehur bindjen se plani do të përkrahet në samitin e Marokut, pavarësisht një rezervimi të konsiderueshëm. Ai gjithashtu ka theksuar se Bashkimi Sovjetik sheh disa \"elemente pozitive\" në iniciativën paqësore të princit Fahd, edhe pse Moska nuk miraton të gjitha pikat e planit (1981-11-06, p. 1).",
+        "statuti-lkj": "Diskutimet për ndryshimet statutare të Lidhjes së Komunistëve të Jugosllavisë (LKJ) dhe strukturën sociale-klasore të saj kanë qenë të shpeshta.\n\nKomisioni i Çështjeve Statutare i LKJ-së do të hartojë propozime konkrete për ndryshimin e Statutit të LKJ-së pas shqyrtimit të anëtarëve të Komitetit Qendror të LKJ-së. Gjatë punës shumëmujore, anëtarët e Komisionit të Çështjeve Organizative dhe Statutare të LK të KQ të LKJ-së shqyrtuan mënyrën e veprimit të LK në sistemin politik të vetëqeverisjes socialiste, realizimin e parimit të centralizmit demokratik në LKJ, punën e organizatës themelore dhe asaj komunale të LK, aktivitetin e forumeve dhe të organeve të LK, si dhe disa çështje aktuale të strukturës sociale klasore të LKJ-së. Edhe pse ka pasur mjaft diskutime dhe propozime të ndryshme, dominoi mendimi se zgjidhjet statutare nuk duhet të pësojnë ndryshime rrënjësore, por duhet të shprehen më precize e të afirmohen, dhe veçanërisht të insistohet në realizimin e tyre konsekuent dhe në zbatimin në praktikë. (1981-12-21, p.4)\n\nNë propozimet e deritashme për plotësimin dhe ndërrimin e Statutit të LKJ-së ka tendenca që të gjitha çështjet, pra edhe ato më të imëtat, të rregullohen me këtë dokument. Nganjëherë harrohet se statuti i LKJ-së duhet të rregullojë normativisht vetëm ato çështje të cilat bëjnë të mundshëm veprimtarinë dhe organizimin e LKJ-së, si organizatë unike, ndërsa disa çështje duhet të caktohen me statutet e LK të republikave dhe të krahinave, pra edhe me vendimet statutare të organizatave komunale të LK. (1981-09-30, p.5)\n\nNë mbledhjen e Komisionit për Çështje Statutare të LKJ-së, u theksua se ndërrimet dhe plotësimet e statutit janë të domosdoshme për dy arsye esenciale: për shkak të situatës që u krijua me vdekjen e shokut Tito dhe nevojës që autorizimet të cilat i kishte kryetari i LKJ-së, të barten ndër organe e forume të LKJ-së, dhe për shkak të nevojës së përfshirjes në statut të dispozitave për punën dhe vendosjen kolektive. Në këtë mbledhje, më së shumti u bë fjalë për centralizmin demokratik, si parim themelor i marrëdhënieve dhe metodave të punës së Lidhjes së Komunistëve. U konstatua qartazi se edhe me statutin e ardhshëm do të insistohet vendosmërisht për zbatimin konsekuent të centralizmit demokratik. (1981-09-30, p.5)\n\nLidhur me strukturën sociale-klasore, në Kumrovc u mbajt një këshillim shkencor mbi këtë temë. Branko Mikuliqi theksoi se në dekadën e kaluar u bënë ndryshime të mëdha në strukturën sociale të LKJ-së, ku kah fundi i vitit 1980 në Lidhjen e Komunistëve ishin gati dyfish më shumë punëtorë se para dhjetë vjetësh. Megjithatë, ai theksoi se edhe pse punëtorët përbëjnë strukturën më të madhe sociale në Lidhjen e Komunistëve, pjesëmarrja relative e punëtorëve në LKJ nuk po shtohet prej një kohe të gjatë. Ai theksoi rëndësinë e luftës për arritjen e shumicës punëtore në Lidhjen e",
+        "hendboll-baja-mare": "Kampionati Ballkanik në hendboll u mbajt në qytetin rumun Baja Mare. Në finale, Rumania fitoi kundër Jugosllavisë me rezultatin 23:21 (14:11) (1981-12-22, f.19).\n\nRumania dëshmoi reputacionin e saj si kampione e trefishtë olimpike dhe katërfishtë botërore në këtë sport (1981-12-22, f.19).\n\nPlasmani përfundimtar ishte: Rumania 8 pikë, Jugosllavia 6 pikë, Bullgaria 4 pikë, Turqia 2 pikë dhe Greqia pa pikë (1981-12-22, f.19).\n\nNë këtë kampionat morën pjesë edhe reprezentacionet e Bullgarisë, Turqisë dhe reprezentacionet A dhe B të Rumanisë (1981-12-18, f.16).\n\nMë 17 dhjetor, Jugosllavia shënoi një fitore të thellë kundër Greqisë me rezultatin 46:5 (21:33) (1981-12-18, f.16).\n\nMë 18 dhjetor, reprezentacioni i meshkujve të Jugosllavisë në hendboll mezi fitoi kundër ekipit rumun B me rezultatin 21:20 (12:13). Në ndeshjet e tjera, Rumania mundi Bullgarinë 27:18 (14:8), ndërsa Turqia mundi Greqinë 32:19 (15:11) (1981-12-19, f.21).\n\nMë 19 dhjetor, Jugosllavia fitoi kundër Bullgarisë me rezultatin 23:20 (10:9). Ndeshjet e tjera të kësaj dite ishin: Rumania – Turqia 36:15 (18:5) dhe Rumania (B) – Greqia 47:14 (1981-12-20, f.16).",
+        "erendira-ulisesi": "Erendira, pasi rrëmbeu mintanin e artë, filloi të vraponte buzës së detit në anën e kundërt të qytetit. Ulisesi u përpoq ta përcillte, duke e thirrur me zë të dëshpëruar, por ajo nuk e dëgjoi. Ajo vraponte kundër erës, \"më shpejt se drenusha\", dhe kaloi \"nëpër avullin e zjarrtë të moçalit të salnitrit, nëpër krateret e talkut, nëpër përgjumësinë e kokorrit, mu deri aty ku s'u zhdukën shkencat natyrore të detit dhe s'filloi shkretëtira\". Ajo vazhdoi të vraponte me mintanin e artë sa më larg erërave të shkretëtirës dhe perëndimit të paskajshëm të diellit, dhe \"kurrë s'u dëgjua as lajmi më i vogël për të dhe as s'u gjet gjurma më e zbehtë e mjerimit të saj\" (1981-02-03, f.11).",
+        "djali-jemen": "Një plak priste kthimin e djalit të tij nga Jemeni, edhe pse kishte mbërritur lajmi se ai ishte sëmurë atje nga malarja. Plaku nuk donte ta besonte këtë lajm, pasi kishte arsye të mos besonte në të liga, duke pritur të bëhej gjysh. (1981-03-17, f.15)",
+        "prizren-drejtore": "Në Prizren, asnjë femër nuk gjendet në postin e drejtorit, dhe kjo shpjegohet me faktin se asnjë mashkull nuk do të jetë sekretareshë (1981-02-14, p.19). Gjithashtu, në Kuvendin e Komunës së Prizrenit, vetëm një femër është në funksionin e sekretares së një sekretariati, dhe në disa shkolla detyrën e zëvendësdrejtorit e ushtrojnë femrat, edhe pse ka mjaft profesoresha, pedagoge, mjeke, juriste, ekonomiste, inxhiniere dhe të tjera me profesione e kualifikime shkollore universitare që mund të zgjidheshin drejtoresha (1981-03-07, p.8).",
+        "arcarovi-lulet": "Arçarovi propozon që banorët të mbjellin trëndafila ose manushaqe në oborr, duke thënë: \"Hajde ta zbukurojmë oborrin tonë. Pse, për shembull, të mos mbjellim trëndafila ose manushaqe? Merrne me mend, sa bukur do,të dukej dhe sa të gëzuar do të ishin të gjithë!\" (1981-03-01, f. 11).",
+        "familjarizmi-kuadrot": "Po, familjarizmi dhe keqpërdorimet në politikën e kuadrove janë përmendur si shkaqe të pakënaqësisë pas demonstratave.\n\nAzem Vllasi theksoi se \"Familjarizmi dhe burokratizmi kanë marrë hov në shumë lëmi të jetës shoqërore, e sidomos në politikën e punësisë. Ka keqpërdorime të pozitave udhëheqëse dhe sjellje burokratike\" dhe se \"Nëse dikush i kritikon haptazi dukuritë e tilla negative në organizatë punuese apo gjetiu lehtë mund t'i ndërrohet vendi i punës apo të ndiejë pa-: soja tjera\" (1981-05-06, f.10). Ai gjithashtu përmendi se \"në politikën e kuadrove ka probleme, që nga ai se kemi lejuar në disa vende të rëndësishme në organizatat themelore të punës së bashkuar gjer te nivelet më të larta të vijnë disa njerëz me kualifikim dhe me kualitete jo të mira, negative, deri te fakti se paraqitet edhe problemi i familjarizmit, edhe probleme të tjera negative që janë prezente\" (1981-05-06, f.13).\n\nMë tej, Azem Vllasi theksoi se \"në pjesën ku flitet për problemet dhe të metat subjektive për javashllëkun, keqpërdorimet e ndryshme, keqpërdorimet materiale, subjektivizmi dhe keqpërdorimet e ndryshme në politikën e kuadrove, në plitikën e punësisë, për keqpërdorimet në shfaqjen e familjarizmit, për dukuritë e ndryshme që në esencë po ndikojnë negativisht në disponimin politik të një numri të konsiderueshëm të punonjësve dhe të qytetarëve\" (1981-05-24, f.7).\n\nRaportet nga shkollat e larta dhe fakultetet, megjithëse nuk theksonin dobësi në politikën e zgjedhjes dhe rizgjedhjes së kuadrove, tregonin se ato ishin evidente në të kaluarën. Këto dobësi përfshinin \"familjarizmi, grupet e ngushta, intervenimet, regjionalizmi, rivaliteti, xhelozia etj.\" (1981-07-24, f.5)."
+      }
+    }
+  }
+}

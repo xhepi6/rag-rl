@@ -42,6 +42,15 @@ Answer evaluation on the 1981 golden set (38 questions, 5 hybrid sources each, G
 
 Decision: page context **off** by default (`PAGE_CONTEXT_PAGES=0`). It did not beat chunks alone; the one difference is a sports question where the answer cited a neighbouring page. The code stays, so it can be turned on with `PAGE_CONTEXT_PAGES=3` if a harder golden set shows a gain.
 
+Article scans (`eval/results/answers-v2-1981-crops.json`; page context off, as shipped, up to 3 crops per question rendered from the USB):
+
+| Variant | cites correct page | no answer | avg citations |
+|---|---|---|---|
+| chunks only | 0.97 | 0.00 | 2.1 |
+| + article crops | 0.95 | 0.00 | 2.1 |
+
+Decision: crops to the LLM **off** (`LLM_IMAGE_CROPS=0`); one question lost its correct citation, none gained. The 1981 text layer is already good enough for these questions. Scans are still uploaded for readers. The run found pages stored sideways (`/Rotate 270`, e.g. 1981-04-24 p9-12): crops now rotate the bbox using the page rotation kept in the S3 object metadata.
+
 Scan sample (`pages-sample`, 2 issues per year, 1,094 pages): 69-314 KB/page; estimate 132,836 pages, 34.9 GB, upload ~$0.66 once, storage ~$0.80/month. 1955 and 1987 pages are legible at zoom 1.5.
 
 ## Plan
