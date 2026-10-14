@@ -153,3 +153,14 @@ def test_put_parallel_failure_raises():
     c.fail_next = [None, client_error("AccessDeniedException")]
     with pytest.raises(ClientError):
         put_vectors(c, B, I, _items(1700), workers=2)
+
+
+def test_bulk_client_config_is_patient_enough_for_uploads():
+    from pipeline.vectors import client_config
+
+    query_cfg, bulk = client_config(), client_config(bulk=True)
+    # A 500-vector batch is ~2.5 MB of JSON: on a home uplink with parallel workers one
+    # request can take far longer than the 10 s that suits app queries.
+    assert bulk.read_timeout >= 120
+    assert bulk.retries["max_attempts"] >= 8
+    assert query_cfg.read_timeout == 10 and query_cfg.retries["max_attempts"] == 3

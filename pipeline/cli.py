@@ -151,7 +151,7 @@ def cmd_report(args) -> int:
 
 
 def _default_client():
-    return make_client(get_settings().aws_region)
+    return make_client(get_settings().aws_region, bulk=True)
 
 
 def _default_embedder(kind: str):

@@ -19,18 +19,22 @@ MAX_ATTEMPTS = 6
 DECIMALS = 5
 
 
-def client_config():
+def client_config(bulk: bool = False):
     from botocore.config import Config
 
+    if bulk:
+        # Uploads: multi-MB requests over a home uplink; a slow or dropped send is retried.
+        return Config(connect_timeout=10, read_timeout=120,
+                      retries={"max_attempts": 10, "mode": "standard"})
     # Fail fast: a hung query must not hold a worker thread for minutes.
     return Config(connect_timeout=3, read_timeout=10,
                   retries={"max_attempts": 3, "mode": "standard"})
 
 
-def make_client(region: str):
+def make_client(region: str, bulk: bool = False):
     import boto3
 
-    return boto3.client("s3vectors", region_name=region, config=client_config())
+    return boto3.client("s3vectors", region_name=region, config=client_config(bulk))
 
 
 def _code(e: ClientError) -> str:
