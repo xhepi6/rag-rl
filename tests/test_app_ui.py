@@ -47,3 +47,18 @@ def test_api_errors_are_readable(posts, status, needle):
     at = _ask()
     assert needle in at.error[0].value
     assert not at.exception
+
+
+def test_source_shows_page_scan_link(posts):
+    calls, responses = posts
+    url = "https://b.s3.amazonaws.com/pages/1981/1981-04-27/p007.webp?X-Amz-Signature=x"
+    responses.append(httpx.Response(200, json={
+        "answer": "Përgjigje", "query": "Kuvendi",
+        "sources": [{"rank": 1, "date": "1981-04-27", "page": 7, "text_excerpt": "teksti",
+                     "score": 0.03, "page_image_url": url},
+                    {"rank": 2, "date": "1981-04-28", "page": 1, "text_excerpt": "tjetër",
+                     "score": 0.02, "page_image_url": None}]}))
+    at = _ask()
+    links = [m.value for m in at.markdown if "Hap faqen e plotë" in m.value]
+    assert links == [f"[Hap faqen e plotë]({url})"]
+    assert not at.exception

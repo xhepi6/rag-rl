@@ -69,3 +69,8 @@ if "last_result" in st.session_state:
         # Rank only: RRF and cosine scores mean nothing to readers (#7).
         with st.expander(f"[{src['rank']}] {src['date']} — faqja {src['page']}"):
             st.markdown(src["text_excerpt"])
+            url = src.get("page_image_url")
+            if url:
+                # The browser loads the scan straight from S3 through a short-lived signed URL.
+                st.image(url)
+                st.markdown(f"[Hap faqen e plotë]({url})")
