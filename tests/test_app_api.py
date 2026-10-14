@@ -202,3 +202,49 @@ def test_search_sends_page_context(tmp_path):
     assert resp.status_code == 200
     user = seen["body"]["messages"][1]["content"]
     assert "PAGE CONTEXT:" in user and "Titulli i artikullit" in user
+
+
+def test_search_returns_page_urls_and_sends_crops(tmp_path):
+    import io
+
+    from PIL import Image
+
+    from pipeline.pages import page_key
+    from pipeline.vectors import chunk_metadata, create_index, put_vectors
+    from tests.fakes import FakeS3, FakeS3Vectors
+
+    chunk = {"chunk_id": "1981-04-01-p2-c000", "issue_date": "1981-04-01", "page": 2,
+             "bbox": [10, 10, 200, 200], "text_clean": "Kuvendi mbajti mbledhjen"}
+    vec = [1.0] + [0.0] * 1023
+    vclient = FakeS3Vectors()
+    create_index(vclient, "rilindja-vectors", "idx")
+    put_vectors(vclient, "rilindja-vectors", "idx", [(chunk["chunk_id"], vec, chunk_metadata(chunk))])
+    buf = io.BytesIO()
+    Image.new("L", (1200, 1800), 255).save(buf, "WEBP")
+    s3 = FakeS3()
+    s3.buckets["pages"] = {page_key("1981-04-01", 2): buf.getvalue()}
+    seen = {}
+
+    def handler(request):
+        seen["body"] = json.loads(request.content)
+        return httpx.Response(200, json={"choices": [{"message": {"content": "ok"}}]})
+
+    async def embed(text, settings):
+        return vec
+
+    def make(**kw):
+        settings = Settings(_env_file=None, openrouter_api_key="sk-or-x", vector_index="idx",
+                            fts_path=None, **kw)
+        return TestClient(create_app(settings, client_factory=lambda: vclient, embed=embed,
+                                     llm_transport=httpx.MockTransport(handler), s3_factory=lambda: s3))
+
+    resp = make(pages_bucket="pages", llm_image_crops=1).post(
+        "/search", json={"query": "Kuvendi", "mode": "dense"})
+    assert resp.status_code == 200
+    assert page_key("1981-04-01", 2) in resp.json()["sources"][0]["page_image_url"]
+    parts = seen["body"]["messages"][1]["content"]
+    assert parts[-1]["type"] == "image_url"
+
+    resp = make().post("/search", json={"query": "Kuvendi", "mode": "dense"})
+    assert resp.json()["sources"][0]["page_image_url"] is None
+    assert isinstance(seen["body"]["messages"][1]["content"], str)

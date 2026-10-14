@@ -16,26 +16,34 @@ from app.generation import generate
 from app.limits import DailyCap, RateLimiter, client_ip
 from app.models import HealthResponse, SearchRequest, SearchResponse
 from app.retrieval import retrieve
+from app.scans import page_url, source_images
 from pipeline import vectors
 
 log = logging.getLogger(__name__)
 
 
 def create_app(settings: Settings | None = None, client_factory=None, embed=embed_query,
-               llm_transport=None) -> FastAPI:
+               llm_transport=None, s3_factory=None) -> FastAPI:
     settings = settings or get_settings()
     client_factory = client_factory or (lambda: vectors.make_client(settings.aws_region))
+    s3_factory = s3_factory or (lambda: vectors.make_s3_client(settings.aws_region))
     app = FastAPI(title="Rilindja RAG")
     limiter = RateLimiter(settings.rate_limit_per_minute)
     cap = DailyCap(settings.daily_question_cap)
     client_lock = threading.Lock()
-    state = {"client": None}
+    state = {"client": None, "scans": None}
 
     def s3_client():
         with client_lock:
             if state["client"] is None:
                 state["client"] = client_factory()
             return state["client"]
+
+    def scans_client():
+        with client_lock:
+            if state["scans"] is None:
+                state["scans"] = s3_factory()
+            return state["scans"]
 
     @app.exception_handler(ServiceError)
     async def _service_error(request: Request, exc: ServiceError):
@@ -75,7 +83,20 @@ def create_app(settings: Settings | None = None, client_factory=None, embed=embe
                               settings=settings, client=client, embed=embed)
         contexts = await asyncio.to_thread(page_contexts, hits, settings.fts_path,
                                            settings.page_context_pages, settings.page_context_chars)
-        return await generate(body.query, hits, settings, transport=llm_transport, contexts=contexts)
+        scans, images = None, []
+        if settings.pages_bucket and hits:
+            try:
+                scans = await run_in_threadpool(scans_client)
+            except Exception as e:  # scans are optional: answer without them
+                log.warning("could not create S3 client for scans: %s", e)
+            if scans is not None and settings.llm_image_crops:
+                images = await source_images(scans, settings.pages_bucket, hits, settings.llm_image_crops)
+        response = await generate(body.query, hits, settings, transport=llm_transport,
+                                  contexts=contexts, images=images)
+        if scans is not None:
+            for src in response.sources:
+                src.page_image_url = page_url(scans, settings.pages_bucket, src.date, src.page)
+        return response
 
     return app
 

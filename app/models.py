@@ -27,6 +27,7 @@ class Source(BaseModel):
     page: int
     text_excerpt: str
     score: float
+    page_image_url: str | None = None
 
 
 class SearchResponse(BaseModel):
