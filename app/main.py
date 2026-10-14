@@ -16,7 +16,7 @@ from app.generation import generate
 from app.limits import DailyCap, RateLimiter, client_ip
 from app.models import HealthResponse, SearchRequest, SearchResponse
 from app.retrieval import retrieve
-from app.scans import page_url, source_images
+from app.scans import page_urls, source_images
 from pipeline import vectors
 
 log = logging.getLogger(__name__)
@@ -90,12 +90,24 @@ def create_app(settings: Settings | None = None, client_factory=None, embed=embe
             except Exception as e:  # scans are optional: answer without them
                 log.warning("could not create S3 client for scans: %s", e)
             if scans is not None and settings.llm_image_crops:
-                images = await source_images(scans, settings.pages_bucket, hits, settings.llm_image_crops)
+                try:
+                    images = await asyncio.wait_for(
+                        source_images(scans, settings.pages_bucket, hits, settings.llm_image_crops),
+                        settings.scan_timeout)
+                except TimeoutError:
+                    log.warning("scan crops took over %.0fs, answering without them", settings.scan_timeout)
         response = await generate(body.query, hits, settings, transport=llm_transport,
                                   contexts=contexts, images=images)
         if scans is not None:
+            try:
+                urls = await asyncio.wait_for(
+                    page_urls(scans, settings.pages_bucket, [(s.date, s.page) for s in response.sources]),
+                    settings.scan_timeout)
+            except TimeoutError:
+                log.warning("scan check took over %.0fs, answering without page images", settings.scan_timeout)
+                urls = {}
             for src in response.sources:
-                src.page_image_url = page_url(scans, settings.pages_bucket, src.date, src.page)
+                src.page_image_url = urls.get((src.date, src.page))
         return response
 
     return app

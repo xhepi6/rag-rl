@@ -11,7 +11,8 @@ from pipeline.pages import crop, page_key
 
 log = logging.getLogger(__name__)
 
-URL_EXPIRES = 3600
+# Short: a signed URL can be fetched any number of times until it expires (S3 egress).
+URL_EXPIRES = 900
 
 
 def page_url(client, bucket: str, issue_date: str, page: int) -> str:
@@ -19,6 +20,24 @@ def page_url(client, bucket: str, issue_date: str, page: int) -> str:
     return client.generate_presigned_url(
         "get_object", Params={"Bucket": bucket, "Key": page_key(issue_date, page)},
         ExpiresIn=URL_EXPIRES)
+
+
+def _signed_if_exists(client, bucket: str, issue_date: str, page: int) -> str | None:
+    try:
+        # Without ListBucket a missing key is 403. Not uploaded yet: no broken image in the UI.
+        client.head_object(Bucket=bucket, Key=page_key(issue_date, page))
+        return page_url(client, bucket, issue_date, page)
+    except (ClientError, BotoCoreError) as e:
+        log.info("no scan for %s p%s: %s", issue_date, page, e)
+        return None
+
+
+async def page_urls(client, bucket: str, pages: list[tuple[str, int]]) -> dict[tuple[str, int], str]:
+    """Signed URLs for the pages whose scan is in the bucket, checked in parallel."""
+    unique = list(dict.fromkeys(pages))
+    urls = await asyncio.gather(*(asyncio.to_thread(_signed_if_exists, client, bucket, d, p)
+                                  for d, p in unique))
+    return {key: url for key, url in zip(unique, urls) if url}
 
 
 def _fetch_crop(client, bucket: str, rank: int, hit: Hit) -> SourceImage | None:

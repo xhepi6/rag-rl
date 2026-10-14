@@ -248,3 +248,44 @@ def test_search_returns_page_urls_and_sends_crops(tmp_path):
     resp = make().post("/search", json={"query": "Kuvendi", "mode": "dense"})
     assert resp.json()["sources"][0]["page_image_url"] is None
     assert isinstance(seen["body"]["messages"][1]["content"], str)
+
+
+def test_slow_or_missing_scans_do_not_hold_the_answer():
+    import time
+
+    from pipeline.vectors import chunk_metadata, create_index, put_vectors
+    from tests.fakes import FakeS3, FakeS3Vectors
+
+    chunk = {"chunk_id": "1981-04-01-p2-c000", "issue_date": "1981-04-01", "page": 2,
+             "bbox": [10, 10, 200, 200], "text_clean": "Kuvendi mbajti mbledhjen"}
+    vec = [1.0] + [0.0] * 1023
+    vclient = FakeS3Vectors()
+    create_index(vclient, "rilindja-vectors", "idx")
+    put_vectors(vclient, "rilindja-vectors", "idx", [(chunk["chunk_id"], vec, chunk_metadata(chunk))])
+
+    class SlowS3(FakeS3):
+        def head_object(self, Bucket, Key):
+            time.sleep(2)
+            return super().head_object(Bucket, Key)
+
+    def handler(request):
+        return httpx.Response(200, json={"choices": [{"message": {"content": "ok"}}]})
+
+    async def embed(text, settings):
+        return vec
+
+    for s3 in (FakeS3(), SlowS3()):  # scan not uploaded yet; S3 hanging
+        s3.buckets["pages"] = {}
+        settings = Settings(_env_file=None, openrouter_api_key="sk-or-x", vector_index="idx",
+                            fts_path=None, pages_bucket="pages", scan_timeout=0.3)
+        app = create_app(settings, client_factory=lambda: vclient, embed=embed,
+                         llm_transport=httpx.MockTransport(handler), s3_factory=lambda: s3)
+        # One event loop for the request, like uvicorn: a per-request loop would wait for the
+        # sleeping thread at shutdown and hide whether the response itself waited.
+        with TestClient(app) as client:
+            started = time.perf_counter()
+            resp = client.post("/search", json={"query": "Kuvendi", "mode": "dense"})
+            elapsed = time.perf_counter() - started
+        assert resp.status_code == 200
+        assert resp.json()["sources"][0]["page_image_url"] is None
+        assert elapsed < 1.5

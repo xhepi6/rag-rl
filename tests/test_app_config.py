@@ -54,5 +54,14 @@ def test_timeouts_fit_inside_the_ui_timeout():
     aws = cfg.connect_timeout + cfg.read_timeout
     ui = float(re.search(r"timeout=(\d+(?:\.\d+)?)", (REPO_ROOT / "app" / "ui.py").read_text(encoding="utf-8")).group(1))
     assert cfg.retries["max_attempts"] <= 3
-    # embed, vector query, scan fetch (parallel crops), LLM.
-    assert s.embed_timeout + aws + aws + s.llm_timeout < ui
+    # embed, vector query, the scan stage (capped by scan_timeout), LLM.
+    assert s.embed_timeout + aws + s.scan_timeout + s.llm_timeout < ui
+
+
+def test_scans_client_fails_fast():
+    from pipeline.vectors import scans_client_config
+
+    cfg = scans_client_config()
+    # One attempt: the scan stage has its own budget and is optional.
+    assert cfg.retries["total_max_attempts"] == 1
+    assert cfg.connect_timeout + cfg.read_timeout <= Settings(_env_file=None).scan_timeout

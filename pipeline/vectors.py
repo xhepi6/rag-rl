@@ -37,13 +37,20 @@ def make_client(region: str, bulk: bool = False):
     return boto3.client("s3vectors", region_name=region, config=client_config(bulk))
 
 
+def scans_client_config():
+    from botocore.config import Config
+
+    # The API's scan stage is optional and has its own budget (scan_timeout): one quick try.
+    return Config(connect_timeout=2, read_timeout=5, retries={"total_max_attempts": 1})
+
+
 def make_s3_client(region: str, bulk: bool = False):
     import boto3
     from botocore.config import Config
 
-    # SigV4 for presigned page URLs; same timeouts and retries as the S3 Vectors client.
-    config = client_config(bulk).merge(Config(signature_version="s3v4"))
-    return boto3.client("s3", region_name=region, config=config)
+    # SigV4 for presigned page URLs. Uploads retry patiently; the API fails fast.
+    base = client_config(bulk) if bulk else scans_client_config()
+    return boto3.client("s3", region_name=region, config=base.merge(Config(signature_version="s3v4")))
 
 
 def _code(e: ClientError) -> str:

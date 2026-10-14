@@ -4,7 +4,7 @@ import io
 from PIL import Image
 
 from app.retrieval import Hit
-from app.scans import URL_EXPIRES, page_url, source_images
+from app.scans import URL_EXPIRES, page_url, page_urls, source_images
 from pipeline.pages import page_key
 from tests.fakes import FakeS3
 
@@ -45,3 +45,17 @@ def test_source_images_rotate_the_bbox_of_sideways_scans():
     [image] = asyncio.run(source_images(client, B, hits, max_crops=1))
     with Image.open(io.BytesIO(image.jpeg)) as im:
         assert im.width < im.height
+
+
+def test_page_urls_only_for_scans_that_exist():
+    client = FakeS3()
+    client.buckets[B] = {page_key("1981-04-01", 2): _scan()}
+    urls = asyncio.run(page_urls(client, B, [("1981-04-01", 2), ("1981-04-01", 3), ("1981-04-01", 2)]))
+    assert list(urls) == [("1981-04-01", 2)]
+    assert page_key("1981-04-01", 2) in urls[("1981-04-01", 2)]
+    assert [n for n, _ in client.calls].count("head_object") == 2  # same page checked once
+
+
+def test_scan_urls_expire_quickly():
+    # A signed URL can be fetched any number of times until it expires (S3 egress).
+    assert URL_EXPIRES <= 900

@@ -186,6 +186,12 @@ class FakeS3:
         self.metadata[Key] = Metadata or {}
         return {}
 
+    def head_object(self, Bucket, Key):
+        self._log("head_object", {"Bucket": Bucket, "Key": Key})
+        if Key not in self.buckets.get(Bucket, {}):
+            raise client_error("403", "HeadObject")  # no ListBucket: S3 answers 403, not 404
+        return {"Metadata": self.metadata.get(Key, {})}
+
     def get_object(self, Bucket, Key):
         self._log("get_object", {"Bucket": Bucket, "Key": Key})
         if Key not in self.buckets.get(Bucket, {}):
