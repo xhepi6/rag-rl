@@ -42,6 +42,7 @@ Under ~500 questions/month: **≈ $2–5/month** (S3 Vectors storage ~$0.50–1.
 | 2 | Embed on GPU, upload to S3 Vectors (sample index) | PC (GPU) + AWS | [phase-2-embedding-and-vectors.md](phase-2-embedding-and-vectors.md) |
 | 3 | Lean hosted app on operavps reading S3 Vectors | operavps | [phase-3-hosted-app.md](phase-3-hosted-app.md) |
 | 4 | Measure and improve answer quality, then embed the full corpus | PC + hosted | [phase-4-quality.md](phase-4-quality.md) |
+| 4b | Page text context for the LLM, page scans in S3 shown with each source | PC + AWS + hosted | [phase-4b-page-context-and-scans.md](phase-4b-page-context-and-scans.md) |
 | 5 | Conversation: multi-turn, query rewriting, agentic search | hosted | [phase-5-conversation.md](phase-5-conversation.md) |
 | 6 | Public frontend | static hosting | [phase-6-frontend.md](phase-6-frontend.md) |
 

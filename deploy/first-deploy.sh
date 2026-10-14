@@ -10,6 +10,7 @@ DIR=/opt/apps/rag-rl
 IAM_USER=rilindja-query
 FTS=${FTS:-data/v2/fts.sqlite}
 INDEX=${INDEX:-rilindja-bge-m3-v2}
+PAGES_BUCKET=${PAGES_BUCKET:-rilindja-pages-ACCOUNT_ID}
 REF=${REF:-HEAD}
 
 cd "$(dirname "$0")/.."
@@ -33,7 +34,7 @@ else
 fi
 
 echo "== 2/5 OpenRouter key and limits"
-ssh "$HOST" "sed -i '/^OPENROUTER_API_KEY=/d;/^LLM_MODEL=/d;/^VECTOR_INDEX=/d' $DIR/.env && echo VECTOR_INDEX=$INDEX >> $DIR/.env"
+ssh "$HOST" "sed -i '/^OPENROUTER_API_KEY=/d;/^LLM_MODEL=/d;/^VECTOR_INDEX=/d;/^PAGES_BUCKET=/d' $DIR/.env && echo VECTOR_INDEX=$INDEX >> $DIR/.env && echo PAGES_BUCKET=$PAGES_BUCKET >> $DIR/.env"
 grep -E '^(OPENROUTER_API_KEY|LLM_MODEL)=' .env | ssh "$HOST" "cat >> $DIR/.env"
 ssh "$HOST" "grep -q '^DAILY_QUESTION_CAP=' $DIR/.env || printf 'RATE_LIMIT_PER_MINUTE=6\nDAILY_QUESTION_CAP=60\n' >> $DIR/.env"
 ssh "$HOST" "cut -d= -f1 $DIR/.env | tr '\n' ' '; echo"
