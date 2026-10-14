@@ -139,3 +139,32 @@ def test_reembed_without_text_change_does_not_reupload(tmp_path):
 
     assert plan_upload(["1981-04-01"], tmp_path, "fake", B, I)[0] == []
     assert len(plan_upload(["1981-04-01"], tmp_path, "fake", B, I, force=True)[0]) == 1
+
+
+def test_parallel_issues_upload_everything(tmp_path):
+    dates = [f"1981-04-0{d}" for d in range(1, 6)]
+    for d in dates:
+        _issue(tmp_path, d, [f"{d}-a", f"{d}-b"])
+    c = _client()
+    plans, _ = plan_upload(dates, tmp_path, "fake", B, I)
+    seen = []
+    assert upload(plans, tmp_path, "fake", c, B, I, workers=3,
+                  on_result=lambda i, n, d, k: seen.append(d)) == 10
+    assert sorted(seen) == dates
+    assert len(c.vectors[(B, I)]) == 10
+    assert plan_upload(dates, tmp_path, "fake", B, I)[0] == []
+
+
+def test_parallel_failure_stops_and_leaves_pending_record(tmp_path):
+    dates = [f"1981-04-0{d}" for d in range(1, 5)]
+    for d in dates:
+        _issue(tmp_path, d, [f"{d}-a"])
+    c = _client()
+    c.fail_next = [None, client_error("AccessDeniedException")]
+    plans, _ = plan_upload(dates, tmp_path, "fake", B, I)
+    with pytest.raises(UploadStopped) as stopped:
+        upload(plans, tmp_path, "fake", c, B, I, workers=2)
+    assert isinstance(stopped.value.cause, ClientError)
+    remaining, _ = plan_upload(dates, tmp_path, "fake", B, I)
+    assert stopped.value.issue_date in [p.issue_date for p in remaining]
+    assert 1 <= len(remaining) <= 3

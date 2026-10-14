@@ -68,3 +68,17 @@ def test_keyboard_interrupt_exits_130(tmp_path, monkeypatch, capsys):
     code = main(["process", "--source", str(_usb(tmp_path)), "--out", str(tmp_path / "d")])
     assert code == 130
     assert "re-run" in capsys.readouterr().out
+
+
+def test_process_v2_flag(tmp_path, capsys):
+    from pipeline.cli import main
+    from pipeline.store import issue_path, read_issue
+    from tests.conftest import make_pdf, make_zip, two_column_page
+
+    src = tmp_path / "usb"
+    src.mkdir()
+    make_zip(src / "RV-1981.zip", {"RV-19810401.pdf": make_pdf([two_column_page()])})
+    out = tmp_path / "v2"
+    assert main(["process", "--source", str(src), "--out", str(out), "--workers", "1",
+                 "--chunking", "v2"]) == 0
+    assert read_issue(issue_path(out, "1981-04-01"))[0]["chunk_id"].endswith("-c000")

@@ -1,0 +1,235 @@
+{
+  "label": "v2-1981",
+  "out": "data\\v2",
+  "golden": "eval/golden-1981.json",
+  "chunks": 85172,
+  "avg_chars": 1010.0484079274879,
+  "modes": {
+    "dense": {
+      "n": 38,
+      "hit@1": 0.6578947368421053,
+      "hit@5": 0.868421052631579,
+      "hit@10": 0.8947368421052632,
+      "mrr": 0.7620614035087719,
+      "per_type": {
+        "entity": {
+          "n": 15,
+          "hit@1": 0.6,
+          "hit@5": 0.8666666666666667,
+          "hit@10": 0.8666666666666667,
+          "mrr": 0.7333333333333333
+        },
+        "event": {
+          "n": 13,
+          "hit@1": 0.6923076923076923,
+          "hit@5": 0.8461538461538461,
+          "hit@10": 0.8461538461538461,
+          "mrr": 0.7564102564102563
+        },
+        "paraphrase": {
+          "n": 10,
+          "hit@1": 0.7,
+          "hit@5": 0.9,
+          "hit@10": 1.0,
+          "mrr": 0.8125
+        }
+      },
+      "misses": [
+        "1-prilli-emisioni",
+        "universiteti-demonstratat",
+        "tucoviq",
+        "familjarizmi-kuadrot"
+      ],
+      "ranks": {
+        "bosna-nashua": 1,
+        "libi-punetoret": 2,
+        "regan-cun": 2,
+        "gromiko-heig": 2,
+        "srzentiq-marreveshjet": 1,
+        "hasan-prishtina-memorandumi": 1,
+        "ferizaj-kryengritesit": 1,
+        "palm-bic-gjoba": 1,
+        "turniri-prishtina-buduqnost": 1,
+        "qosja-mbretereshe": 1,
+        "te-rinjte-bullgaria": 1,
+        "1-prilli-emisioni": null,
+        "zyrefaja-partizane": 1,
+        "njesite-si": 1,
+        "provimi-shoferit": 2,
+        "spiune-shqiperi": 8,
+        "universiteti-demonstratat": null,
+        "demi-terbuar": 1,
+        "dobrusha-gjilan": 1,
+        "volejboll-varna": 1,
+        "vokrri-duboqica": 2,
+        "tito-havana": 3,
+        "shteti-palestinez": 1,
+        "tucoviq": null,
+        "prishtina-beograd-0-2": 1,
+        "protekcionizmi-kosova": 1,
+        "artisti-autodidakt": 2,
+        "bora-shale": 1,
+        "boks-montreal": 2,
+        "buxheti-ushtarak": 1,
+        "plani-saudit": 1,
+        "statuti-lkj": 1,
+        "hendboll-baja-mare": 1,
+        "erendira-ulisesi": 1,
+        "djali-jemen": 1,
+        "prizren-drejtore": 1,
+        "arcarovi-lulet": 1,
+        "familjarizmi-kuadrot": null
+      }
+    },
+    "keyword": {
+      "n": 38,
+      "hit@1": 0.6842105263157895,
+      "hit@5": 0.8421052631578947,
+      "hit@10": 0.868421052631579,
+      "mrr": 0.7419590643274854,
+      "per_type": {
+        "entity": {
+          "n": 15,
+          "hit@1": 0.8666666666666667,
+          "hit@5": 1.0,
+          "hit@10": 1.0,
+          "mrr": 0.9166666666666666
+        },
+        "event": {
+          "n": 13,
+          "hit@1": 0.6923076923076923,
+          "hit@5": 0.8461538461538461,
+          "hit@10": 0.8461538461538461,
+          "mrr": 0.7564102564102563
+        },
+        "paraphrase": {
+          "n": 10,
+          "hit@1": 0.4,
+          "hit@5": 0.6,
+          "hit@10": 0.7,
+          "mrr": 0.4611111111111111
+        }
+      },
+      "misses": [
+        "libi-punetoret",
+        "turniri-prishtina-buduqnost",
+        "universiteti-demonstratat",
+        "protekcionizmi-kosova",
+        "buxheti-ushtarak"
+      ],
+      "ranks": {
+        "bosna-nashua": 1,
+        "libi-punetoret": null,
+        "regan-cun": 2,
+        "gromiko-heig": 1,
+        "srzentiq-marreveshjet": 1,
+        "hasan-prishtina-memorandumi": 1,
+        "ferizaj-kryengritesit": 1,
+        "palm-bic-gjoba": 1,
+        "turniri-prishtina-buduqnost": null,
+        "qosja-mbretereshe": 1,
+        "te-rinjte-bullgaria": 2,
+        "1-prilli-emisioni": 1,
+        "zyrefaja-partizane": 1,
+        "njesite-si": 1,
+        "provimi-shoferit": 4,
+        "spiune-shqiperi": 4,
+        "universiteti-demonstratat": null,
+        "demi-terbuar": 1,
+        "dobrusha-gjilan": 1,
+        "volejboll-varna": 1,
+        "vokrri-duboqica": 4,
+        "tito-havana": 1,
+        "shteti-palestinez": 1,
+        "tucoviq": 1,
+        "prishtina-beograd-0-2": 1,
+        "protekcionizmi-kosova": null,
+        "artisti-autodidakt": 1,
+        "bora-shale": 1,
+        "boks-montreal": 1,
+        "buxheti-ushtarak": null,
+        "plani-saudit": 1,
+        "statuti-lkj": 3,
+        "hendboll-baja-mare": 1,
+        "erendira-ulisesi": 1,
+        "djali-jemen": 1,
+        "prizren-drejtore": 9,
+        "arcarovi-lulet": 1,
+        "familjarizmi-kuadrot": 1
+      }
+    },
+    "hybrid": {
+      "n": 38,
+      "hit@1": 0.7631578947368421,
+      "hit@5": 0.8947368421052632,
+      "hit@10": 0.9736842105263158,
+      "mrr": 0.819548872180451,
+      "per_type": {
+        "entity": {
+          "n": 15,
+          "hit@1": 0.8,
+          "hit@5": 0.9333333333333333,
+          "hit@10": 1.0,
+          "mrr": 0.8484126984126984
+        },
+        "event": {
+          "n": 13,
+          "hit@1": 0.7692307692307693,
+          "hit@5": 0.9230769230769231,
+          "hit@10": 0.9230769230769231,
+          "mrr": 0.8141025641025641
+        },
+        "paraphrase": {
+          "n": 10,
+          "hit@1": 0.7,
+          "hit@5": 0.8,
+          "hit@10": 1.0,
+          "mrr": 0.7833333333333333
+        }
+      },
+      "misses": [
+        "universiteti-demonstratat"
+      ],
+      "ranks": {
+        "bosna-nashua": 1,
+        "libi-punetoret": 2,
+        "regan-cun": 1,
+        "gromiko-heig": 1,
+        "srzentiq-marreveshjet": 1,
+        "hasan-prishtina-memorandumi": 1,
+        "ferizaj-kryengritesit": 1,
+        "palm-bic-gjoba": 1,
+        "turniri-prishtina-buduqnost": 3,
+        "qosja-mbretereshe": 1,
+        "te-rinjte-bullgaria": 1,
+        "1-prilli-emisioni": 7,
+        "zyrefaja-partizane": 1,
+        "njesite-si": 1,
+        "provimi-shoferit": 1,
+        "spiune-shqiperi": 6,
+        "universiteti-demonstratat": null,
+        "demi-terbuar": 1,
+        "dobrusha-gjilan": 1,
+        "volejboll-varna": 1,
+        "vokrri-duboqica": 3,
+        "tito-havana": 1,
+        "shteti-palestinez": 1,
+        "tucoviq": 4,
+        "prishtina-beograd-0-2": 1,
+        "protekcionizmi-kosova": 6,
+        "artisti-autodidakt": 1,
+        "bora-shale": 1,
+        "boks-montreal": 1,
+        "buxheti-ushtarak": 1,
+        "plani-saudit": 1,
+        "statuti-lkj": 1,
+        "hendboll-baja-mare": 1,
+        "erendira-ulisesi": 1,
+        "djali-jemen": 1,
+        "prizren-drejtore": 1,
+        "arcarovi-lulet": 1,
+        "familjarizmi-kuadrot": 4
+      }
+    }
+  }
+}

@@ -17,12 +17,12 @@ LOREM = (
 
 
 def make_pdf(pages: list[list[tuple[float, float, str]]]) -> bytes:
-    """Build a PDF. Each page is a list of (x, y, text) blocks on an A4 page."""
+    """Build a PDF. Each page is a list of (x, y, text[, fontsize]) blocks on an A4 page."""
     doc = fitz.open()
     for blocks in pages:
         page = doc.new_page(width=595, height=842)
-        for x, y, text in blocks:
-            page.insert_text((x, y), text, fontsize=9)
+        for x, y, text, *size in blocks:
+            page.insert_text((x, y), text, fontsize=size[0] if size else 9)
     data = doc.tobytes()
     doc.close()
     return data

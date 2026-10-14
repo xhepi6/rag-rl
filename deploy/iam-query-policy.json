@@ -5,7 +5,7 @@
       "Sid": "QueryRilindjaIndexOnly",
       "Effect": "Allow",
       "Action": ["s3vectors:QueryVectors", "s3vectors:GetVectors"],
-      "Resource": "arn:aws:s3vectors:us-east-1:ACCOUNT_ID:bucket/rilindja-vectors/index/rilindja-bge-m3-v1"
+      "Resource": "arn:aws:s3vectors:us-east-1:ACCOUNT_ID:bucket/rilindja-vectors/index/rilindja-bge-m3-v2"
     }
   ]
 }

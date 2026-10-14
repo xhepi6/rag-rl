@@ -6,9 +6,11 @@
   uv run python -m pipeline.cli fts --years 1981
   uv run python -m pipeline.cli upload --years 1981        # dry run; --yes to upload
   uv run python -m pipeline.cli search "Tito" --backend fts
+  uv run python -m pipeline.cli eval --golden eval/golden-1981.json   # local, free
 """
 
 import argparse
+import json
 import os
 import sys
 import time
@@ -20,7 +22,7 @@ from botocore.exceptions import BotoCoreError, ClientError
 from pipeline.compat import PASS_THRESHOLD, compare, sample_texts
 from pipeline.embed import embed_issues, processed_issue_dates
 from pipeline.fts import build as build_fts, fts_path, search as fts_search
-from pipeline.process import run
+from pipeline.process import process_source, process_source_v2, run
 from pipeline.report import format_table, summarize
 from pipeline.settings import get_settings
 from pipeline.sources import find_sources
@@ -43,6 +45,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--workers", type=int, default=DEFAULT_WORKERS)
     p.add_argument("--limit", type=int, help="Process at most N issues (for quick trials)")
     p.add_argument("--force", action="store_true", help="Reprocess issues already done")
+    p.add_argument("--chunking", choices=["v1", "v2"], default="v1",
+                   help="v1: one chunk per block; v2: article chunks with headlines (use a separate --out)")
 
     r = sub.add_parser("report", help="Summarize the manifest per year")
     r.add_argument("--out", default=str(DEFAULT_OUT))
@@ -51,7 +55,7 @@ def build_parser() -> argparse.ArgumentParser:
     e.add_argument("--out", default=str(DEFAULT_OUT))
     e.add_argument("--years", type=int, nargs="+")
     e.add_argument("--force", action="store_true")
-    e.add_argument("--batch-size", type=int, default=64)
+    e.add_argument("--batch-size", type=int, default=16)
 
     c = sub.add_parser("compat", help="Compare local and OpenRouter bge-m3 vectors")
     c.add_argument("--out", default=str(DEFAULT_OUT))
@@ -70,6 +74,16 @@ def build_parser() -> argparse.ArgumentParser:
     u.add_argument("--max-vectors", type=int, default=500_000)
     u.add_argument("--max-cost-usd", type=float, default=1.00, help="Cap on the upload (PUT) cost")
     u.add_argument("--force", action="store_true", help="Re-upload even if unchanged")
+    u.add_argument("--workers", type=int, default=4, help="Issues uploaded in parallel")
+
+    v = sub.add_parser("eval", help="Score retrieval on a golden set (local GPU, free)")
+    v.add_argument("--out", default=str(DEFAULT_OUT))
+    v.add_argument("--golden", required=True)
+    v.add_argument("--modes", nargs="+", default=["dense", "keyword", "hybrid"],
+                   choices=["dense", "keyword", "hybrid"])
+    v.add_argument("--k", type=int, default=10)
+    v.add_argument("--label", help="Results file name (default: the --out folder name)")
+    v.add_argument("--results-dir", default=str(DEFAULT_OUT.parent / "eval" / "results"))
 
     s = sub.add_parser("search", help="Search the keyword index or S3 Vectors")
     s.add_argument("query")
@@ -105,7 +119,8 @@ def cmd_process(args) -> int:
 
     try:
         records = run(sources, out, workers=args.workers, force=args.force,
-                      limit=args.limit, on_result=progress)
+                      limit=args.limit, on_result=progress,
+                      process=process_source_v2 if args.chunking == "v2" else process_source)
     except KeyboardInterrupt:
         print("\nInterrupted. Finished issues are saved; re-run the same command to resume.")
         return 130
@@ -136,7 +151,7 @@ def cmd_report(args) -> int:
 
 
 def _default_client():
-    return make_client(get_settings().aws_region)
+    return make_client(get_settings().aws_region, bulk=True)
 
 
 def _default_embedder(kind: str):
@@ -247,7 +262,8 @@ def cmd_upload(args, client_factory) -> int:
         print(f"[{i}/{total_}] {date} {n} vectors", flush=True)
 
     try:
-        sent = upload(plans, out, args.model, client, bucket, index, on_result=progress)
+        sent = upload(plans, out, args.model, client, bucket, index, on_result=progress,
+                      workers=args.workers)
     except UploadStopped as stop:
         if isinstance(stop.cause, KeyboardInterrupt):
             print(f"\nInterrupted at {stop.issue_date}. {stop.done}/{stop.total} issues uploaded; "
@@ -280,6 +296,34 @@ def cmd_search(args, client_factory, embedder_factory) -> int:
     return 0
 
 
+def cmd_eval(args, embedder_factory) -> int:
+    from pipeline.evaluate import LocalIndex, load_golden, run_modes
+
+    out = Path(args.out)
+    golden = load_golden(Path(args.golden))
+    years = {int(a["issue_date"][:4]) for item in golden for a in item["answers"]}
+    dates = processed_issue_dates(out, years)
+    embedder = embedder_factory("local")
+    index = LocalIndex(out, embedder.name, dates)
+    results = run_modes(golden, index, embedder, args.modes, k=args.k)
+    print(f"{len(golden)} questions, {len(index.meta):,} chunks (avg {index.avg_chars:.0f} chars) "
+          f"from {len(dates)} issues in {out}")
+    print(f"{'mode':<8} {'hit@1':>6} {'hit@5':>6} {'hit@10':>7} {'mrr':>6}")
+    for mode, m in results.items():
+        print(f"{mode:<8} {m['hit@1']:>6.2f} {m['hit@5']:>6.2f} {m['hit@10']:>7.2f} {m['mrr']:>6.3f}")
+        for t, pm in m["per_type"].items():
+            print(f"  {t:<12} n={pm['n']:<3} hit@5={pm['hit@5']:.2f} mrr={pm['mrr']:.3f}")
+    label = args.label or out.name
+    results_dir = Path(args.results_dir)
+    results_dir.mkdir(parents=True, exist_ok=True)
+    path = results_dir / f"{label}.json"
+    path.write_text(json.dumps({"label": label, "out": str(out), "golden": str(args.golden),
+                                "chunks": len(index.meta), "avg_chars": index.avg_chars,
+                                "modes": results}, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"Saved {path}")
+    return 0
+
+
 def main(argv: list[str] | None = None, *, client_factory=None, embedder_factory=None) -> int:
     # Redirected output on Windows is cp1252: never crash on a character it lacks.
     for stream in (sys.stdout, sys.stderr):
@@ -300,6 +344,8 @@ def main(argv: list[str] | None = None, *, client_factory=None, embedder_factory
         return cmd_fts(args)
     if args.command == "upload":
         return cmd_upload(args, client_factory)
+    if args.command == "eval":
+        return cmd_eval(args, embedder_factory)
     return cmd_search(args, client_factory, embedder_factory)
 
 if __name__ == "__main__":

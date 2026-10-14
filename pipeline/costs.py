@@ -7,6 +7,7 @@ PUT_PER_GB = 0.20             # USD per logical GB uploaded
 STORAGE_PER_GB_MONTH = 0.06   # USD per logical GB-month stored
 QUERY_PER_MILLION = 2.50      # USD per million queries (plus negligible data processed)
 GB = 1024 ** 3
+JSON_FLOAT_BYTES = 9          # "-0.01234," with values rounded to 5 decimals
 
 
 def vector_bytes(key: str, metadata: dict, dim: int = 1024) -> int:
@@ -31,9 +32,18 @@ class Estimate:
     def storage_usd_month(self) -> float:
         return self.gb * STORAGE_PER_GB_MONTH
 
+    @property
+    def wire_bytes(self) -> int:
+        """Approximate request bytes: vectors travel as JSON text, not 4-byte floats."""
+        return self.bytes + self.vectors * 1024 * (JSON_FLOAT_BYTES - 4)
+
+    def hours_at(self, mbit_per_s: float) -> float:
+        return self.wire_bytes * 8 / (mbit_per_s * 1e6) / 3600
+
     def __add__(self, other: "Estimate") -> "Estimate":
         return Estimate(self.vectors + other.vectors, self.bytes + other.bytes)
 
     def format(self) -> str:
         return (f"{self.vectors:,} vectors, {self.gb:.2f} GB logical: "
-                f"upload ~ ${self.put_usd:.2f} once, storage ~ ${self.storage_usd_month:.2f}/month")
+                f"upload ~ ${self.put_usd:.2f} once, storage ~ ${self.storage_usd_month:.2f}/month; "
+                f"~{self.wire_bytes / GB:.1f} GB sent (~{self.hours_at(5):.1f} h at 5 Mbit/s)")

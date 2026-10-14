@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 from collections.abc import Callable
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -99,7 +100,10 @@ def _write_record(path: Path, keys: list[str], digest: str | None) -> None:
 
 
 def upload(plans: list[IssuePlan], out_dir: Path, model: str, client, bucket: str, index: str,
-           on_result: Callable[[int, int, str, int], None] | None = None) -> int:
+           on_result: Callable[[int, int, str, int], None] | None = None,
+           workers: int = 1) -> int:
+    if workers > 1:
+        return _upload_parallel(plans, out_dir, model, client, bucket, index, on_result, workers)
     sent = 0
     for i, plan in enumerate(plans, 1):
         try:
@@ -108,6 +112,39 @@ def upload(plans: list[IssuePlan], out_dir: Path, model: str, client, bucket: st
             raise UploadStopped(plan.issue_date, i - 1, len(plans), e) from e
         if on_result:
             on_result(i, len(plans), plan.issue_date, len(plan.keys))
+    return sent
+
+
+def _upload_parallel(plans, out_dir, model, client, bucket, index, on_result, workers) -> int:
+    """Several issues in flight at once to fill the uplink. Each issue keeps its own
+    pending/final record, so a stop leaves every issue either done or safely resumable."""
+    sent = done = 0
+    pending: dict = {}
+    queue = list(reversed(plans))
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        try:
+            while queue or pending:
+                while queue and len(pending) < workers:
+                    plan = queue.pop()
+                    pending[pool.submit(_upload_issue, plan, out_dir, model, client,
+                                        bucket, index)] = plan
+                finished, _ = wait(pending, return_when=FIRST_COMPLETED)
+                for future in finished:
+                    plan = pending.pop(future)
+                    try:
+                        sent += future.result()
+                    except BaseException as e:
+                        queue.clear()
+                        wait(pending)  # let in-flight issues finish their records
+                        raise UploadStopped(plan.issue_date, done, len(plans), e) from e
+                    done += 1
+                    if on_result:
+                        on_result(done, len(plans), plan.issue_date, len(plan.keys))
+        except KeyboardInterrupt as e:
+            queue.clear()
+            wait(pending)
+            first = next(iter(pending.values()), plans[min(done, len(plans) - 1)])
+            raise UploadStopped(first.issue_date, done, len(plans), e) from e
     return sent
 
 

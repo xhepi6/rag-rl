@@ -22,3 +22,12 @@ def test_estimates_add_and_format():
     text = Estimate(325_000, int(1.4 * GB)).format()
     assert "325,000 vectors" in text
     assert "$0.28" in text
+
+
+def test_wire_estimate_counts_json_vectors():
+    from pipeline.costs import Estimate
+
+    e = Estimate(vectors=1000, bytes=1000 * (4096 + 1500))
+    # JSON floats rounded to 5 decimals are ~9 bytes each, plus the metadata
+    assert 1000 * 1024 * 8 < e.wire_bytes < 1000 * (1024 * 10 + 2000)
+    assert "sent" in e.format()

@@ -8,9 +8,12 @@ set -euo pipefail
 HOST=operavps
 DIR=/opt/apps/rag-rl
 IAM_USER=rilindja-query
+FTS=${FTS:-data/v2/fts.sqlite}
+INDEX=${INDEX:-rilindja-bge-m3-v2}
+REF=${REF:-HEAD}
 
 cd "$(dirname "$0")/.."
-[ -f data/fts.sqlite ] || { echo "data/fts.sqlite missing: run 'uv run python -m pipeline.cli fts --years 1981'"; exit 1; }
+[ -f "$FTS" ] || { echo "$FTS missing: run 'uv run python -m pipeline.cli fts --out data/v2'"; exit 1; }
 grep -q '^OPENROUTER_API_KEY=sk-or-' .env || { echo "OPENROUTER_API_KEY missing in .env"; exit 1; }
 
 echo "== 1/5 Read-only AWS user (free)"
@@ -30,15 +33,17 @@ else
 fi
 
 echo "== 2/5 OpenRouter key and limits"
-ssh "$HOST" "sed -i '/^OPENROUTER_API_KEY=/d;/^LLM_MODEL=/d' $DIR/.env"
+ssh "$HOST" "sed -i '/^OPENROUTER_API_KEY=/d;/^LLM_MODEL=/d;/^VECTOR_INDEX=/d' $DIR/.env && echo VECTOR_INDEX=$INDEX >> $DIR/.env"
 grep -E '^(OPENROUTER_API_KEY|LLM_MODEL)=' .env | ssh "$HOST" "cat >> $DIR/.env"
 ssh "$HOST" "grep -q '^DAILY_QUESTION_CAP=' $DIR/.env || printf 'RATE_LIMIT_PER_MINUTE=6\nDAILY_QUESTION_CAP=60\n' >> $DIR/.env"
 ssh "$HOST" "cut -d= -f1 $DIR/.env | tr '\n' ' '; echo"
 
 echo "== 3/5 Source and keyword index"
 ssh "$HOST" "rm -rf $DIR/src && mkdir $DIR/src"
-git archive --format=tar main | ssh "$HOST" "tar -x -C $DIR/src"
-scp -q data/fts.sqlite "$HOST:$DIR/data/fts.sqlite"
+git archive --format=tar "$REF" | ssh "$HOST" "tar -x -C $DIR/src"
+# Copy under a temporary name, then swap: the live app never reads a half-copied file.
+scp -q "$FTS" "$HOST:$DIR/data/fts.sqlite.tmp"
+ssh "$HOST" "mv $DIR/data/fts.sqlite.tmp $DIR/data/fts.sqlite"
 ssh "$HOST" "ls -lh $DIR/data/fts.sqlite"
 
 echo "== 4/5 Build images and start"
@@ -46,7 +51,7 @@ ssh "$HOST" "set -e; cd $DIR
   docker build -q -t rilindja-api:live -f src/Dockerfile.api src
   docker build -q -t rilindja-ui:live -f src/Dockerfile.ui src
   cp src/deploy/docker-compose.yml docker-compose.yml
-  docker compose up -d
+  docker compose up -d --force-recreate  # a file bind mount keeps the old inode after mv
   for i in \$(seq 1 30); do
     [ \"\$(docker inspect -f '{{.State.Health.Status}}' rilindja-api)\" = healthy ] && break; sleep 2
   done
