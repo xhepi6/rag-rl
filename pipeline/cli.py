@@ -97,6 +97,12 @@ def build_parser() -> argparse.ArgumentParser:
     a.add_argument("--yes", action="store_true", help="Call the LLM (costs money)")
     a.add_argument("--max-cost-usd", type=float, default=1.00)
 
+    ps = sub.add_parser("pages-sample", help="Render a few issues per year and estimate scan storage (free)")
+    ps.add_argument("--source", required=True)
+    ps.add_argument("--out", default=str(DEFAULT_OUT))
+    ps.add_argument("--per-year", type=int, default=2)
+    ps.add_argument("--save", help="Write the sample images here for a visual check")
+
     s = sub.add_parser("search", help="Search the keyword index or S3 Vectors")
     s.add_argument("query")
     s.add_argument("--out", default=str(DEFAULT_OUT))
@@ -387,6 +393,41 @@ def cmd_eval_answers(args, embedder_factory, llm_transport=None) -> int:
     return 0
 
 
+def cmd_pages_sample(args) -> int:
+    from pipeline.costs import PageEstimate
+    from pipeline.pages import render_issue, sample_issues
+    from pipeline.sources import read_bytes
+
+    out = Path(args.out)
+    manifest = read_manifest(manifest_path(out))
+    picked = sample_issues(manifest, args.per_year)
+    sources = {s.issue_date: s for s in find_sources(Path(args.source), {int(d[:4]) for d in picked})[0]}
+    sizes: dict[str, tuple[int, int]] = {}
+    for date in picked:
+        if date not in sources:
+            continue
+        pages = render_issue(read_bytes(sources[date]))
+        if args.save:
+            folder = Path(args.save)
+            folder.mkdir(parents=True, exist_ok=True)
+            for i, body in enumerate(pages, 1):
+                (folder / f"{date}-p{i:03d}.webp").write_bytes(body)
+        n, b = sizes.get(date[:4], (0, 0))
+        sizes[date[:4]] = (n + len(pages), b + sum(len(p) for p in pages))
+    if not sizes:
+        print("No sample issue found in --source")
+        return 1
+    for year, (n, b) in sorted(sizes.items()):
+        print(f"{year}: {n} pages sampled, {b / n / 1024:.0f} KB/page")
+    overall = sum(b for _, b in sizes.values()) / sum(n for n, _ in sizes.values())
+    ok = [(d, r) for d, r in manifest.items() if r.get("status") == "ok"]
+    total_pages = sum(r.get("pages", 0) for _, r in ok)
+    est_bytes = sum(r.get("pages", 0) * (sizes[d[:4]][1] / sizes[d[:4]][0] if d[:4] in sizes else overall)
+                    for d, r in ok)
+    print("Estimate: " + PageEstimate(total_pages, int(est_bytes)).format())
+    return 0
+
+
 def main(argv: list[str] | None = None, *, client_factory=None, embedder_factory=None,
          llm_transport=None) -> int:
     # Redirected output on Windows is cp1252: never crash on a character it lacks.
@@ -412,6 +453,8 @@ def main(argv: list[str] | None = None, *, client_factory=None, embedder_factory
         return cmd_eval(args, embedder_factory)
     if args.command == "eval-answers":
         return cmd_eval_answers(args, embedder_factory, llm_transport)
+    if args.command == "pages-sample":
+        return cmd_pages_sample(args)
     return cmd_search(args, client_factory, embedder_factory)
 
 if __name__ == "__main__":

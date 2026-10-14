@@ -2487,6 +2487,7 @@ dependencies = [
     { name = "boto3" },
     { name = "fastapi" },
     { name = "httpx" },
+    { name = "pillow" },
     { name = "pydantic-settings" },
     { name = "uvicorn", extra = ["standard"] },
 ]
@@ -2516,6 +2517,7 @@ requires-dist = [
     { name = "boto3", specifier = ">=1.40" },
     { name = "fastapi", specifier = ">=0.136.0" },
     { name = "httpx", specifier = ">=0.28.1" },
+    { name = "pillow", specifier = ">=11" },
     { name = "pydantic-settings", specifier = ">=2.13.1" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.44.0" },
 ]

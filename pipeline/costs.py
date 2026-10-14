@@ -47,3 +47,25 @@ class Estimate:
         return (f"{self.vectors:,} vectors, {self.gb:.2f} GB logical: "
                 f"upload ~ ${self.put_usd:.2f} once, storage ~ ${self.storage_usd_month:.2f}/month; "
                 f"~{self.wire_bytes / GB:.1f} GB sent (~{self.hours_at(5):.1f} h at 5 Mbit/s)")
+
+
+S3_PUT_PER_1000 = 0.005      # S3 Standard PUT, us-east-1
+S3_STANDARD_GB_MONTH = 0.023
+
+
+@dataclass
+class PageEstimate:
+    pages: int
+    bytes: int
+
+    @property
+    def upload_usd(self) -> float:
+        return self.pages / 1000 * S3_PUT_PER_1000
+
+    @property
+    def storage_usd_month(self) -> float:
+        return self.bytes / 1e9 * S3_STANDARD_GB_MONTH
+
+    def format(self) -> str:
+        return (f"{self.pages:,} pages, {self.bytes / 1e9:.1f} GB: upload ~ ${self.upload_usd:.2f} once, "
+                f"storage ~ ${self.storage_usd_month:.2f}/month")

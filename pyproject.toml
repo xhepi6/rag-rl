@@ -10,11 +10,12 @@ name = "rag-rl"
 version = "0.1.0"
 description = "RAG system over the Rilindja newspaper archive (1945-1990)"
 requires-python = ">=3.11"
-# Server only: the hosted app on a 2 GB VPS. No model, no PDF tooling.
+# Server only: the hosted app on a 2 GB VPS. No model, no PDF tooling (Pillow crops scans).
 dependencies = [
     "boto3>=1.40",
     "fastapi>=0.136.0",
     "httpx>=0.28.1",
+    "pillow>=11",
     "pydantic-settings>=2.13.1",
     "uvicorn[standard]>=0.44.0",
 ]
