@@ -103,6 +103,17 @@ def build_parser() -> argparse.ArgumentParser:
     ps.add_argument("--per-year", type=int, default=2)
     ps.add_argument("--save", help="Write the sample images here for a visual check")
 
+    pu = sub.add_parser("pages-upload", help="Render page scans and upload them to S3 (dry run unless --yes)")
+    pu.add_argument("--source", required=True)
+    pu.add_argument("--out", default=str(DEFAULT_OUT))
+    pu.add_argument("--years", type=int, nargs="+")
+    pu.add_argument("--yes", action="store_true", help="Actually upload (costs money)")
+    pu.add_argument("--create-bucket", action="store_true", help="Create the private bucket if missing")
+    pu.add_argument("--workers", type=int, default=4)
+    pu.add_argument("--kb-per-page", type=float, default=230.0, help="From pages-sample, for the estimate")
+    pu.add_argument("--max-cost-usd", type=float, default=1.00, help="Cap on the PUT cost")
+    pu.add_argument("--max-gb", type=float, default=40.0, help="Stop when this much is stored")
+
     s = sub.add_parser("search", help="Search the keyword index or S3 Vectors")
     s.add_argument("query")
     s.add_argument("--out", default=str(DEFAULT_OUT))
@@ -428,8 +439,64 @@ def cmd_pages_sample(args) -> int:
     return 0
 
 
+def _default_s3_client():
+    from pipeline import vectors
+
+    return vectors.make_s3_client(get_settings().aws_region, bulk=True)
+
+
+def cmd_pages_upload(args, s3_client_factory) -> int:
+    from pipeline.costs import PageEstimate
+    from pipeline.page_upload import BucketMissing, PagesStopped, ensure_bucket, is_uploaded, upload_pages
+
+    settings = get_settings()
+    bucket = settings.pages_bucket
+    if not bucket:
+        print("PAGES_BUCKET is not set in .env")
+        return 2
+    out = Path(args.out)
+    manifest = read_manifest(manifest_path(out))
+    years = set(args.years) if args.years else None
+    ok = sorted(d for d, r in manifest.items() if r.get("status") == "ok"
+                and (years is None or int(d[:4]) in years))
+    sources = {s.issue_date: s for s in find_sources(Path(args.source), years)[0]}
+    todo = [sources[d] for d in ok if d in sources and not is_uploaded(out, bucket, d)]
+    pages = sum(manifest[s.issue_date].get("pages", 0) for s in todo)
+    est = PageEstimate(pages, int(pages * args.kb_per_page * 1024))
+    print(f"Target: s3://{bucket}/pages/ ({settings.aws_region})")
+    if not todo:
+        print("Nothing to upload.")
+        return 0
+    print(f"To upload: {len(todo)} issues, {est.format()}")
+    if est.upload_usd > args.max_cost_usd:
+        print(f"Refusing: upload ~ ${est.upload_usd:.2f} is above the cap --max-cost-usd {args.max_cost_usd:.2f}")
+        return 1
+    if est.bytes > args.max_gb * 1e9:
+        print(f"Refusing: ~{est.bytes / 1e9:.1f} GB is above the cap --max-gb {args.max_gb}")
+        return 1
+    if not args.yes:
+        print("DRY RUN: nothing was sent to AWS. Add --yes to upload.")
+        return 0
+    client = s3_client_factory()
+    try:
+        ensure_bucket(client, bucket, settings.aws_region, args.create_bucket)
+    except BucketMissing:
+        print(f"Bucket {bucket} does not exist. Add --create-bucket to create it (private).")
+        return 1
+    try:
+        issues, sent = upload_pages(client, bucket, out, todo, workers=args.workers,
+                                    max_bytes=int(args.max_gb * 1e9),
+                                    on_result=lambda i, n, d: print(f"[{i}/{n}] {d}", flush=True))
+    except PagesStopped as e:
+        print(f"Stopped at {e.issue_date} ({type(e.cause).__name__}: {e.cause}). "
+              f"{e.done}/{e.total} issues uploaded; re-run the same command to resume.")
+        return 130 if isinstance(e.cause, KeyboardInterrupt) else 1
+    print(f"Uploaded {issues} issues, {sent / 1e9:.2f} GB.")
+    return 0
+
+
 def main(argv: list[str] | None = None, *, client_factory=None, embedder_factory=None,
-         llm_transport=None) -> int:
+         llm_transport=None, s3_client_factory=None) -> int:
     # Redirected output on Windows is cp1252: never crash on a character it lacks.
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
@@ -455,6 +522,8 @@ def main(argv: list[str] | None = None, *, client_factory=None, embedder_factory
         return cmd_eval_answers(args, embedder_factory, llm_transport)
     if args.command == "pages-sample":
         return cmd_pages_sample(args)
+    if args.command == "pages-upload":
+        return cmd_pages_upload(args, s3_client_factory or _default_s3_client)
     return cmd_search(args, client_factory, embedder_factory)
 
 if __name__ == "__main__":

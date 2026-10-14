@@ -37,6 +37,15 @@ def make_client(region: str, bulk: bool = False):
     return boto3.client("s3vectors", region_name=region, config=client_config(bulk))
 
 
+def make_s3_client(region: str, bulk: bool = False):
+    import boto3
+    from botocore.config import Config
+
+    # SigV4 for presigned page URLs; same timeouts and retries as the S3 Vectors client.
+    config = client_config(bulk).merge(Config(signature_version="s3v4"))
+    return boto3.client("s3", region_name=region, config=config)
+
+
 def _code(e: ClientError) -> str:
     return e.response.get("Error", {}).get("Code", "")
 

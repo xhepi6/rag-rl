@@ -14,6 +14,7 @@ class PipelineSettings(BaseSettings):
     aws_region: str = "us-east-1"
     vector_bucket: str = "rilindja-vectors"
     vector_index: str = "rilindja-bge-m3-v1"
+    pages_bucket: str | None = None  # private S3 bucket with page scans (Phase 4b)
 
     model_config = SettingsConfigDict(
         env_file=REPO_ROOT / ".env", env_file_encoding="utf-8", extra="ignore"

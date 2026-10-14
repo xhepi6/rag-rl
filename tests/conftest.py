@@ -70,4 +70,6 @@ def block_real_aws(monkeypatch):
     import pipeline.vectors
 
     monkeypatch.setattr(pipeline.vectors, "make_client", _blocked)
+    monkeypatch.setattr(pipeline.vectors, "make_s3_client", _blocked)
     monkeypatch.setattr(pipeline.cli, "_default_client", _blocked)
+    monkeypatch.setattr(pipeline.cli, "_default_s3_client", _blocked)

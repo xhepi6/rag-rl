@@ -1,6 +1,7 @@
 """Test doubles: no model downloads, no network, no AWS."""
 
 import hashlib
+import io
 import math
 
 import numpy as np
@@ -142,3 +143,53 @@ def _matches(meta: dict, flt: dict) -> bool:
 
 def is_unit(v) -> bool:
     return math.isclose(float(np.linalg.norm(v)), 1.0, abs_tol=1e-3)
+
+
+class FakeS3:
+    """In-memory stand-in for the boto3 S3 client (only the calls this project makes)."""
+
+    def __init__(self):
+        self.buckets: dict[str, dict[str, bytes]] = {}
+        self.public_access: dict[str, dict] = {}
+        self.content_types: dict[str, str] = {}
+        self.calls: list[tuple[str, dict]] = []
+        self.fail_next: list = []
+
+    def _log(self, name, kwargs):
+        self.calls.append((name, kwargs))
+        if self.fail_next:
+            err = self.fail_next.pop(0)
+            if err is not None:
+                raise err
+
+    def head_bucket(self, Bucket):
+        self._log("head_bucket", {"Bucket": Bucket})
+        if Bucket not in self.buckets:
+            raise client_error("404", "HeadBucket")
+        return {}
+
+    def create_bucket(self, Bucket, **kwargs):
+        self._log("create_bucket", {"Bucket": Bucket, **kwargs})
+        self.buckets.setdefault(Bucket, {})
+        return {}
+
+    def put_public_access_block(self, Bucket, PublicAccessBlockConfiguration):
+        self._log("put_public_access_block", {"Bucket": Bucket})
+        self.public_access[Bucket] = PublicAccessBlockConfiguration
+        return {}
+
+    def put_object(self, Bucket, Key, Body, ContentType=None, CacheControl=None):
+        self._log("put_object", {"Bucket": Bucket, "Key": Key})
+        self.buckets[Bucket][Key] = bytes(Body)
+        self.content_types[Key] = ContentType
+        return {}
+
+    def get_object(self, Bucket, Key):
+        self._log("get_object", {"Bucket": Bucket, "Key": Key})
+        if Key not in self.buckets.get(Bucket, {}):
+            raise client_error("NoSuchKey", "GetObject")
+        return {"Body": io.BytesIO(self.buckets[Bucket][Key])}
+
+    def generate_presigned_url(self, ClientMethod, Params, ExpiresIn):
+        return (f"https://{Params['Bucket']}.s3.amazonaws.com/{Params['Key']}"
+                f"?X-Amz-Expires={ExpiresIn}&X-Amz-Signature=fake")
