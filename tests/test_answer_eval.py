@@ -72,3 +72,20 @@ def test_eval_answers_scores_each_variant(tmp_path, monkeypatch, capsys):
     saved = json.loads((results / "t.json").read_text(encoding="utf-8"))
     assert saved["variants"]["chunks"]["cites_correct_page"] == 1.0
     assert saved["variants"]["page"]["answers"]["q1"].startswith("Po")
+
+
+def test_local_crops_render_from_the_usb(tmp_path):
+    from app.retrieval import Hit
+    from pipeline.answer_eval import local_crops
+    from tests.conftest import make_pdf, make_zip, two_column_page
+
+    make_zip(tmp_path / "RV-1981.zip", {"RV-19810401.pdf": make_pdf([two_column_page()])})
+    images_for = local_crops(tmp_path, max_crops=1)
+    hits = [Hit("x", "1981-04-01", 1, "t", 1.0, bbox=None),
+            Hit("a", "1981-04-01", 1, "t", 1.0, bbox=[10, 10, 200, 200]),
+            Hit("b", "1981-04-01", 1, "t", 1.0, bbox=[10, 10, 100, 100]),
+            Hit("c", "1999-01-01", 1, "t", 1.0, bbox=[0, 0, 1, 1])]
+    images = images_for(hits)
+    assert [(im.rank, im.page) for im in images] == [(2, 1)]
+    assert images[0].jpeg[:2] == b"\xff\xd8"
+    assert images_for([hits[3]]) == []

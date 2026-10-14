@@ -74,3 +74,34 @@ def run_variant(golden: list[dict], search: Callable[[str], list[Hit]],
             answers[item["id"]] = ""
             errors += 1
     return answers, errors
+
+
+CROP_CACHE_ISSUES = 8  # rendered issues kept in memory (~5 MB each)
+
+
+def local_crops(source_root: Path, max_crops: int):
+    """images_for(hits) for the evaluation: renders pages straight from the USB zips, no S3."""
+    from app.context import SourceImage
+    from pipeline.pages import crop, render_issue
+    from pipeline.sources import find_sources, read_bytes
+
+    sources = {s.issue_date: s for s in find_sources(Path(source_root))[0]}
+    cache: dict[str, list[bytes]] = {}
+
+    def images_for(hits: list[Hit]) -> list[SourceImage]:
+        out = []
+        for rank, hit in enumerate(hits, 1):
+            if len(out) >= max_crops:
+                break
+            if not hit.bbox or hit.issue_date not in sources:
+                continue
+            if hit.issue_date not in cache:
+                if len(cache) >= CROP_CACHE_ISSUES:
+                    cache.pop(next(iter(cache)))
+                cache[hit.issue_date] = render_issue(read_bytes(sources[hit.issue_date]))
+            pages = cache[hit.issue_date]
+            if 1 <= hit.page <= len(pages):
+                out.append(SourceImage(rank, hit.issue_date, hit.page, crop(pages[hit.page - 1], hit.bbox)))
+        return out
+
+    return images_for
