@@ -133,3 +133,24 @@ def test_dense_mode_limit(world):
     hits = asyncio.run(retrieve("Tito", mode="dense", limit=2, year_from=None, year_to=None,
                                 settings=settings, client=client, embed=fake_embed))
     assert len(hits) == 2
+
+
+def test_dense_and_keyword_hits_carry_bbox(tmp_path):
+    from app.config import Settings
+    from app.retrieval import dense_search, keyword_search
+    from pipeline.fts import build
+    from pipeline.store import issue_path, write_issue
+    from pipeline.vectors import chunk_metadata, create_index, put_vectors
+    from tests.fakes import FakeS3Vectors
+
+    chunk = {"chunk_id": "1981-04-01-p2-c000", "issue_date": "1981-04-01", "page": 2,
+             "bbox": [1, 2, 3, 4], "text_clean": "Tito vizitoi Prishtinën"}
+    write_issue(issue_path(tmp_path, "1981-04-01"), [chunk])
+    build(tmp_path, ["1981-04-01"])
+    client = FakeS3Vectors()
+    create_index(client, "b", "i")
+    vec = [1.0] + [0.0] * 1023
+    put_vectors(client, "b", "i", [(chunk["chunk_id"], vec, chunk_metadata(chunk))])
+    s = Settings(_env_file=None, vector_bucket="b", vector_index="i", fts_path=tmp_path / "fts.sqlite")
+    assert dense_search(client, s, vec, None, None, 5)[0].bbox == [1, 2, 3, 4]
+    assert keyword_search(s, "Tito", None, None, 5)[0].bbox == [1, 2, 3, 4]

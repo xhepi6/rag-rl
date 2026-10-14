@@ -92,3 +92,21 @@ def test_run_modes_and_keyword_never_embeds(local):
     assert res["keyword"]["hit@1"] == 1.0
     res = run_modes(golden, idx, emb, modes=["dense", "hybrid"], k=5)
     assert set(res) == {"dense", "hybrid"}
+
+
+def test_local_index_hits_carry_bbox(tmp_path):
+    from pipeline.cli import main
+    from pipeline.evaluate import LocalIndex, hybrid_search
+    from pipeline.store import issue_path, write_issue
+    from tests.fakes import FakeEmbedder
+
+    write_issue(issue_path(tmp_path, "1981-04-01"), [
+        {"chunk_id": "1981-04-01-p1-c000", "issue_date": "1981-04-01", "page": 1,
+         "bbox": [5, 6, 7, 8], "text_clean": "Tito"}])
+    emb = FakeEmbedder()
+    main(["embed", "--out", str(tmp_path)], embedder_factory=lambda kind: emb)
+    main(["fts", "--out", str(tmp_path)])
+    index = LocalIndex(tmp_path, emb.name, ["1981-04-01"])
+    assert index.dense(emb.encode(["Tito"])[0], 1)[0].bbox == [5, 6, 7, 8]
+    assert index.keyword("Tito", 1)[0].bbox == [5, 6, 7, 8]
+    assert hybrid_search(index, emb, 3)("Tito")[0].bbox == [5, 6, 7, 8]

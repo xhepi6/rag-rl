@@ -26,6 +26,7 @@ class Hit:
     page: int
     text: str
     score: float
+    bbox: list[float] | None = None  # PDF points on the page; used to crop the scan
 
 
 def rrf(lists: list[list[Hit]], limit: int, k: int = RRF_K) -> list[Hit]:
@@ -53,7 +54,7 @@ def dense_search(client, settings: Settings, vector: list[float], year_from: int
         distance = row["distance"] if row["distance"] is not None else 1.0
         hits.append(Hit(chunk_id=row["key"], issue_date=meta.get("issue_date", ""),
                         page=int(meta.get("page", 0)), text=meta.get("text", ""),
-                        score=1.0 - distance))
+                        score=1.0 - distance, bbox=meta.get("bbox")))
     return hits
 
 
@@ -68,7 +69,7 @@ def keyword_search(settings: Settings, query: str, year_from: int | None, year_t
         log.warning("keyword search failed: %s", e)
         return []
     return [Hit(chunk_id=r["chunk_id"], issue_date=r["issue_date"], page=r["page"],
-                text=r["text"], score=-r["score"]) for r in rows]
+                text=r["text"], score=-r["score"], bbox=r.get("bbox")) for r in rows]
 
 
 async def retrieve(query: str, *, mode: str, limit: int, year_from: int | None,

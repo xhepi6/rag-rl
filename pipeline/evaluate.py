@@ -68,14 +68,15 @@ class LocalIndex:
 
     def __init__(self, out_dir: Path, model: str, issue_dates: list[str]):
         self.out_dir = Path(out_dir)
-        self.meta: list[tuple[str, str, int, str]] = []
+        self.meta: list[tuple[str, str, int, str, list | None]] = []
         blocks = []
         for date in issue_dates:
             chunks = read_issue(issue_path(self.out_dir, date))
             vectors = load_embeddings(embedding_path(self.out_dir, model, date))
             if len(chunks) != len(vectors):
                 raise ValueError(f"{date}: {len(chunks)} chunks but {len(vectors)} vectors")
-            self.meta.extend((c["chunk_id"], c["issue_date"], c["page"], c["text_clean"]) for c in chunks)
+            self.meta.extend((c["chunk_id"], c["issue_date"], c["page"], c["text_clean"], c.get("bbox"))
+                             for c in chunks)
             blocks.append(vectors)
         self.matrix = np.vstack(blocks) if blocks else np.zeros((0, 1024), dtype=np.float32)
         self.avg_chars = (sum(len(m[3]) for m in self.meta) / len(self.meta)) if self.meta else 0.0
@@ -88,12 +89,12 @@ class LocalIndex:
         top = np.argpartition(-scores, k - 1)[:k]
         top = top[np.argsort(-scores[top])]
         return [Hit(chunk_id=self.meta[i][0], issue_date=self.meta[i][1], page=self.meta[i][2],
-                    text=self.meta[i][3], score=float(scores[i])) for i in top]
+                    text=self.meta[i][3], score=float(scores[i]), bbox=self.meta[i][4]) for i in top]
 
     def keyword(self, query: str, k: int) -> list[Hit]:
         rows = fts.search(fts.fts_path(self.out_dir), query, limit=k)
         return [Hit(chunk_id=r["chunk_id"], issue_date=r["issue_date"], page=r["page"],
-                    text=r["text"], score=-r["score"]) for r in rows]
+                    text=r["text"], score=-r["score"], bbox=r.get("bbox")) for r in rows]
 
 
 def run_modes(golden: list[dict], index: LocalIndex, embedder, modes, k: int = 10,
@@ -112,3 +113,16 @@ def run_modes(golden: list[dict], index: LocalIndex, embedder, modes, k: int = 1
                                  index.keyword(q, k * CANDIDATES_PER_RESULT)], limit=k),
     }
     return {m: evaluate(golden, searches[m], ks) for m in modes}
+
+
+def hybrid_search(index: LocalIndex, embedder, k: int) -> Callable[[str], list[Hit]]:
+    """The app's hybrid retrieval over a LocalIndex (same RRF, same candidate count)."""
+    vectors: dict[str, np.ndarray] = {}
+
+    def search(q: str) -> list[Hit]:
+        if q not in vectors:
+            vectors[q] = embedder.encode([q])[0]
+        return rrf([index.dense(vectors[q], k * CANDIDATES_PER_RESULT),
+                    index.keyword(q, k * CANDIDATES_PER_RESULT)], limit=k)
+
+    return search
