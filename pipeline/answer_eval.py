@@ -1,0 +1,76 @@
+"""Answer-level evaluation: does the LLM cite a page the golden set says holds the answer?
+
+Retrieval is local and free (LocalIndex); answers come from the real OpenRouter LLM, so a
+run costs a few cents. Variants: chunks only, + page context, + page context and scans."""
+
+import asyncio
+import re
+from collections.abc import Callable
+from pathlib import Path
+
+from app.context import page_contexts
+from app.errors import ServiceError
+from app.generation import generate
+from app.retrieval import Hit
+
+VARIANTS = ("chunks", "page", "crops")
+CITATION = re.compile(r"(\d{4}-\d{2}-\d{2})\s*,\s*(?:p|f|faqe|faqja|page)\.?\s*(\d+)", re.IGNORECASE)
+NO_ANSWER = ("nuk ka informacion", "nuk përmbajnë", "nuk u gjetën", "nuk jepet")
+# google/gemini-2.5-flash on OpenRouter, USD per million tokens; input tokens per question.
+LLM_IN_PER_M, LLM_OUT_PER_M = 0.30, 2.50
+INPUT_TOKENS = {"chunks": 3000, "page": 8000, "crops": 11000}
+
+
+def cited_pages(answer: str) -> set[tuple[str, int]]:
+    return {(d, int(p)) for d, p in CITATION.findall(answer)}
+
+
+def is_no_answer(answer: str) -> bool:
+    low = answer.lower()
+    return any(m in low for m in NO_ANSWER) and not cited_pages(answer)
+
+
+def score_answers(golden: list[dict], answers: dict[str, str]) -> dict:
+    n = len(golden)
+    correct = no = cites = 0
+    questions = {}
+    for item in golden:
+        answer = answers.get(item["id"], "")
+        pages = cited_pages(answer)
+        gold = {(a["issue_date"], int(a["page"])) for a in item["answers"]}
+        ok = bool(pages & gold)
+        correct += ok
+        no += is_no_answer(answer)
+        cites += len(pages)
+        questions[item["id"]] = {"correct_citation": ok, "cited": sorted(pages)}
+    div = n or 1
+    return {"n": n, "cites_correct_page": correct / div, "no_answer": no / div,
+            "avg_citations": cites / div, "questions": questions}
+
+
+def estimate_usd(n_questions: int, variants, max_tokens: int) -> float:
+    return sum(n_questions * (INPUT_TOKENS[v] * LLM_IN_PER_M + max_tokens * LLM_OUT_PER_M) / 1e6
+               for v in variants)
+
+
+def make_ask(settings, fts_path: Path, variant: str, images_for=None, transport=None):
+    def ask(question: str, hits: list[Hit]) -> str:
+        contexts = [] if variant == "chunks" else page_contexts(
+            hits, fts_path, settings.page_context_pages, settings.page_context_chars)
+        images = images_for(hits) if variant == "crops" and images_for else []
+        resp = asyncio.run(generate(question, hits, settings, transport=transport,
+                                    contexts=contexts, images=images))
+        return resp.answer
+    return ask
+
+
+def run_variant(golden: list[dict], search: Callable[[str], list[Hit]],
+                ask: Callable[[str, list[Hit]], str]) -> tuple[dict[str, str], int]:
+    answers, errors = {}, 0
+    for item in golden:
+        try:
+            answers[item["id"]] = ask(item["question"], search(item["question"]))
+        except ServiceError:
+            answers[item["id"]] = ""
+            errors += 1
+    return answers, errors

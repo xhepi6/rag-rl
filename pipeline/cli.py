@@ -85,6 +85,18 @@ def build_parser() -> argparse.ArgumentParser:
     v.add_argument("--label", help="Results file name (default: the --out folder name)")
     v.add_argument("--results-dir", default=str(DEFAULT_OUT.parent / "eval" / "results"))
 
+    a = sub.add_parser("eval-answers", help="Score LLM answers on a golden set (OpenRouter, a few cents)")
+    a.add_argument("--out", default=str(DEFAULT_OUT))
+    a.add_argument("--golden", required=True)
+    a.add_argument("--variants", nargs="+", default=["chunks", "page"], choices=["chunks", "page", "crops"])
+    a.add_argument("--limit", type=int, default=5, help="Sources per question (the app default)")
+    a.add_argument("--source", help="USB folder with the zips (needed for the crops variant)")
+    a.add_argument("--crops", type=int, default=3, help="Scans per question in the crops variant")
+    a.add_argument("--label", required=True)
+    a.add_argument("--results-dir", default=str(DEFAULT_OUT.parent / "eval" / "results"))
+    a.add_argument("--yes", action="store_true", help="Call the LLM (costs money)")
+    a.add_argument("--max-cost-usd", type=float, default=1.00)
+
     s = sub.add_parser("search", help="Search the keyword index or S3 Vectors")
     s.add_argument("query")
     s.add_argument("--out", default=str(DEFAULT_OUT))
@@ -324,7 +336,59 @@ def cmd_eval(args, embedder_factory) -> int:
     return 0
 
 
-def main(argv: list[str] | None = None, *, client_factory=None, embedder_factory=None) -> int:
+def cmd_eval_answers(args, embedder_factory, llm_transport=None) -> int:
+    from app.config import Settings
+    from pipeline.answer_eval import estimate_usd, make_ask, run_variant, score_answers
+    from pipeline.evaluate import LocalIndex, hybrid_search, load_golden
+
+    out = Path(args.out)
+    golden = load_golden(Path(args.golden))
+    settings = Settings()
+    est = estimate_usd(len(golden), args.variants, settings.llm_max_tokens)
+    print(f"{len(golden)} questions x {len(args.variants)} variants with {settings.llm_model}: "
+          f"up to ~${est:.2f}")
+    if est > args.max_cost_usd:
+        print(f"Refusing: above the cap --max-cost-usd {args.max_cost_usd:.2f}")
+        return 1
+    if not args.yes:
+        print("DRY RUN: no LLM call made. Add --yes to run.")
+        return 0
+    if not settings.openrouter_api_key:
+        print("OPENROUTER_API_KEY missing in .env")
+        return 2
+    if "crops" in args.variants and not args.source:
+        print("The crops variant needs --source (the USB folder with the zips)")
+        return 2
+    years = {int(a["issue_date"][:4]) for item in golden for a in item["answers"]}
+    embedder = embedder_factory("local")
+    index = LocalIndex(out, embedder.name, processed_issue_dates(out, years))
+    search = hybrid_search(index, embedder, args.limit)
+    images_for = None
+    if "crops" in args.variants:
+        from pipeline.answer_eval import local_crops
+        images_for = local_crops(Path(args.source), args.crops)
+    results = {}
+    for variant in args.variants:
+        ask = make_ask(settings, fts_path(out), variant, images_for, llm_transport)
+        answers, errors = run_variant(golden, search, ask)
+        scored = score_answers(golden, answers)
+        results[variant] = {**scored, "errors": errors, "answers": answers}
+        print(f"{variant:<7} cites_correct_page={scored['cites_correct_page']:.2f} "
+              f"no_answer={scored['no_answer']:.2f} avg_citations={scored['avg_citations']:.1f} "
+              f"errors={errors}")
+    results_dir = Path(args.results_dir)
+    results_dir.mkdir(parents=True, exist_ok=True)
+    path = results_dir / f"{args.label}.json"
+    path.write_text(json.dumps({"label": args.label, "model": settings.llm_model,
+                                "page_context_pages": settings.page_context_pages,
+                                "page_context_chars": settings.page_context_chars,
+                                "variants": results}, indent=2, ensure_ascii=False), encoding="utf-8")
+    print(f"Saved {path}")
+    return 0
+
+
+def main(argv: list[str] | None = None, *, client_factory=None, embedder_factory=None,
+         llm_transport=None) -> int:
     # Redirected output on Windows is cp1252: never crash on a character it lacks.
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
@@ -346,6 +410,8 @@ def main(argv: list[str] | None = None, *, client_factory=None, embedder_factory
         return cmd_upload(args, client_factory)
     if args.command == "eval":
         return cmd_eval(args, embedder_factory)
+    if args.command == "eval-answers":
+        return cmd_eval_answers(args, embedder_factory, llm_transport)
     return cmd_search(args, client_factory, embedder_factory)
 
 if __name__ == "__main__":
