@@ -195,7 +195,7 @@ def test_search_sends_page_context(tmp_path):
         return vec
 
     settings = Settings(_env_file=None, openrouter_api_key="sk-or-x", vector_index="idx",
-                        fts_path=tmp_path / "fts.sqlite")
+                        fts_path=tmp_path / "fts.sqlite", page_context_pages=3)
     app = create_app(settings, client_factory=lambda: client, embed=embed,
                      llm_transport=httpx.MockTransport(handler))
     resp = TestClient(app).post("/search", json={"query": "Kuvendi", "mode": "dense"})

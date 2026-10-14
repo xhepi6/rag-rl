@@ -92,6 +92,8 @@ def build_parser() -> argparse.ArgumentParser:
     a.add_argument("--limit", type=int, default=5, help="Sources per question (the app default)")
     a.add_argument("--source", help="USB folder with the zips (needed for the crops variant)")
     a.add_argument("--crops", type=int, default=3, help="Scans per question in the crops variant")
+    a.add_argument("--page-context-pages", type=int, default=3,
+                   help="Pages of context in the page and crops variants (independent of the app default)")
     a.add_argument("--label", required=True)
     a.add_argument("--results-dir", default=str(DEFAULT_OUT.parent / "eval" / "results"))
     a.add_argument("--yes", action="store_true", help="Call the LLM (costs money)")
@@ -360,7 +362,7 @@ def cmd_eval_answers(args, embedder_factory, llm_transport=None) -> int:
 
     out = Path(args.out)
     golden = load_golden(Path(args.golden))
-    settings = Settings()
+    settings = Settings(page_context_pages=args.page_context_pages)
     est = estimate_usd(len(golden), args.variants, settings.llm_max_tokens)
     print(f"{len(golden)} questions x {len(args.variants)} variants with {settings.llm_model}: "
           f"up to ~${est:.2f}")

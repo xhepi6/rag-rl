@@ -31,6 +31,19 @@
 - Deploy to operavps needs approval (infra).
 - Each feature is kept only if `eval-answers` on the golden set shows it helps.
 
+## Results
+
+Answer evaluation on the 1981 golden set (38 questions, 5 hybrid sources each, Gemini 2.5 Flash), `eval/results/answers-v2-1981.json`:
+
+| Variant | cites correct page | no answer | avg citations |
+|---|---|---|---|
+| chunks only | 0.97 | 0.00 | 2.0 |
+| + page context (3 pages, 6000 chars) | 0.95 | 0.00 | 1.8 |
+
+Decision: page context **off** by default (`PAGE_CONTEXT_PAGES=0`). It did not beat chunks alone; the one difference is a sports question where the answer cited a neighbouring page. The code stays, so it can be turned on with `PAGE_CONTEXT_PAGES=3` if a harder golden set shows a gain.
+
+Scan sample (`pages-sample`, 2 issues per year, 1,094 pages): 69-314 KB/page; estimate 132,836 pages, 34.9 GB, upload ~$0.66 once, storage ~$0.80/month. 1955 and 1987 pages are legible at zoom 1.5.
+
 ## Plan
 
 [docs/superpowers/plans/2026-10-14-phase-4b-page-context-and-scans.md](../superpowers/plans/2026-10-14-phase-4b-page-context-and-scans.md)
