@@ -32,3 +32,16 @@ def test_source_images_skip_missing_scans_and_hits_without_bbox():
     images = asyncio.run(source_images(client, B, hits, max_crops=2))
     assert [im.rank for im in images] == [3]  # b missing, d beyond max_crops (2 with bbox)
     assert images[0].jpeg[:2] == b"\xff\xd8"
+
+
+def test_source_images_rotate_the_bbox_of_sideways_scans():
+    client = FakeS3()
+    buf = io.BytesIO()
+    Image.new("L", (1725, 1203), 255).save(buf, "WEBP")  # an 802x1150 pt page with /Rotate 270
+    key = page_key("1981-04-24", 9)
+    client.buckets[B] = {key: buf.getvalue()}
+    client.metadata[key] = {"rotation": "270"}
+    hits = [Hit("a", "1981-04-24", 9, "t", 1.0, bbox=[26, 989, 435, 1150])]
+    [image] = asyncio.run(source_images(client, B, hits, max_crops=1))
+    with Image.open(io.BytesIO(image.jpeg)) as im:
+        assert im.width < im.height

@@ -152,6 +152,7 @@ class FakeS3:
         self.buckets: dict[str, dict[str, bytes]] = {}
         self.public_access: dict[str, dict] = {}
         self.content_types: dict[str, str] = {}
+        self.metadata: dict[str, dict] = {}
         self.calls: list[tuple[str, dict]] = []
         self.fail_next: list = []
 
@@ -178,17 +179,18 @@ class FakeS3:
         self.public_access[Bucket] = PublicAccessBlockConfiguration
         return {}
 
-    def put_object(self, Bucket, Key, Body, ContentType=None, CacheControl=None):
+    def put_object(self, Bucket, Key, Body, ContentType=None, CacheControl=None, Metadata=None):
         self._log("put_object", {"Bucket": Bucket, "Key": Key})
         self.buckets[Bucket][Key] = bytes(Body)
         self.content_types[Key] = ContentType
+        self.metadata[Key] = Metadata or {}
         return {}
 
     def get_object(self, Bucket, Key):
         self._log("get_object", {"Bucket": Bucket, "Key": Key})
         if Key not in self.buckets.get(Bucket, {}):
             raise client_error("NoSuchKey", "GetObject")
-        return {"Body": io.BytesIO(self.buckets[Bucket][Key])}
+        return {"Body": io.BytesIO(self.buckets[Bucket][Key]), "Metadata": self.metadata.get(Key, {})}
 
     def generate_presigned_url(self, ClientMethod, Params, ExpiresIn):
         return (f"https://{Params['Bucket']}.s3.amazonaws.com/{Params['Key']}"

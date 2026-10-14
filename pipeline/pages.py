@@ -36,11 +36,36 @@ def render_issue(data: bytes, zoom: float = ZOOM, quality: int = WEBP_QUALITY) -
         doc.close()
 
 
-def crop(image: bytes, bbox_pt, zoom: float = ZOOM) -> bytes:
-    """The article region (bbox in PDF points) of a page image as JPEG, padded, size-capped."""
+def page_rotations(data: bytes) -> list[int]:
+    """/Rotate of every page (0, 90, 180, 270), page 1 first."""
+    import fitz
+
+    doc = fitz.open(stream=data, filetype="pdf")
+    try:
+        return [page.rotation for page in doc]
+    finally:
+        doc.close()
+
+
+def _rotate_bbox(bbox_pt, rotation: int, width_pt: float, height_pt: float) -> tuple:
+    """Unrotated page points (text extraction) -> points on the upright render.
+    width_pt/height_pt are the upright page size; same mapping as PyMuPDF's rotation_matrix."""
+    x0, y0, x1, y1 = bbox_pt
+    if rotation == 90:
+        return (width_pt - y1, x0, width_pt - y0, x1)
+    if rotation == 180:
+        return (width_pt - x1, height_pt - y1, width_pt - x0, height_pt - y0)
+    if rotation == 270:
+        return (y0, height_pt - x1, y1, height_pt - x0)
+    return (x0, y0, x1, y1)
+
+
+def crop(image: bytes, bbox_pt, zoom: float = ZOOM, rotation: int = 0) -> bytes:
+    """The article region (bbox in PDF points) of a page image as JPEG, padded, size-capped.
+    rotation is the page's /Rotate: the render is upright, the bbox is not."""
     with Image.open(io.BytesIO(image)) as im:
         im = im.convert("L")
-        x0, y0, x1, y1 = bbox_pt
+        x0, y0, x1, y1 = _rotate_bbox(bbox_pt, rotation, im.width / zoom, im.height / zoom)
         box = (max(0, int((x0 - CROP_PAD_PT) * zoom)), max(0, int((y0 - CROP_PAD_PT) * zoom)),
                min(im.width, int((x1 + CROP_PAD_PT) * zoom) + 1),
                min(im.height, int((y1 + CROP_PAD_PT) * zoom) + 1))

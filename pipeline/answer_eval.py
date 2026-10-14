@@ -82,11 +82,11 @@ CROP_CACHE_ISSUES = 8  # rendered issues kept in memory (~5 MB each)
 def local_crops(source_root: Path, max_crops: int):
     """images_for(hits) for the evaluation: renders pages straight from the USB zips, no S3."""
     from app.context import SourceImage
-    from pipeline.pages import crop, render_issue
+    from pipeline.pages import crop, page_rotations, render_issue
     from pipeline.sources import find_sources, read_bytes
 
     sources = {s.issue_date: s for s in find_sources(Path(source_root))[0]}
-    cache: dict[str, list[bytes]] = {}
+    cache: dict[str, tuple[list[bytes], list[int]]] = {}
 
     def images_for(hits: list[Hit]) -> list[SourceImage]:
         out = []
@@ -98,10 +98,17 @@ def local_crops(source_root: Path, max_crops: int):
             if hit.issue_date not in cache:
                 if len(cache) >= CROP_CACHE_ISSUES:
                     cache.pop(next(iter(cache)))
-                cache[hit.issue_date] = render_issue(read_bytes(sources[hit.issue_date]))
-            pages = cache[hit.issue_date]
-            if 1 <= hit.page <= len(pages):
-                out.append(SourceImage(rank, hit.issue_date, hit.page, crop(pages[hit.page - 1], hit.bbox)))
+                data = read_bytes(sources[hit.issue_date])
+                cache[hit.issue_date] = (render_issue(data), page_rotations(data))
+            pages, rotations = cache[hit.issue_date]
+            if not 1 <= hit.page <= len(pages):
+                continue
+            try:
+                jpeg = crop(pages[hit.page - 1], hit.bbox, rotation=rotations[hit.page - 1])
+            except ValueError as e:  # same as the app: a bad bbox skips the image, not the question
+                print(f"no crop for {hit.issue_date} p{hit.page}: {e}")
+                continue
+            out.append(SourceImage(rank, hit.issue_date, hit.page, jpeg))
         return out
 
     return images_for

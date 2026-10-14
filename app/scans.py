@@ -23,8 +23,9 @@ def page_url(client, bucket: str, issue_date: str, page: int) -> str:
 
 def _fetch_crop(client, bucket: str, rank: int, hit: Hit) -> SourceImage | None:
     try:
-        body = client.get_object(Bucket=bucket, Key=page_key(hit.issue_date, hit.page))["Body"].read()
-        return SourceImage(rank, hit.issue_date, hit.page, crop(body, hit.bbox))
+        obj = client.get_object(Bucket=bucket, Key=page_key(hit.issue_date, hit.page))
+        rotation = int(obj.get("Metadata", {}).get("rotation", 0))
+        return SourceImage(rank, hit.issue_date, hit.page, crop(obj["Body"].read(), hit.bbox, rotation=rotation))
     except (ClientError, BotoCoreError, OSError, ValueError) as e:
         log.warning("no scan crop for %s p%s: %s", hit.issue_date, hit.page, e)
         return None

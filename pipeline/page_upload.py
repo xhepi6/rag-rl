@@ -10,7 +10,7 @@ from pathlib import Path
 
 from botocore.exceptions import ClientError
 
-from pipeline.pages import CONTENT_TYPE, WEBP_QUALITY, ZOOM, page_key, render_issue
+from pipeline.pages import CONTENT_TYPE, WEBP_QUALITY, ZOOM, page_key, page_rotations, render_issue
 from pipeline.sources import PdfSource, read_bytes
 from pipeline.vectors import _code
 
@@ -57,10 +57,14 @@ def ensure_bucket(client, bucket: str, region: str, create: bool) -> None:
 
 
 def _upload_issue(client, bucket: str, out_dir: Path, src: PdfSource, render) -> int:
-    pages = render(read_bytes(src))
+    data = read_bytes(src)
+    pages = render(data)
+    rotations = page_rotations(data)
     for i, body in enumerate(pages, 1):
+        # The render is upright but chunk bboxes are not: crops need the page's /Rotate.
         client.put_object(Bucket=bucket, Key=page_key(src.issue_date, i), Body=body,
-                          ContentType=CONTENT_TYPE, CacheControl="private, max-age=86400")
+                          ContentType=CONTENT_TYPE, CacheControl="private, max-age=86400",
+                          Metadata={"rotation": str(rotations[i - 1])})
     size = sum(len(p) for p in pages)
     path = record_path(out_dir, bucket, src.issue_date)
     path.parent.mkdir(parents=True, exist_ok=True)

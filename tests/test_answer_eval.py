@@ -89,3 +89,13 @@ def test_local_crops_render_from_the_usb(tmp_path):
     assert [(im.rank, im.page) for im in images] == [(2, 1)]
     assert images[0].jpeg[:2] == b"\xff\xd8"
     assert images_for([hits[3]]) == []
+
+
+def test_local_crops_skip_a_bbox_outside_the_page(tmp_path):
+    from app.retrieval import Hit
+    from pipeline.answer_eval import local_crops
+    from tests.conftest import make_pdf, make_zip, two_column_page
+
+    make_zip(tmp_path / "RV-1981.zip", {"RV-19810401.pdf": make_pdf([two_column_page()])})
+    hits = [Hit("a", "1981-04-01", 1, "t", 1.0, bbox=[5000, 5000, 5100, 5100])]
+    assert local_crops(tmp_path, max_crops=1)(hits) == []

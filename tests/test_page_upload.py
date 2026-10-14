@@ -59,6 +59,7 @@ def test_pages_upload_creates_private_bucket_and_resumes(usb, capsys):
     assert keys == ["pages/1981/1981-04-01/p001.webp", "pages/1981/1981-04-01/p002.webp",
                     "pages/1981/1981-04-02/p001.webp"]
     assert client.content_types[keys[0]] == "image/webp"
+    assert client.metadata[keys[0]] == {"rotation": "0"}  # crops need it for sideways scans
     rec = json.loads(record_path(out, BUCKET, "1981-04-01").read_text(encoding="utf-8"))
     assert rec["pages"] == 2 and rec["zoom"] == 1.5
     capsys.readouterr()

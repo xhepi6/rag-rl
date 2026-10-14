@@ -5,7 +5,7 @@ import pytest
 from PIL import Image, ImageChops
 
 from pipeline.costs import PageEstimate
-from pipeline.pages import MAX_CROP_SIDE, crop, page_key, render_issue, sample_issues
+from pipeline.pages import MAX_CROP_SIDE, crop, page_key, page_rotations, render_issue, sample_issues
 from tests.conftest import make_pdf, two_column_page
 
 
@@ -79,3 +79,18 @@ def test_pages_sample_command(tmp_path, capsys):
     assert main(["pages-sample", "--source", str(src), "--out", str(out)]) == 0
     text = capsys.readouterr().out
     assert "1981" in text and "KB/page" in text and "1 pages" in text
+
+
+def test_crop_follows_page_rotation():
+    # Some scans are stored sideways with /Rotate: text bboxes are unrotated, the render is upright.
+    doc = fitz.open()
+    page = doc.new_page(width=400, height=600)
+    page.insert_text((50, 100), "Rilindja", fontsize=40)
+    page.set_rotation(270)
+    bbox = page.get_text("blocks")[0][:4]
+    data = doc.tobytes()
+    [scan] = render_issue(data)
+    assert page_rotations(data) == [270]
+    with Image.open(io.BytesIO(crop(scan, bbox, rotation=270))) as im:
+        assert im.height > im.width  # the line of text now runs vertically
+        assert im.convert("L").getextrema()[0] < 100  # and it is inside the crop
