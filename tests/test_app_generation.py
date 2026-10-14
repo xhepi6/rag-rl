@@ -82,3 +82,40 @@ def test_each_source_is_truncated_in_the_prompt():
     long_hits = [Hit(str(i), "1981-04-01", 1, "x" * 50_000, 0.0) for i in range(20)]
     asyncio.run(generate("q", long_hits, _settings(), transport=httpx.MockTransport(handler)))
     assert len(seen["user"]) < 20 * (MAX_SOURCE_CHARS + 100)
+
+
+def test_page_context_and_images_are_sent():
+    import base64
+
+    from app.context import PageContext, SourceImage
+
+    seen = {}
+
+    def handler(request):
+        seen["body"] = json.loads(request.content)
+        return httpx.Response(200, json={"choices": [{"message": {"content": "ok"}}]})
+
+    ctx = [PageContext("1981-04-01", 2, [1], "Titulli\n\nKuvendi mbajti mbledhjen dhe vendosi")]
+    img = [SourceImage(1, "1981-04-01", 2, b"\xff\xd8jpeg")]
+    asyncio.run(generate("q", HITS, _settings(), transport=httpx.MockTransport(handler),
+                         contexts=ctx, images=img))
+    parts = seen["body"]["messages"][1]["content"]
+    assert parts[0]["type"] == "text"
+    assert "PAGE CONTEXT:" in parts[0]["text"]
+    assert "[page of sources 1] Date: 1981-04-01 | Page: 2" in parts[0]["text"]
+    assert parts[0]["text"].endswith("QUESTION: q")
+    assert parts[1] == {"type": "text", "text": "Scan of source [1] (1981-04-01, p.2):"}
+    assert parts[2]["image_url"]["url"] == "data:image/jpeg;base64," + base64.b64encode(b"\xff\xd8jpeg").decode()
+
+
+def test_without_context_the_message_is_unchanged_text():
+    seen = {}
+
+    def handler(request):
+        seen["body"] = json.loads(request.content)
+        return httpx.Response(200, json={"choices": [{"message": {"content": "ok"}}]})
+
+    asyncio.run(generate("q", HITS, _settings(), transport=httpx.MockTransport(handler)))
+    user = seen["body"]["messages"][1]["content"]
+    assert isinstance(user, str) and "PAGE CONTEXT" not in user
+    assert user.endswith("---\n\nQUESTION: q")

@@ -19,6 +19,11 @@ class Settings(PipelineSettings):
     # Cost guards: every question costs an embedding, an S3 Vectors query and an LLM call.
     rate_limit_per_minute: int = Field(default=6, ge=1)
     daily_question_cap: int = Field(default=60, ge=1)
+    # Phase 4b. Page context: surrounding text of the best matched pages (0 turns it off).
+    page_context_pages: int = Field(default=3, ge=0, le=10)
+    page_context_chars: int = Field(default=6000, ge=500, le=20000)
+    # Article scans sent to the LLM per question (needs PAGES_BUCKET); 0 = off.
+    llm_image_crops: int = Field(default=0, ge=0, le=5)
 
 
 @lru_cache

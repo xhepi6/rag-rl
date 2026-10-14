@@ -1,5 +1,6 @@
 """FastAPI backend for the Rilindja RAG system. No model in RAM: see docs/phases/phase-3."""
 
+import asyncio
 import logging
 import threading
 
@@ -8,6 +9,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 
 from app.config import Settings, get_settings
+from app.context import page_contexts
 from app.embedding import embed_query
 from app.errors import ServiceError
 from app.generation import generate
@@ -71,7 +73,9 @@ def create_app(settings: Settings | None = None, client_factory=None, embed=embe
         hits = await retrieve(body.query, mode=body.mode, limit=body.limit,
                               year_from=body.year_from, year_to=body.year_to,
                               settings=settings, client=client, embed=embed)
-        return await generate(body.query, hits, settings, transport=llm_transport)
+        contexts = await asyncio.to_thread(page_contexts, hits, settings.fts_path,
+                                           settings.page_context_pages, settings.page_context_chars)
+        return await generate(body.query, hits, settings, transport=llm_transport, contexts=contexts)
 
     return app
 

@@ -1,8 +1,11 @@
 """LLM generation layer using OpenRouter (OpenAI-compatible API)."""
 
+import base64
+
 import httpx
 
 from app.config import Settings
+from app.context import PageContext, SourceImage
 from app.errors import ServiceError
 from app.models import SearchResponse, Source
 from app.retrieval import Hit
@@ -21,13 +24,34 @@ RULES:
 2. Quote relevant passages VERBATIM from the sources using quotation marks.
 3. ALWAYS cite the issue date and page number for every claim: (date, p.X).
 4. If the sources do not contain enough information to answer, say so explicitly.
-5. Përgjigju GJITHMONË në shqip."""
+5. Përgjigju GJITHMONË në shqip.
+6. PAGE CONTEXT blocks hold the surrounding text of the same newspaper page. Use and quote \
+them like sources, citing the same date and page.
+7. Images, when present, are scans of the original article of a source. Use them to read \
+words the excerpt garbles; cite date and page as usual."""
 
 
-def _build_user_message(query: str, hits: list[Hit]) -> str:
+def _build_user_message(query: str, hits: list[Hit], contexts=()) -> str:
     blocks = [f"[{i}] Date: {h.issue_date} | Page: {h.page}\n{h.text[:MAX_SOURCE_CHARS]}" for i, h in enumerate(hits, 1)]
     sources_text = "\n---\n".join(blocks)
-    return f"SOURCES:\n---\n{sources_text}\n---\n\nQUESTION: {query}"
+    message = f"SOURCES:\n---\n{sources_text}\n---\n"
+    if contexts:
+        pages = "\n---\n".join(
+            f"[page of sources {', '.join(map(str, c.ranks))}] Date: {c.issue_date} | Page: {c.page}\n{c.text}"
+            for c in contexts)
+        message += f"\nPAGE CONTEXT:\n---\n{pages}\n---\n"
+    return f"{message}\nQUESTION: {query}"
+
+
+def _user_content(text: str, images) -> str | list[dict]:
+    if not images:
+        return text
+    parts: list[dict] = [{"type": "text", "text": text}]
+    for im in images:
+        parts.append({"type": "text", "text": f"Scan of source [{im.rank}] ({im.issue_date}, p.{im.page}):"})
+        parts.append({"type": "image_url", "image_url": {
+            "url": "data:image/jpeg;base64," + base64.b64encode(im.jpeg).decode("ascii")}})
+    return parts
 
 
 def _build_sources(hits: list[Hit]) -> list[Source]:
@@ -36,7 +60,9 @@ def _build_sources(hits: list[Hit]) -> list[Source]:
 
 
 async def generate(query: str, hits: list[Hit], settings: Settings,
-                   transport: httpx.AsyncBaseTransport | None = None) -> SearchResponse:
+                   transport: httpx.AsyncBaseTransport | None = None,
+                   contexts: list[PageContext] | tuple = (),
+                   images: list[SourceImage] | tuple = ()) -> SearchResponse:
     if not hits:
         return SearchResponse(answer=NO_SOURCES, sources=[], query=query)
     if not settings.openrouter_api_key:
@@ -44,7 +70,7 @@ async def generate(query: str, hits: list[Hit], settings: Settings,
 
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT},
-        {"role": "user", "content": _build_user_message(query, hits)},
+        {"role": "user", "content": _user_content(_build_user_message(query, hits, contexts), images)},
     ]
     try:
         async with httpx.AsyncClient(base_url=settings.openrouter_base_url,

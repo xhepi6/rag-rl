@@ -167,3 +167,38 @@ def test_real_http_is_blocked_in_tests():
 
     with pytest.raises(RuntimeError, match="real HTTP blocked"):
         asyncio.run(go())
+
+
+def test_search_sends_page_context(tmp_path):
+    from pipeline.fts import build
+    from pipeline.store import issue_path, write_issue
+    from pipeline.vectors import chunk_metadata, create_index, put_vectors
+    from tests.fakes import FakeS3Vectors
+
+    chunks = [{"chunk_id": f"1981-04-01-p2-c{i:03d}", "issue_date": "1981-04-01", "page": 2,
+               "bbox": [0, i, 1, i + 1], "text_clean": t}
+              for i, t in enumerate(["Titulli i artikullit", "Kuvendi mbajti mbledhjen"])]
+    write_issue(issue_path(tmp_path, "1981-04-01"), chunks)
+    build(tmp_path, ["1981-04-01"])
+    vec = [1.0] + [0.0] * 1023
+    client = FakeS3Vectors()
+    create_index(client, "rilindja-vectors", "idx")
+    put_vectors(client, "rilindja-vectors", "idx",
+                [(chunks[1]["chunk_id"], vec, chunk_metadata(chunks[1]))])
+    seen = {}
+
+    def handler(request):
+        seen["body"] = json.loads(request.content)
+        return httpx.Response(200, json={"choices": [{"message": {"content": "ok"}}]})
+
+    async def embed(text, settings):
+        return vec
+
+    settings = Settings(_env_file=None, openrouter_api_key="sk-or-x", vector_index="idx",
+                        fts_path=tmp_path / "fts.sqlite")
+    app = create_app(settings, client_factory=lambda: client, embed=embed,
+                     llm_transport=httpx.MockTransport(handler))
+    resp = TestClient(app).post("/search", json={"query": "Kuvendi", "mode": "dense"})
+    assert resp.status_code == 200
+    user = seen["body"]["messages"][1]["content"]
+    assert "PAGE CONTEXT:" in user and "Titulli i artikullit" in user
