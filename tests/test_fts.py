@@ -1,4 +1,8 @@
-from pipeline.fts import build, fts_path, match_query, search
+import sqlite3
+
+import pytest
+
+from pipeline.fts import FtsVersionError, build, fts_path, match_query, page_chunks, search
 from pipeline.store import issue_path, write_issue
 
 
@@ -103,3 +107,40 @@ def test_rebuild_after_build_of_other_year_keeps_it(tmp_path):
     build(tmp_path, ["1981-04-01", "1987-01-03"])
     build(tmp_path, ["1981-04-01"])
     assert len(search(fts_path(tmp_path), "Tito")) == 2
+
+
+def test_page_chunks_in_reading_order_with_bbox(tmp_path):
+    write_issue(issue_path(tmp_path, "1981-04-01"), [
+        {"chunk_id": "1981-04-01-p2-c000", "issue_date": "1981-04-01", "page": 2,
+         "bbox": [10, 20, 300, 400], "text_clean": "Titulli\nFillimi"},
+        {"chunk_id": "1981-04-01-p2-c001", "issue_date": "1981-04-01", "page": 2,
+         "bbox": [10, 400, 300, 700], "text_clean": "Vazhdimi"},
+        {"chunk_id": "1981-04-01-p3-c000", "issue_date": "1981-04-01", "page": 3,
+         "bbox": [0, 0, 1, 1], "text_clean": "Faqe tjetër"},
+    ])
+    build(tmp_path, ["1981-04-01"])
+    rows = page_chunks(fts_path(tmp_path), "1981-04-01", 2)
+    assert [r["chunk_id"] for r in rows] == ["1981-04-01-p2-c000", "1981-04-01-p2-c001"]
+    assert rows[0]["bbox"] == [10, 20, 300, 400]
+    assert rows[1]["text"] == "Vazhdimi"
+    assert page_chunks(fts_path(tmp_path), "1981-04-01", 9) == []
+
+
+def test_search_returns_bbox(tmp_path):
+    _issue(tmp_path, "1981-04-01", ["Tito"])
+    build(tmp_path, ["1981-04-01"])
+    assert search(fts_path(tmp_path), "Tito")[0]["bbox"] == [0, 0, 1, 1]
+
+
+def test_format_2_file_is_rejected(tmp_path):
+    db = fts_path(tmp_path)
+    db.parent.mkdir(parents=True, exist_ok=True)
+    con = sqlite3.connect(db)
+    con.execute("CREATE TABLE docs (id INTEGER)")
+    con.execute("PRAGMA user_version = 2")
+    con.commit()
+    con.close()
+    with pytest.raises(FtsVersionError):
+        page_chunks(db, "1981-04-01", 1)
+    with pytest.raises(FtsVersionError):
+        build(tmp_path, [])
