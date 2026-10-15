@@ -43,8 +43,13 @@ echo "== 3/5 Source and keyword index"
 ssh "$HOST" "rm -rf $DIR/src && mkdir $DIR/src"
 git archive --format=tar "$REF" | ssh "$HOST" "tar -x -C $DIR/src"
 # Copy under a temporary name, then swap: the live app never reads a half-copied file.
-scp -q "$FTS" "$HOST:$DIR/data/fts.sqlite.tmp"
-ssh "$HOST" "mv $DIR/data/fts.sqlite.tmp $DIR/data/fts.sqlite"
+# SKIP_FTS=1 keeps the server's index: a code-only deploy then takes minutes, not ~45.
+if [ "${SKIP_FTS:-}" = 1 ]; then
+  echo "SKIP_FTS=1: keeping the server's keyword index"
+else
+  scp -q "$FTS" "$HOST:$DIR/data/fts.sqlite.tmp"
+  ssh "$HOST" "mv $DIR/data/fts.sqlite.tmp $DIR/data/fts.sqlite"
+fi
 ssh "$HOST" "ls -lh $DIR/data/fts.sqlite"
 
 echo "== 4/5 Build images and start"
