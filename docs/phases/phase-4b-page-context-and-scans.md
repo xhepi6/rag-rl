@@ -53,6 +53,12 @@ Decision: crops to the LLM **off** (`LLM_IMAGE_CROPS=0`); one question lost its 
 
 Scan sample (`pages-sample`, 2 issues per year, 1,094 pages): 69-314 KB/page; estimate 132,836 pages, 34.9 GB, upload ~$0.66 once, storage ~$0.80/month. 1955 and 1987 pages are legible at zoom 1.5.
 
+Upload (2026-10-14 23:29 to 2026-10-15 12:06, 4 workers, one attempt, no retries): 7,823 issues, 132,836 pages, 37.71 GB in `s3://rilindja-pages-ACCOUNT_ID/pages/` (private, all public access blocked). The sample under-estimated by 8%: storage is ~$0.87/month.
+
+## Deployed
+
+2026-10-15 to operavps with `bash deploy/first-deploy.sh`: query IAM policy now allows `s3:GetObject` on `pages/*`, format 3 keyword index (2.2 GB), `PAGES_BUCKET` in the server `.env`. Live checks: 3 questions answered in 10-11 s, every source with a scan URL; a signed URL returns 200 `image/webp`, the same URL without its signature 403, `X-Amz-Expires=900`; API 150 MiB of its 300 MiB limit; the UI shows the page scan under each source.
+
 ## Plan
 
 [docs/superpowers/plans/2026-10-14-phase-4b-page-context-and-scans.md](../superpowers/plans/2026-10-14-phase-4b-page-context-and-scans.md)
