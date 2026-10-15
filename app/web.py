@@ -38,6 +38,7 @@ def create_app(api_url: str | None = None, transport: httpx.AsyncBaseTransport |
     links = "".join(f'<a href="/v/{name}/"><small>{i:02d}</small>{title}</a>'
                     for i, (name, title) in enumerate(DESIGNS.items(), 1))
     index = INDEX.format(links=links)
+    answer_js = (WEB_DIR / "answer.js").read_text(encoding="utf-8")
 
     @app.get("/v", include_in_schema=False)
     async def _slash():
@@ -46,6 +47,10 @@ def create_app(api_url: str | None = None, transport: httpx.AsyncBaseTransport |
     @app.get("/v/", response_class=HTMLResponse)
     async def _index():
         return index
+
+    @app.get("/v/answer.js", include_in_schema=False)
+    async def _answer_js():
+        return Response(answer_js, media_type="text/javascript", headers={"Cache-Control": "no-cache"})
 
     @app.get("/v/{name}", include_in_schema=False)
     async def _name_slash(name: str):

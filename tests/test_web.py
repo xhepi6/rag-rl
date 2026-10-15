@@ -77,3 +77,13 @@ def test_oversized_bodies_never_reach_the_api(api):
     r = tc.post("/v/api/search", content=b"x" * (MAX_BODY + 1),
                 headers={"Content-Type": "application/json"})
     assert r.status_code == 413 and seen == []
+
+
+def test_every_design_loads_the_shared_answer_formatter(api):
+    tc, _, _ = api
+    r = tc.get("/v/answer.js")
+    assert r.status_code == 200 and "javascript" in r.headers["content-type"]
+    assert "formatAnswer" in r.text
+    for name in DESIGNS:
+        page = tc.get(f"/v/{name}/").text
+        assert '<script src="/v/answer.js"></script>' in page and "formatAnswer(" in page
