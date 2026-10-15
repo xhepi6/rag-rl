@@ -9,7 +9,7 @@ from app.config import Settings
 from app.limits import DailyCap, RateLimiter
 from app.main import create_app
 from tests.fakes import FakeEmbedder
-from tests.test_app_retrieval import B, I, world  # noqa: F401  (fixture)
+from tests.test_app_retrieval import BUCKET, INDEX, world  # noqa: F401  (fixture)
 
 EMB = FakeEmbedder()
 
@@ -69,7 +69,7 @@ def test_health_makes_no_paid_calls(api):
     calls_before = len(client.calls)
     r = tc.get("/health")
     assert r.status_code == 200
-    assert r.json() == {"status": "ok", "vector_index": I, "keyword_index": True,
+    assert r.json() == {"status": "ok", "vector_index": INDEX, "keyword_index": True,
                         "llm_configured": True, "questions_today": 0,
                         "daily_cap": settings.daily_question_cap}
     assert len(client.calls) == calls_before and spy.embeds == 0

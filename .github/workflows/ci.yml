@@ -1,0 +1,20 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      # The server, pipeline and dev groups; not `embed` (torch and bge-m3, which no test loads).
+      # Node, which runs tests/test_answer_js.py, comes with the runner image.
+      - run: uv sync --frozen --no-default-groups --group pipeline --group dev
+      - run: uv run ruff check .
+      - run: uv run pytest -q

@@ -13,7 +13,7 @@ class PipelineSettings(BaseSettings):
     openrouter_base_url: str = "https://openrouter.ai/api/v1"
     aws_region: str = "us-east-1"
     vector_bucket: str = "rilindja-vectors"
-    vector_index: str = "rilindja-bge-m3-v1"
+    vector_index: str = "rilindja-bge-m3-v2"
     pages_bucket: str | None = None  # private S3 bucket with page scans (Phase 4b)
 
     model_config = SettingsConfigDict(

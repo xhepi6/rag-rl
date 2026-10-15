@@ -9,7 +9,7 @@ from pipeline.upload import UploadStopped, plan_upload, record_path, total, uplo
 from pipeline.vectors import create_index
 from tests.fakes import FakeEmbedder, FakeS3Vectors, client_error
 
-B, I = "rilindja-vectors", "rilindja-bge-m3-v1"
+BUCKET, INDEX = "rilindja-vectors", "rilindja-bge-m3-v1"
 
 
 def _issue(out, date, texts):
@@ -23,14 +23,14 @@ def _issue(out, date, texts):
 
 def _client():
     c = FakeS3Vectors()
-    create_index(c, B, I)
+    create_index(c, BUCKET, INDEX)
     return c
 
 
 def test_plan_counts_and_estimates(tmp_path):
     _issue(tmp_path, "1981-04-01", ["a", "b"])
     _issue(tmp_path, "1981-04-02", ["c"])
-    plans, warnings = plan_upload(["1981-04-01", "1981-04-02"], tmp_path, "fake", B, I)
+    plans, warnings = plan_upload(["1981-04-01", "1981-04-02"], tmp_path, "fake", BUCKET, INDEX)
     assert warnings == []
     assert [p.issue_date for p in plans] == ["1981-04-01", "1981-04-02"]
     assert plans[0].keys == ["1981-04-01-p1-b000", "1981-04-01-p1-b001"]
@@ -43,7 +43,7 @@ def test_plan_skips_missing_embeddings(tmp_path):
     _issue(tmp_path, "1981-04-01", ["a"])
     write_issue(issue_path(tmp_path, "1981-04-02"), [
         {"chunk_id": "x", "issue_date": "1981-04-02", "page": 1, "bbox": [0, 0, 1, 1], "text_clean": "x"}])
-    plans, warnings = plan_upload(["1981-04-01", "1981-04-02"], tmp_path, "fake", B, I)
+    plans, warnings = plan_upload(["1981-04-01", "1981-04-02"], tmp_path, "fake", BUCKET, INDEX)
     assert [p.issue_date for p in plans] == ["1981-04-01"]
     assert any("1981-04-02" in w for w in warnings)
 
@@ -57,7 +57,7 @@ def test_plan_skips_mismatched_embeddings(tmp_path):
         {"chunk_id": f"k{i}", "issue_date": "1981-04-01", "page": 1, "bbox": [0, 0, 1, 1],
          "text_clean": "t"} for i in range(3)])
     path.write_bytes(old)
-    plans, warnings = plan_upload(["1981-04-01"], tmp_path, "fake", B, I)
+    plans, warnings = plan_upload(["1981-04-01"], tmp_path, "fake", BUCKET, INDEX)
     assert plans == []
     assert any("1981-04-01" in w for w in warnings)
 
@@ -65,49 +65,49 @@ def test_plan_skips_mismatched_embeddings(tmp_path):
 def test_upload_writes_vectors_and_records(tmp_path):
     _issue(tmp_path, "1981-04-01", ["a", "b"])
     c = _client()
-    plans, _ = plan_upload(["1981-04-01"], tmp_path, "fake", B, I)
-    assert upload(plans, tmp_path, "fake", c, B, I) == 2
-    stored = c.vectors[(B, I)]
+    plans, _ = plan_upload(["1981-04-01"], tmp_path, "fake", BUCKET, INDEX)
+    assert upload(plans, tmp_path, "fake", c, BUCKET, INDEX) == 2
+    stored = c.vectors[(BUCKET, INDEX)]
     assert set(stored) == {"1981-04-01-p1-b000", "1981-04-01-p1-b001"}
     assert stored["1981-04-01-p1-b000"]["metadata"]["text"] == "a"
-    record = json.loads(record_path(tmp_path, B, I, "1981-04-01").read_text(encoding="utf-8"))
+    record = json.loads(record_path(tmp_path, BUCKET, INDEX, "1981-04-01").read_text(encoding="utf-8"))
     assert record["keys"] == ["1981-04-01-p1-b000", "1981-04-01-p1-b001"]
 
-    again, _ = plan_upload(["1981-04-01"], tmp_path, "fake", B, I)
+    again, _ = plan_upload(["1981-04-01"], tmp_path, "fake", BUCKET, INDEX)
     assert again == []
 
 
 def test_reupload_deletes_stale_keys(tmp_path):
     _issue(tmp_path, "1981-04-01", ["a", "b", "c"])
     c = _client()
-    upload(plan_upload(["1981-04-01"], tmp_path, "fake", B, I)[0], tmp_path, "fake", c, B, I)
+    upload(plan_upload(["1981-04-01"], tmp_path, "fake", BUCKET, INDEX)[0], tmp_path, "fake", c, BUCKET, INDEX)
 
     _issue(tmp_path, "1981-04-01", ["a2"])  # re-extracted: now one chunk
-    plans, _ = plan_upload(["1981-04-01"], tmp_path, "fake", B, I)
-    upload(plans, tmp_path, "fake", c, B, I)
-    assert set(c.vectors[(B, I)]) == {"1981-04-01-p1-b000"}
-    assert c.vectors[(B, I)]["1981-04-01-p1-b000"]["metadata"]["text"] == "a2"
+    plans, _ = plan_upload(["1981-04-01"], tmp_path, "fake", BUCKET, INDEX)
+    upload(plans, tmp_path, "fake", c, BUCKET, INDEX)
+    assert set(c.vectors[(BUCKET, INDEX)]) == {"1981-04-01-p1-b000"}
+    assert c.vectors[(BUCKET, INDEX)]["1981-04-01-p1-b000"]["metadata"]["text"] == "a2"
 
 
 def test_failed_put_leaves_only_a_pending_record(tmp_path):
     _issue(tmp_path, "1981-04-01", ["a"])
     c = _client()
     c.fail_next = [client_error("AccessDeniedException")]
-    plans, _ = plan_upload(["1981-04-01"], tmp_path, "fake", B, I)
+    plans, _ = plan_upload(["1981-04-01"], tmp_path, "fake", BUCKET, INDEX)
     with pytest.raises(UploadStopped) as stopped:
-        upload(plans, tmp_path, "fake", c, B, I)
+        upload(plans, tmp_path, "fake", c, BUCKET, INDEX)
     assert isinstance(stopped.value.cause, ClientError)
     assert (stopped.value.issue_date, stopped.value.done, stopped.value.total) == ("1981-04-01", 0, 1)
-    record = json.loads(record_path(tmp_path, B, I, "1981-04-01").read_text(encoding="utf-8"))
+    record = json.loads(record_path(tmp_path, BUCKET, INDEX, "1981-04-01").read_text(encoding="utf-8"))
     assert record["hash"] is None  # pending: never matches, so the next run re-uploads
-    assert len(plan_upload(["1981-04-01"], tmp_path, "fake", B, I)[0]) == 1
+    assert len(plan_upload(["1981-04-01"], tmp_path, "fake", BUCKET, INDEX)[0]) == 1
 
 
 def test_records_are_per_index(tmp_path):
     _issue(tmp_path, "1981-04-01", ["a"])
     c = _client()
-    upload(plan_upload(["1981-04-01"], tmp_path, "fake", B, I)[0], tmp_path, "fake", c, B, I)
-    other, _ = plan_upload(["1981-04-01"], tmp_path, "fake", B, "rilindja-bge-m3-v2")
+    upload(plan_upload(["1981-04-01"], tmp_path, "fake", BUCKET, INDEX)[0], tmp_path, "fake", c, BUCKET, INDEX)
+    other, _ = plan_upload(["1981-04-01"], tmp_path, "fake", BUCKET, "rilindja-bge-m3-v2")
     assert len(other) == 1
 
 
@@ -116,12 +116,12 @@ def test_interrupted_first_upload_then_shrink_leaves_no_orphans(tmp_path):
     c = _client()
     c.fail_next = [None, client_error("AccessDeniedException")]  # batch 1 lands, batch 2 fails
     with pytest.raises(Exception):
-        upload(plan_upload(["1981-04-01"], tmp_path, "fake", B, I)[0], tmp_path, "fake", c, B, I)
-    assert len(c.vectors[(B, I)]) == 500
+        upload(plan_upload(["1981-04-01"], tmp_path, "fake", BUCKET, INDEX)[0], tmp_path, "fake", c, BUCKET, INDEX)
+    assert len(c.vectors[(BUCKET, INDEX)]) == 500
 
     _issue(tmp_path, "1981-04-01", ["only"])  # re-extracted: one chunk
-    upload(plan_upload(["1981-04-01"], tmp_path, "fake", B, I)[0], tmp_path, "fake", c, B, I)
-    assert set(c.vectors[(B, I)]) == {"1981-04-01-p1-b000"}
+    upload(plan_upload(["1981-04-01"], tmp_path, "fake", BUCKET, INDEX)[0], tmp_path, "fake", c, BUCKET, INDEX)
+    assert set(c.vectors[(BUCKET, INDEX)]) == {"1981-04-01-p1-b000"}
 
 
 def test_reembed_without_text_change_does_not_reupload(tmp_path):
@@ -129,7 +129,7 @@ def test_reembed_without_text_change_does_not_reupload(tmp_path):
 
     _issue(tmp_path, "1981-04-01", ["a", "b"])
     c = _client()
-    upload(plan_upload(["1981-04-01"], tmp_path, "fake", B, I)[0], tmp_path, "fake", c, B, I)
+    upload(plan_upload(["1981-04-01"], tmp_path, "fake", BUCKET, INDEX)[0], tmp_path, "fake", c, BUCKET, INDEX)
 
     # Re-embedding can flip low fp16 bits without any real change.
     path = embedding_path(tmp_path, "fake", "1981-04-01")
@@ -137,8 +137,8 @@ def test_reembed_without_text_change_does_not_reupload(tmp_path):
     vectors[:, 0] += 1e-3
     np.save(path, vectors.astype(np.float16))
 
-    assert plan_upload(["1981-04-01"], tmp_path, "fake", B, I)[0] == []
-    assert len(plan_upload(["1981-04-01"], tmp_path, "fake", B, I, force=True)[0]) == 1
+    assert plan_upload(["1981-04-01"], tmp_path, "fake", BUCKET, INDEX)[0] == []
+    assert len(plan_upload(["1981-04-01"], tmp_path, "fake", BUCKET, INDEX, force=True)[0]) == 1
 
 
 def test_parallel_issues_upload_everything(tmp_path):
@@ -146,13 +146,13 @@ def test_parallel_issues_upload_everything(tmp_path):
     for d in dates:
         _issue(tmp_path, d, [f"{d}-a", f"{d}-b"])
     c = _client()
-    plans, _ = plan_upload(dates, tmp_path, "fake", B, I)
+    plans, _ = plan_upload(dates, tmp_path, "fake", BUCKET, INDEX)
     seen = []
-    assert upload(plans, tmp_path, "fake", c, B, I, workers=3,
+    assert upload(plans, tmp_path, "fake", c, BUCKET, INDEX, workers=3,
                   on_result=lambda i, n, d, k: seen.append(d)) == 10
     assert sorted(seen) == dates
-    assert len(c.vectors[(B, I)]) == 10
-    assert plan_upload(dates, tmp_path, "fake", B, I)[0] == []
+    assert len(c.vectors[(BUCKET, INDEX)]) == 10
+    assert plan_upload(dates, tmp_path, "fake", BUCKET, INDEX)[0] == []
 
 
 def test_parallel_failure_stops_and_leaves_pending_record(tmp_path):
@@ -161,10 +161,10 @@ def test_parallel_failure_stops_and_leaves_pending_record(tmp_path):
         _issue(tmp_path, d, [f"{d}-a"])
     c = _client()
     c.fail_next = [None, client_error("AccessDeniedException")]
-    plans, _ = plan_upload(dates, tmp_path, "fake", B, I)
+    plans, _ = plan_upload(dates, tmp_path, "fake", BUCKET, INDEX)
     with pytest.raises(UploadStopped) as stopped:
-        upload(plans, tmp_path, "fake", c, B, I, workers=2)
+        upload(plans, tmp_path, "fake", c, BUCKET, INDEX, workers=2)
     assert isinstance(stopped.value.cause, ClientError)
-    remaining, _ = plan_upload(dates, tmp_path, "fake", B, I)
+    remaining, _ = plan_upload(dates, tmp_path, "fake", BUCKET, INDEX)
     assert stopped.value.issue_date in [p.issue_date for p in remaining]
     assert 1 <= len(remaining) <= 3

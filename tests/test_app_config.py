@@ -9,7 +9,7 @@ def test_defaults(monkeypatch):
     assert s.openrouter_api_key is None  # optional: the app starts without it (#24)
     assert s.embed_model == "baai/bge-m3"
     assert s.llm_model == "google/gemini-2.5-flash"
-    assert s.vector_index == "rilindja-bge-m3-v1"
+    assert s.vector_index == "rilindja-bge-m3-v2"
     assert s.fts_path == REPO_ROOT / "data" / "fts.sqlite"
     assert s.rate_limit_per_minute == 6
     assert s.daily_question_cap == 60
@@ -44,18 +44,22 @@ def test_limits_cannot_be_disabled():
             Settings(_env_file=None, **{field: 0})
 
 
-def test_timeouts_fit_inside_the_ui_timeout():
+def test_timeouts_fit_inside_the_page_and_proxy_timeouts():
     import re
+
+    from app.web import TIMEOUT as proxy
 
     s = Settings(_env_file=None)
     from pipeline.vectors import client_config
 
     cfg = client_config()
     aws = cfg.connect_timeout + cfg.read_timeout
-    ui = float(re.search(r"timeout=(\d+(?:\.\d+)?)", (REPO_ROOT / "app" / "ui.py").read_text(encoding="utf-8")).group(1))
+    page = (REPO_ROOT / "web" / "index.html").read_text(encoding="utf-8")
+    browser = int(re.search(r"controller\.abort\(\),(\d+)\)", page).group(1)) / 1000
     assert cfg.retries["max_attempts"] <= 3
     # embed, vector query, the scan stage (capped by scan_timeout), LLM.
-    assert s.embed_timeout + aws + s.scan_timeout + s.llm_timeout < ui
+    server = s.embed_timeout + aws + s.scan_timeout + s.llm_timeout
+    assert server < proxy <= browser
 
 
 def test_scans_client_fails_fast():

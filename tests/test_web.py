@@ -25,7 +25,7 @@ def test_the_site_is_served_at_the_root_and_talks_to_the_real_api(api):
     tc, _, _ = api
     r = tc.get("/")
     assert r.status_code == 200 and r.headers["content-type"].startswith("text/html")
-    assert "const MOCK = false" in r.text.replace("MOCK=false", "MOCK = false")
+    assert "MOCK" not in r.text and 'id="review"' not in r.text  # no prototype demo mode left
     assert "'/api/search'" in r.text
     assert '<script src="/answer.js"></script>' in r.text and "formatAnswer(" in r.text
 

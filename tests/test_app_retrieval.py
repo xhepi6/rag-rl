@@ -10,7 +10,7 @@ from pipeline.store import issue_path, write_issue
 from pipeline.vectors import chunk_metadata, create_index, put_vectors
 from tests.fakes import FakeEmbedder, FakeS3Vectors, client_error
 
-B, I = "rilindja-vectors", "rilindja-bge-m3-v1"
+BUCKET, INDEX = "rilindja-vectors", "rilindja-bge-m3-v2"
 EMB = FakeEmbedder()
 
 CHUNKS = [
@@ -28,11 +28,11 @@ def _chunk(i, date, text):
 @pytest.fixture
 def world(tmp_path):
     client = FakeS3Vectors()
-    create_index(client, B, I)
+    create_index(client, BUCKET, INDEX)
     chunks = [_chunk(i, d, t) for i, (d, t) in enumerate(CHUNKS)]
     vectors = EMB.encode([c["text_clean"] for c in chunks])
-    put_vectors(client, B, I, [(c["chunk_id"], v.tolist(), chunk_metadata(c))
-                               for c, v in zip(chunks, vectors)])
+    put_vectors(client, BUCKET, INDEX, [(c["chunk_id"], v.tolist(), chunk_metadata(c))
+                                        for c, v in zip(chunks, vectors)])
     for c in chunks:
         write_issue(issue_path(tmp_path, c["issue_date"]), [c])
     build_fts(tmp_path, sorted({c["issue_date"] for c in chunks}))

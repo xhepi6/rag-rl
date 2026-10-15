@@ -1,7 +1,7 @@
 # Local run of the hosted app. Ports bind to localhost only.
 #   1. Build the keyword index:  uv run python -m pipeline.cli fts --years 1981
 #   2. Put OPENROUTER_API_KEY and read-only AWS keys in .env (see deploy/README.md)
-#   3. docker compose up --build   ->  http://localhost:8501
+#   3. docker compose up --build   ->  http://localhost:8080
 services:
   api:
     build:
@@ -21,14 +21,15 @@ services:
       retries: 5
       start_period: 10s
 
-  ui:
+  web:
     build:
       context: .
-      dockerfile: Dockerfile.ui
+      dockerfile: Dockerfile.api
+    command: [".venv/bin/uvicorn", "--factory", "app.web:create_app", "--host", "0.0.0.0", "--port", "8080"]
     environment:
       - API_URL=http://api:8000
     ports:
-      - "127.0.0.1:8501:8501"
+      - "127.0.0.1:8080:8080"
     depends_on:
       api:
         condition: service_healthy

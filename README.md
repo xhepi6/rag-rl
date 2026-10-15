@@ -1,105 +1,114 @@
 # Rilindja RAG
 
-RAG system over the [Rilindja](https://en.wikipedia.org/wiki/Rilindja_(newspaper)) newspaper archive (1945–1990), hosted by [FLOSSK](https://flossk.org/).
+Ask questions about the [Rilindja](https://en.wikipedia.org/wiki/Rilindja_(newspaper)) newspaper archive (1945–1990) and get answers that cite the issue date and page, with the scanned page one click away.
 
-v1 scope: 5–10 issues, end-to-end pipeline from PDF to searchable Q&A with source citations.
+Live at **https://rilindja.xhepi.dev**.
 
 ## Architecture
 
 ```
-Local PC (heavy):  USB zips -> extract -> bge-m3 on GPU -> S3 Vectors  +  data/fts.sqlite
-Hosted (light):    [Streamlit :8501] -> [FastAPI :8000] -> OpenRouter bge-m3 (question)
-                                                         -> S3 Vectors + FTS5, fused with RRF
-                                                         -> OpenRouter LLM (answer)
+Local PC (heavy):  USB zips -> extract + clean -> chunk -> bge-m3 on GPU -> S3 Vectors
+                                                       -> SQLite FTS5 keyword index
+                                       -> page scans (WebP) -> private S3 bucket
+
+Hosted (light):    Caddy -> rilindja-web (site, :8080) -> rilindja-api (FastAPI, :8000, private network)
+                              rilindja-api -> OpenRouter bge-m3 (question embedding)
+                                           -> S3 Vectors + FTS5, fused with RRF
+                                           -> OpenRouter LLM (answer with citations)
+                                           -> presigned URLs for the cited page scans
 ```
 
-- **bge-m3**: the same model embeds the archive locally and each question via OpenRouter
-- **S3 Vectors**: the dense index (pay per GB stored and per query, no server)
-- **SQLite FTS5**: keyword index for exact names and phrases, diacritics-insensitive
-- **FastAPI**: no model in RAM (~45 MB), per-client rate limit and a daily question cap
-- **Streamlit**: lightweight frontend, talks only to FastAPI
+- **Heavy work stays local.** PDFs are read straight out of the zips on a USB drive; extraction and embedding run on the PC.
+- **No vector database to run.** Vectors and chunk text live in Amazon S3 Vectors (`rilindja-vectors` / `rilindja-bge-m3-v2`, 1.81M vectors).
+- **The server is tiny.** No model in RAM; the API and site fit on a shared 2 GB VPS.
+- **Costs are capped.** A per-client rate limit and a daily question cap stop paid calls; uploads are dry runs unless confirmed.
 
-Phases and costs: [`docs/phases/`](docs/phases/README.md).
+Design notes and costs per phase: [`docs/phases/`](docs/phases/README.md).
 
 ## Setup
 
 ```bash
-uv sync               # dev PC: server + pipeline (torch, PyMuPDF) + UI + tests
-cp .env.example .env  # fill in OPENROUTER_API_KEY
+uv sync               # everything for the dev PC: server, pipeline, GPU embedding, tests
+cp .env.example .env  # fill in OPENROUTER_API_KEY and AWS credentials
 ```
 
-Dependencies are split: `[project.dependencies]` is the server only; the `pipeline`, `ui` and `dev` groups are installed by default locally and left out of the server image.
+Dependency groups: `[project.dependencies]` is the server only; `pipeline` (PyMuPDF, numpy) and `embed` (torch, bge-m3) are for the local pipeline; `dev` has pytest and ruff. The server image installs none of the groups; CI installs `pipeline` and `dev`.
 
 ## Pipeline
 
-Runs locally. Reads PDFs straight out of the yearly zips (`RV-1981.zip`, …) or a folder of `RV-YYYYMMDD.pdf` files — nothing is unzipped or copied.
+Runs locally. Reads PDFs straight out of the yearly zips (`RV-1981.zip`, …) or a folder of `RV-YYYYMMDD.pdf` files; nothing is unzipped or copied.
 
 ```bash
-# Extract + clean (parallel, resumable). Output: data/processed/<year>/<date>.json.gz
+# Extract + clean (parallel, resumable) -> data/processed/<year>/<date>.json.gz
 uv run python -m pipeline.cli process --source D:/rilindja --years 1981
-uv run python -m pipeline.cli process --source D:/rilindja            # everything
+uv run python -m pipeline.cli report                      # per-year summary
 
-# Per-year summary: ok / empty_file / no_text_layer / error, pages, chunks
-uv run python -m pipeline.cli report
-
-# Tests
-uv run pytest
-```
-
-Re-running `process` skips issues already done and retries errors. `--force` redoes everything, `--limit N` processes only N issues, `--workers N` sets parallelism (default: CPU threads − 2).
-
-
-### Embedding, keyword index and S3 Vectors
-
-```bash
+# Embedding and keyword index
 uv run python -m pipeline.cli embed --years 1981          # bge-m3 on the local GPU -> data/embeddings/
 uv run python -m pipeline.cli fts --years 1981            # SQLite FTS5 -> data/fts.sqlite
-uv run python -m pipeline.cli search "Tito" --backend fts
-uv run python -m pipeline.cli compat                      # needs OPENROUTER_API_KEY in .env
+uv run python -m pipeline.cli compat                      # local vs OpenRouter bge-m3 vectors
 
-# S3 Vectors: dry run by default - prints vectors, GB and cost, sends nothing
+# S3 Vectors: dry run by default (prints vectors, GB and cost, sends nothing)
 uv run python -m pipeline.cli upload --years 1981
-# Real upload (costs money): needs --yes; capped by --max-vectors and --max-cost-usd
-uv run python -m pipeline.cli upload --years 1981 --yes --create-index
-uv run python -m pipeline.cli search "Tito" --backend vectors
+uv run python -m pipeline.cli upload --years 1981 --yes --create-index   # costs money; capped
+
+# Page scans: estimate first, then upload (dry run unless --yes)
+uv run python -m pipeline.cli pages-sample --source D:/rilindja
+uv run python -m pipeline.cli pages-upload --source D:/rilindja --years 1981
+
+# Search and evaluation
+uv run python -m pipeline.cli search "Tito" --backend fts
+uv run python -m pipeline.cli eval --golden eval/golden-1981.json           # retrieval (free)
+uv run python -m pipeline.cli eval-answers --golden eval/golden-1981.json   # LLM answers (a few cents)
 ```
 
-`scripts/embed_and_store.py` (the old Qdrant path) is kept for reference; the app no longer uses it.
+`process` skips issues already done and retries errors; `--force` redoes everything, `--limit N` caps the count, `--workers N` sets parallelism. Golden sets and results are in [`eval/`](eval/README.md).
 
 ## Running the app
 
 ```bash
-# Option 1: local dev (needs OPENROUTER_API_KEY and AWS credentials that can query the index)
-uv run uvicorn app.main:app --port 8080
-API_URL=http://127.0.0.1:8080 uv run streamlit run app/ui.py
+# Local dev (needs OPENROUTER_API_KEY and AWS credentials that can query the index)
+uv run uvicorn app.main:app --port 8000
+API_URL=http://127.0.0.1:8000 uv run uvicorn --factory app.web:create_app --port 8080
+# -> http://localhost:8080
 
-# Option 2: Docker (build data/fts.sqlite first, or Docker creates an empty directory there)
-docker compose up --build
+# Or Docker (build data/fts.sqlite first)
+docker compose up --build   # -> http://localhost:8080
 ```
 
 Deploying to operavps: [`deploy/README.md`](deploy/README.md).
 
-**Endpoints:**
-- UI: http://localhost:8501
-- API: http://localhost:8088 (Docker) or http://localhost:8080 (local)
+### API
+
 - `GET /health`: liveness, keyword index and key present, questions used today. Makes no paid calls.
 - `POST /search` with `{query, year_from?, year_to?, limit?, mode?}`
   - `query`: 1–500 chars; `limit`: 1–20; years: 1945–1990 with `year_from <= year_to`
   - `mode`: `hybrid` (default), `dense` or `keyword` (FTS only, no embedding call)
+  - Returns `{query, answer, sources}`; each source has date, page, excerpt and a presigned `page_image_url` when scans are configured
   - Errors: 422 bad input, 429 rate limit or daily cap, 502 upstream failure, 503 no API key
 
-## Application structure
+The site (`rilindja-web`) forwards only `POST /api/search` to the API, passing on the client address so the rate limit still applies.
+
+## Code layout
 
 ```
 app/
+  main.py          # FastAPI application
+  web.py           # The site: serves web/ and forwards /api/search to the API
   config.py        # Settings (extends pipeline settings: bucket, index, region)
   models.py        # Request/response schemas and validation
   embedding.py     # Question embedding via OpenRouter bge-m3
   retrieval.py     # S3 Vectors + FTS5 search, RRF fusion
-  generation.py    # LLM client + prompt template
+  generation.py    # LLM client and prompt
+  context.py       # Optional whole-page context for the LLM (off by default)
+  scans.py         # Presigned page-scan URLs and article crops
   limits.py        # Rate limit and daily question cap
-  main.py          # FastAPI application
-  ui.py            # Streamlit frontend
+web/
+  index.html       # The site
+  answer.js        # Renders answers: Markdown, lists, citation links
+pipeline/          # Local pipeline: extraction, chunking, embedding, FTS, uploads, eval
+deploy/            # operavps: compose file, deploy script, IAM policy
+eval/              # Golden sets and results
 ```
 
 ## Configuration
@@ -109,39 +118,25 @@ All settings via `.env` (see `.env.example`):
 | Variable | Purpose |
 |---|---|
 | `OPENROUTER_API_KEY` | Question embedding and answers. Optional at startup; `/search` returns 503 without it |
-| `LLM_MODEL` | Answer model (default: `google/gemini-2.5-flash`) |
-| `AWS_REGION`, `VECTOR_BUCKET`, `VECTOR_INDEX` | S3 Vectors index (defaults: `us-east-1`, `rilindja-vectors`, `rilindja-bge-m3-v1`) |
-| `FTS_PATH` | Keyword index (default: `data/fts.sqlite`); hybrid falls back to dense without it |
+| `LLM_MODEL` | Answer model (default `google/gemini-2.5-flash`) |
+| `AWS_REGION`, `VECTOR_BUCKET`, `VECTOR_INDEX` | S3 Vectors index (defaults `us-east-1`, `rilindja-vectors`, `rilindja-bge-m3-v2`) |
+| `PAGES_BUCKET` | Private bucket with the page scans; without it sources have no scans |
+| `FTS_PATH` | Keyword index (default `data/fts.sqlite`); hybrid falls back to dense without it |
 | `RATE_LIMIT_PER_MINUTE` | Questions per client per minute (default 6) |
 | `DAILY_QUESTION_CAP` | Questions per day across all clients (default 60) |
 
-## v1 corpus
+## Development
 
-9 issues spanning 1948–1988, deliberately chosen across the difficulty distribution:
+```bash
+uv run ruff check .
+uv run pytest
+```
 
-| Issue date | Pages | Profile |
-|---|---|---|
-| 1948-01-08 | 6 | Pre-reform Gheg |
-| 1956-07-01 | 10 | Mid-1950s baseline |
-| 1963-05-04 | 12 | Late pre-reform |
-| 1969-03-01 | 20 | 1960s baseline |
-| 1974-03-01 | 18 | Early post-reform |
-| 1978-09-01 | 16 | 1970s baseline |
-| 1981-04-01 | 20 | Kosovo protests era |
-| 1984-05-10 | 16 | Clean modern Albanian |
-| 1988-11-01 | 20 | Political shift era |
+CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs both on every push to `main` and every pull request.
 
-All issues have usable embedded text layers (150 DPI). OCR skipped for v1 — direct extraction via PyMuPDF.
+## Known limitations
 
-## Known limitations (v1)
-
-- Pre-1972 orthography not handled — retrieval is worse on early issues
-- Articles not reconstructed across pages
-- No headline-body linking
-- Chunks = raw text blocks (no merging)
-- Single embedding model, no benchmarking
-- 9 issues only, not full corpus
-
-## Roadmap
-
-Tracked via [GitHub Issues](https://github.com/xhepi6/rag-rl/issues), organized by priority labels (P0–P3).
+- Text comes from the PDFs' embedded OCR layer, which has reading errors, especially in issues from before the 1972 orthography reform
+- Some years are missing from the source archive (1945–47, 1949–54, 1972, 1989–90), and most 1987 files are empty
+- Articles are not reconstructed across pages
+- The daily question counter lives in memory and resets when the API restarts

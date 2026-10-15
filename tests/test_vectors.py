@@ -7,7 +7,7 @@ from pipeline.vectors import (
 )
 from tests.fakes import FakeEmbedder, FakeS3Vectors, client_error
 
-B, I = "rilindja-vectors", "rilindja-bge-m3-v1"
+BUCKET, INDEX = "rilindja-vectors", "rilindja-bge-m3-v1"
 
 
 def _items(n, prefix="1981-04-01"):
@@ -19,15 +19,15 @@ def _items(n, prefix="1981-04-01"):
 
 def _ready():
     c = FakeS3Vectors()
-    create_index(c, B, I)
+    create_index(c, BUCKET, INDEX)
     return c
 
 
 def test_create_index_config():
     c = FakeS3Vectors()
-    assert not index_exists(c, B, I)
-    create_index(c, B, I)
-    assert index_exists(c, B, I)
+    assert not index_exists(c, BUCKET, INDEX)
+    create_index(c, BUCKET, INDEX)
+    assert index_exists(c, BUCKET, INDEX)
     call = next(kw for name, kw in c.calls if name == "create_index")
     assert call["dimension"] == 1024
     assert call["distanceMetric"] == "cosine"
@@ -37,9 +37,9 @@ def test_create_index_config():
 
 def test_create_index_reuses_existing_bucket():
     c = FakeS3Vectors()
-    c.create_vector_bucket(vectorBucketName=B)
-    create_index(c, B, I)
-    assert index_exists(c, B, I)
+    c.create_vector_bucket(vectorBucketName=BUCKET)
+    create_index(c, BUCKET, INDEX)
+    assert index_exists(c, BUCKET, INDEX)
 
 
 def test_chunk_metadata_shape_and_truncation():
@@ -54,27 +54,27 @@ def test_chunk_metadata_shape_and_truncation():
 
 def test_put_batches_of_500():
     c = _ready()
-    put_vectors(c, B, I, _items(1201))
+    put_vectors(c, BUCKET, INDEX, _items(1201))
     counts = [kw["count"] for name, kw in c.calls if name == "put_vectors"]
     assert counts == [500, 500, 201]
-    assert len(c.vectors[(B, I)]) == 1201
+    assert len(c.vectors[(BUCKET, INDEX)]) == 1201
 
 
 def test_put_skips_zero_vectors():
     c = _ready()
     items = _items(2)
     items.append(("zero", [0.0] * 1024, {}))
-    put_vectors(c, B, I, items)
-    assert "zero" not in c.vectors[(B, I)]
-    assert len(c.vectors[(B, I)]) == 2
+    put_vectors(c, BUCKET, INDEX, items)
+    assert "zero" not in c.vectors[(BUCKET, INDEX)]
+    assert len(c.vectors[(BUCKET, INDEX)]) == 2
 
 
 def test_put_retries_throttling():
     c = _ready()
     c.fail_next = [client_error("TooManyRequestsException"), client_error("ServiceUnavailableException")]
     slept = []
-    put_vectors(c, B, I, _items(3), sleep=slept.append)
-    assert len(c.vectors[(B, I)]) == 3
+    put_vectors(c, BUCKET, INDEX, _items(3), sleep=slept.append)
+    assert len(c.vectors[(BUCKET, INDEX)]) == 3
     assert slept == [1, 2]
 
 
@@ -82,24 +82,24 @@ def test_put_gives_up():
     c = _ready()
     c.fail_next = [client_error("TooManyRequestsException")] * 10
     with pytest.raises(ClientError):
-        put_vectors(c, B, I, _items(1), sleep=lambda s: None)
+        put_vectors(c, BUCKET, INDEX, _items(1), sleep=lambda s: None)
 
 
 def test_put_does_not_retry_validation_errors():
     c = _ready()
     c.fail_next = [client_error("ValidationException")]
     with pytest.raises(ClientError):
-        put_vectors(c, B, I, _items(1), sleep=lambda s: pytest.fail("must not retry"))
+        put_vectors(c, BUCKET, INDEX, _items(1), sleep=lambda s: pytest.fail("must not retry"))
 
 
 def test_delete_in_batches():
     c = _ready()
     items = _items(700)
-    put_vectors(c, B, I, items)
-    delete_keys(c, B, I, [k for k, _, _ in items])
+    put_vectors(c, BUCKET, INDEX, items)
+    delete_keys(c, BUCKET, INDEX, [k for k, _, _ in items])
     sizes = [len(kw["keys"]) for name, kw in c.calls if name == "delete_vectors"]
     assert sizes == [500, 200]
-    assert c.vectors[(B, I)] == {}
+    assert c.vectors[(BUCKET, INDEX)] == {}
 
 
 def test_year_filter():
@@ -112,9 +112,9 @@ def test_year_filter():
 def test_query_returns_nearest_with_metadata():
     c = _ready()
     items = _items(5) + _items(5, prefix="1987-01-03")
-    put_vectors(c, B, I, items)
+    put_vectors(c, BUCKET, INDEX, items)
     target = items[7]
-    hits = query(c, B, I, target[1], top_k=3, flt=year_filter(1987, None))
+    hits = query(c, BUCKET, INDEX, target[1], top_k=3, flt=year_filter(1987, None))
     assert hits[0]["key"] == target[0]
     assert hits[0]["metadata"]["issue_date"] == "1987-01-03"
     assert all(h["metadata"]["year"] == 1987 for h in hits)
@@ -126,8 +126,8 @@ def test_put_rounds_values_to_shrink_the_request():
 
     c = _ready()
     items = _items(2)
-    put_vectors(c, B, I, items)
-    stored = c.vectors[(B, I)][items[0][0]]["data"]
+    put_vectors(c, BUCKET, INDEX, items)
+    stored = c.vectors[(BUCKET, INDEX)][items[0][0]]["data"]
     assert all(round(x, 5) == x for x in stored)
     v = np.array(stored)
     assert abs(np.linalg.norm(v) - 1) < 1e-3
@@ -136,23 +136,23 @@ def test_put_rounds_values_to_shrink_the_request():
 
 def test_put_drops_vectors_that_round_to_zero():
     c = _ready()
-    put_vectors(c, B, I, [("tiny", [1e-7] * 1024, {})] + _items(1))
-    assert "tiny" not in c.vectors[(B, I)]
+    put_vectors(c, BUCKET, INDEX, [("tiny", [1e-7] * 1024, {})] + _items(1))
+    assert "tiny" not in c.vectors[(BUCKET, INDEX)]
 
 
 def test_put_parallel_batches_store_everything():
     c = _ready()
-    put_vectors(c, B, I, _items(1700), workers=4)
+    put_vectors(c, BUCKET, INDEX, _items(1700), workers=4)
     counts = sorted(kw["count"] for name, kw in c.calls if name == "put_vectors")
     assert counts == [200, 500, 500, 500]
-    assert len(c.vectors[(B, I)]) == 1700
+    assert len(c.vectors[(BUCKET, INDEX)]) == 1700
 
 
 def test_put_parallel_failure_raises():
     c = _ready()
     c.fail_next = [None, client_error("AccessDeniedException")]
     with pytest.raises(ClientError):
-        put_vectors(c, B, I, _items(1700), workers=2)
+        put_vectors(c, BUCKET, INDEX, _items(1700), workers=2)
 
 
 def test_bulk_client_config_is_patient_enough_for_uploads():

@@ -12,7 +12,7 @@ RUN uv sync --frozen --no-default-groups --no-install-project
 
 COPY app/ app/
 COPY pipeline/ pipeline/
-# The UI prototypes (rilindja-web) run from this same image: app/web.py serves them.
+# The site (rilindja-web) runs from this same image: app/web.py serves web/.
 COPY web/ web/
 RUN uv sync --frozen --no-default-groups && useradd --system --no-create-home app
 

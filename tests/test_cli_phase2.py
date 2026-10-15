@@ -6,7 +6,7 @@ from pipeline.upload import record_path
 from pipeline.vectors import create_index
 from tests.fakes import FakeEmbedder, FakeS3Vectors
 
-B, I = "rilindja-vectors", "rilindja-bge-m3-v1"
+BUCKET, INDEX = "rilindja-vectors", "rilindja-bge-m3-v1"
 
 
 def _issue(out, date, texts):
@@ -68,16 +68,16 @@ def test_upload_requires_existing_index_unless_create(tmp_path, capsys):
     assert [name for name, _ in client.calls] == ["get_index"]
 
     assert _run(["upload", "--model", "fake", "--yes", "--create-index"], tmp_path, client=client) == 0
-    assert record_path(tmp_path, B, I, "1981-04-01").exists()
+    assert record_path(tmp_path, BUCKET, INDEX, "1981-04-01").exists()
 
 
 def test_upload_real_run(tmp_path, capsys):
     _issue(tmp_path, "1981-04-01", ["Tito", "Kosova"])
     _run(["embed"], tmp_path, embedder=FakeEmbedder())
     client = FakeS3Vectors()
-    create_index(client, B, I)
+    create_index(client, BUCKET, INDEX)
     assert _run(["upload", "--model", "fake", "--yes"], tmp_path, client=client) == 0
-    assert len(client.vectors[(B, I)]) == 2
+    assert len(client.vectors[(BUCKET, INDEX)]) == 2
 
 
 def test_fts_and_search_commands(tmp_path, capsys):
@@ -93,7 +93,7 @@ def test_vector_search_command(tmp_path, capsys):
     emb = FakeEmbedder()
     _run(["embed"], tmp_path, embedder=emb)
     client = FakeS3Vectors()
-    create_index(client, B, I)
+    create_index(client, BUCKET, INDEX)
     _run(["upload", "--model", "fake", "--yes"], tmp_path, client=client)
     capsys.readouterr()
     code = _run(["search", "Tito vizitoi Prishtinën", "--backend", "vectors"], tmp_path,
@@ -116,7 +116,7 @@ def test_upload_error_prints_clear_message(tmp_path, capsys):
     _issue(tmp_path, "1981-04-02", ["Kosova"])
     _run(["embed"], tmp_path, embedder=FakeEmbedder())
     client = FakeS3Vectors()
-    create_index(client, B, I)
+    create_index(client, BUCKET, INDEX)
     from tests.fakes import client_error
     client.fail_next = [None, client_error("AccessDeniedException")]
     # Serial run: with parallel workers the done-count at the stop depends on timing.
@@ -133,7 +133,7 @@ def test_upload_interrupt_exits_130(tmp_path, capsys):
     _issue(tmp_path, "1981-04-01", ["Tito"])
     _run(["embed"], tmp_path, embedder=FakeEmbedder())
     client = FakeS3Vectors()
-    create_index(client, B, I)
+    create_index(client, BUCKET, INDEX)
     client.fail_next = [KeyboardInterrupt()]
     assert _run(["upload", "--model", "fake", "--yes"], tmp_path, client=client) == 130
     assert "re-run" in capsys.readouterr().out
@@ -176,7 +176,7 @@ def test_upload_parallel_workers_flag(tmp_path, capsys):
         _issue(tmp_path, d, [f"{d} Tito"])
     _run(["embed"], tmp_path, embedder=FakeEmbedder())
     client = FakeS3Vectors()
-    create_index(client, B, I)
+    create_index(client, BUCKET, INDEX)
     assert _run(["upload", "--model", "fake", "--yes", "--workers", "3"], tmp_path, client=client) == 0
-    assert len(client.vectors[(B, I)]) == 3
+    assert len(client.vectors[(BUCKET, INDEX)]) == 3
     assert "sent" in capsys.readouterr().out

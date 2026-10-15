@@ -6,7 +6,7 @@ def test_defaults(monkeypatch):
     s = PipelineSettings(_env_file=None)
     assert s.openrouter_api_key is None
     assert s.vector_bucket == "rilindja-vectors"
-    assert s.vector_index == "rilindja-bge-m3-v1"
+    assert s.vector_index == "rilindja-bge-m3-v2"
     assert s.aws_region == "us-east-1"
 
 
