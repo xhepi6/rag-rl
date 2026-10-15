@@ -30,13 +30,13 @@
 <details id="review" class="review"><summary>Prototip · Paneli i provës</summary><div class="review-panel"><div><label for="scenario">Gjendja për provë</label><select id="scenario"><option value="success">Përgjigje me burime</option><option value="empty">Pa rezultate</option><option value="429">Gabim 429</option><option value="503">Gabim 503</option><option value="network">Gabim rrjeti</option><option value="slow">Pritje 10 sekonda</option></select></div><button type="button" class="secondary" id="preview">Shfaq gjendjen</button><button type="button" class="secondary" id="reset">Ekrani fillestar</button></div><p id="mock-note">Të dhëna demonstrimi: çdo pyetje përdor të njëjtin grup prej 5 burimesh për universitetin. Pamjet janë ilustrime, jo skanime autentike. Filtrat e viteve dhe numri i burimeve zbatohen; mënyra e kërkimit dërgohet në kërkesë.</p></details>
 </div>
 <dialog id="viewer" aria-labelledby="viewer-title"><div class="viewer-toolbar"><strong id="viewer-title">Faqja e gazetës</strong><button id="zoom-out" type="button" aria-label="Zvogëloni pamjen">−</button><span id="zoom-value" aria-live="polite">100%</span><button id="zoom-in" type="button" aria-label="Zmadhoni pamjen">+</button><button id="close-viewer" type="button">Mbyll ✕</button></div><div class="viewport"><img id="full-scan" alt=""></div><p id="viewer-note" class="viewer-note"></p></dialog>
-<script src="/v/answer.js"></script>
+<script src="/answer.js"></script>
 <script>
 'use strict';
 // Set MOCK=false to POST to /search on your backend origin.
 // Serve this file from that origin (or set API_URL and configure CORS).
 const MOCK = false;
-const API_URL = '/v/api/search';
+const API_URL = '/api/search';
 const $ = id => document.getElementById(id);
 const esc = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // Offline, clearly labeled illustrative newspaper pages, not historical facsimiles.

@@ -6,8 +6,8 @@ Nothing here runs automatically. Every step changes the server, AWS or DNS, so d
 
 | Container | Image | RAM cap | Reachable from |
 |---|---|---|---|
-| `rilindja-ui` | Streamlit | 400 MB | Caddy (public) |
-| `rilindja-api` | FastAPI, no model | 300 MB | `rilindja-ui` only (private `rilindja_internal` network) |
+| `rilindja-web` | The site (`app/web.py`, `web/index.html`), API image | 120 MB | Caddy (public) |
+| `rilindja-api` | FastAPI, no model | 300 MB | `rilindja-web` only (private `rilindja_internal` network) |
 
 Each question makes one OpenRouter embedding call, one S3 Vectors query and one OpenRouter chat call. The API caps this with a per-client rate limit (`RATE_LIMIT_PER_MINUTE`, default 6) and a global daily cap (`DAILY_QUESTION_CAP`, default 60). `/health` makes no paid calls.
 
@@ -46,10 +46,9 @@ ssh operavps
 cd /opt/apps/rag-rl
 rm -rf src && mkdir src && git -C /path/to/clone archive main | tar -x -C src   # or pipe git archive over ssh
 docker build -t rilindja-api:live -f src/Dockerfile.api src
-docker build -t rilindja-ui:live -f src/Dockerfile.ui src
 cp src/deploy/docker-compose.yml docker-compose.yml
-docker compose up -d
-docker compose ps        # both healthy
+docker compose up -d --remove-orphans
+docker compose ps        # both up, the API healthy
 free -m                  # RAM headroom
 ```
 
@@ -59,8 +58,8 @@ Add a DNS A record for the subdomain, then add this to `caddy-infra/conf/Caddyfi
 
 ```
 rilindja.xhepi.dev {
-    reverse_proxy rilindja-ui:8501
+    reverse_proxy rilindja-web:8080
 }
 ```
 
-Streamlit uses a websocket; Caddy proxies it without extra config.
+The Streamlit UI (`app/ui.py`, `Dockerfile.ui`) is no longer deployed; run it locally with the root `docker-compose.yml`.

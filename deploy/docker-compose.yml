@@ -27,28 +27,13 @@ services:
       start_period: 15s
       retries: 3
     # Private network only: Caddy and the other sites on proxy_network cannot reach the API,
-    # so the per-client rate limit can trust the X-Forwarded-For the UI and rilindja-web pass on.
+    # so the per-client rate limit can trust the X-Forwarded-For rilindja-web passes on.
     networks:
       - rilindja_internal
 
-  rilindja-ui:
-    container_name: rilindja-ui
-    image: rilindja-ui:live
-    restart: unless-stopped
-    environment:
-      - API_URL=http://rilindja-api:8000
-    expose:
-      - "8501"
-    mem_limit: 400m
-    depends_on:
-      rilindja-api:
-        condition: service_healthy
-    networks:
-      - proxy_network
-      - rilindja_internal
-
-  # UI prototypes at /v/ (app/web.py), from the API image. Caddy routes /v/* here; it forwards
-  # only POST /v/api/search to the private API, passing on Caddy's X-Forwarded-For.
+  # The public site (app/web.py, web/index.html), from the API image. Caddy routes
+  # rilindja.xhepi.dev here; it forwards only POST /api/search to the private API,
+  # passing on Caddy's X-Forwarded-For.
   rilindja-web:
     container_name: rilindja-web
     image: rilindja-api:live

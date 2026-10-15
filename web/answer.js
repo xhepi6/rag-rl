@@ -1,4 +1,4 @@
-// The answer formatter all three /v/ designs share. The model asks for "(date, p.X)"
+// The answer formatter of the site (web/index.html). The model asks for "(date, p.X)"
 // citations but also writes "f.10", "faqja 10" or several in one bracket, and sometimes
 // answers in Markdown. formatAnswer turns that into safe HTML: paragraphs, lists,
 // <strong>/<em>, and every citation that names a returned source handed to

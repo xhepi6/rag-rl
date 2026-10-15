@@ -1,4 +1,4 @@
-"""web/answer.js, the answer formatter all three /v/ designs share, run under Node."""
+"""web/answer.js, the answer formatter of the site, run under Node."""
 
 import json
 import shutil

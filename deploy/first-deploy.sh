@@ -55,14 +55,15 @@ ssh "$HOST" "ls -lh $DIR/data/fts.sqlite"
 echo "== 4/5 Build images and start"
 ssh "$HOST" "set -e; cd $DIR
   docker build -q -t rilindja-api:live -f src/Dockerfile.api src
-  docker build -q -t rilindja-ui:live -f src/Dockerfile.ui src
   cp src/deploy/docker-compose.yml docker-compose.yml
-  docker compose up -d --force-recreate  # a file bind mount keeps the old inode after mv
+  # --force-recreate: a file bind mount keeps the old inode after mv.
+  # --remove-orphans: removes containers dropped from the file (the old Streamlit UI).
+  docker compose up -d --force-recreate --remove-orphans
   for i in \$(seq 1 30); do
     [ \"\$(docker inspect -f '{{.State.Health.Status}}' rilindja-api)\" = healthy ] && break; sleep 2
   done
   docker compose ps
-  docker exec rilindja-ui .venv/bin/python -c \"import httpx; print(httpx.get('http://rilindja-api:8000/health').json())\"
+  docker exec rilindja-web .venv/bin/python -c \"import httpx; print(httpx.get('http://rilindja-api:8000/health').json())\"
   free -m | head -2"
 
-echo "== 5/5 Done. Next: push the Caddy entry in caddy-infra to publish https://rilindja.xhepi.dev"
+echo "== 5/5 Done: https://rilindja.xhepi.dev (Caddy routes it to rilindja-web)"
