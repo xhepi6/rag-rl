@@ -26,7 +26,7 @@
 </form>
 <main id="main" tabindex="-1">
 <section id="welcome" class="welcome"><div><div class="kicker">Si funksionon</div><h2>Pyetni arkivin e Rilindjes.</h2><p class="intro">Kërkimi gjen faqet më të përshtatshme nga 132 836 faqe të gazetës (1945–1990) dhe shkruan një përgjigje që citon datën dhe faqen. Klikoni një citim për të parë faqen e skanuar.</p></div><div class="examples"><h3>Shembuj</h3><button class="example" type="button"><span>01</span>Kur u hap Universiteti i Prishtinës?<span aria-hidden="true">↗</span></button><button class="example" type="button"><span>02</span>Çfarë shkruhej për Kuvendin e Krahinës?<span aria-hidden="true">↗</span></button><button class="example" type="button"><span>03</span>Si festohej 28 Nëntori në Kosovë?<span aria-hidden="true">↗</span></button><button class="example" type="button"><span>04</span>Si u zhvillua jeta kulturore në Prishtinë?<span aria-hidden="true">↗</span></button></div></section>
-<section id="today" class="today" hidden aria-labelledby="today-title"><div class="section-top"><h3 id="today-title">Më këtë ditë</h3><span id="today-meta" class="meta"></span></div><div id="today-grid" class="today-grid"></div><button id="today-all" class="secondary" type="button" hidden></button></section>
+<section id="today" class="today" hidden aria-labelledby="today-title"><div class="section-top"><h3 id="today-title">Në këtë ditë</h3><span id="today-meta" class="meta"></span></div><div id="today-grid" class="today-grid"></div><button id="today-all" class="secondary" type="button" hidden></button></section>
 <section id="results" hidden><div class="kicker">Pyetja juaj</div><h2 id="headline" class="banner"></h2><div id="loading" class="state" hidden role="status"><h3>Duke kërkuar…</h3><p>Zakonisht zgjat 5–15 sekonda.</p><div class="progress" aria-hidden="true"></div><p id="wait-note" hidden>Po zgjat më shumë se zakonisht.</p></div>
 <div id="error" class="state" hidden role="alert"><div class="kicker">Kërkimi dështoi</div><h3 id="error-text"></h3><button id="retry" class="secondary" type="button">Provo përsëri</button></div>
 <div id="completed" hidden><div class="lead-top"><h3>Përgjigja</h3><span class="byline">Gjeneruar automatikisht nga burimet më poshtë</span></div><div id="answer" class="answer"></div><p class="answer-note">Përgjigja mund të ketë gabime. Kontrolloni citimet.</p><section aria-labelledby="sources-heading"><div class="section-top"><h3 id="sources-heading">Burimet</h3><span id="source-count" class="meta"></span></div><div id="source-grid" class="source-grid"></div><p id="no-results" hidden>Nuk u gjet asnjë burim. Provoni fjalë të tjera ose një periudhë më të gjerë.</p></section></div></section>
@@ -163,7 +163,7 @@ async function loadToday(){
  try{
   const r=await fetch(`/api/today?month=${month}&day=${day}`);if(!r.ok)return;
   const issues=(await r.json()).issues||[];if(!issues.length)return;
-  $('today-title').textContent=`Më këtë ditë: ${albanianDay(month,day)}`;
+  $('today-title').textContent=`Në këtë ditë: ${albanianDay(month,day)}`;
   $('today-meta').textContent=`${issues.length} numra nga ${issues[0].date.slice(0,4)} deri ${issues.at(-1).date.slice(0,4)}`;
   const show=list=>$('today-grid').replaceChildren(...list.map(dayCard));
   const titled=issues.filter(i=>i.headlines.length);
