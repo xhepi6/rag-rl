@@ -144,3 +144,41 @@ def test_format_2_file_is_rejected(tmp_path):
         page_chunks(db, "1981-04-01", 1)
     with pytest.raises(FtsVersionError):
         build(tmp_path, [])
+
+
+def _issues(out, pages_by_date):
+    """Issues whose pages each hold one chunk: {date: [page, ...]}."""
+    for date, pages in pages_by_date.items():
+        write_issue(issue_path(out, date), [
+            {"chunk_id": f"{date}-p{p}-c000", "issue_date": date, "page": p,
+             "bbox": [0, 0, 1, 1], "text_clean": f"Faqja {p}"} for p in pages])
+    build(out, sorted(pages_by_date))
+    return fts_path(out)
+
+
+def test_issue_pages_is_the_last_page_with_text(tmp_path):
+    from pipeline.fts import issue_pages
+
+    db = _issues(tmp_path, {"1981-04-01": [1, 2, 5], "1981-04-02": [1]})
+    assert issue_pages(db, "1981-04-01") == 5  # page 3 and 4 had no text but are scanned
+    assert issue_pages(db, "1981-04-03") == 0
+
+
+def test_adjacent_issues_skip_days_without_an_issue(tmp_path):
+    from pipeline.fts import adjacent_issues
+
+    db = _issues(tmp_path, {"1981-03-30": [1], "1981-04-01": [1], "1981-04-05": [1]})
+    assert adjacent_issues(db, "1981-04-01") == ("1981-03-30", "1981-04-05")
+    assert adjacent_issues(db, "1981-04-03") == ("1981-04-01", "1981-04-05")
+    assert adjacent_issues(db, "1981-03-30") == (None, "1981-04-01")
+    assert adjacent_issues(db, "1981-04-05") == ("1981-04-01", None)
+
+
+def test_issues_on_day_across_years(tmp_path):
+    from pipeline.fts import issues_on_day
+
+    db = _issues(tmp_path, {"1965-10-16": [1, 2], "1981-10-16": [1], "1981-10-17": [1],
+                            "1955-10-16": [2]})  # 1955: no text on page 1, still an issue
+    assert issues_on_day(db, 10, 16) == ["1955-10-16", "1965-10-16", "1981-10-16"]
+    assert issues_on_day(db, 2, 29) == []
+

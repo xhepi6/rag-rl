@@ -8,6 +8,7 @@ from fastapi import FastAPI, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 
+from app.archive import add_archive_routes
 from app.config import Settings, get_settings
 from app.context import page_contexts
 from app.embedding import embed_query
@@ -110,6 +111,7 @@ def create_app(settings: Settings | None = None, client_factory=None, embed=embe
                 src.page_image_url = urls.get((src.date, src.page))
         return response
 
+    add_archive_routes(app, settings, scans_client)
     return app
 
 

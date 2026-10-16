@@ -6,9 +6,10 @@
 <style>
 :root{--paper:#f3eee3;--ink:#25251f;--muted:#656055;--red:#963e32;--rule:#aaa294;--wash:#e9e2d5;--white:#faf7ef;--body:Georgia,'Times New Roman',serif;--display:Georgia,'Times New Roman',serif;--ui:Arial,Helvetica,sans-serif;--max:1260px;--gap:28px;--shadow:0 5px 12px #25251f24}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body)}button,input,select{font:inherit}button,a,input,select,summary{ -webkit-tap-highlight-color:transparent}button,a,summary{cursor:pointer}button{color:inherit}a{color:var(--red)}:focus-visible{outline:3px solid var(--red);outline-offset:4px}main:focus{outline:none}button:disabled{cursor:wait;opacity:.65}[hidden]{display:none!important}.sheet{max-width:var(--max);margin:auto;padding:24px 44px 30px}.eyebrow,.kicker,.dateline,.section-label,.meta{font-family:var(--ui);font-size:11px;letter-spacing:1.5px;text-transform:uppercase}.eyebrow{display:flex;justify-content:space-between;border-top:1px solid var(--ink);padding-top:12px}.edition{color:var(--red)}.masthead{display:grid;grid-template-columns:1fr 3fr 1fr;align-items:center;gap:22px;padding:13px 0 18px}.masthead h1{font-family:var(--display);font-weight:900;letter-spacing:-7px;font-size:clamp(58px,9vw,120px);line-height:.95;text-align:center;margin:0;transform:scaleX(.92)}.mast-note{font-size:14px;line-height:1.5;font-style:italic;max-width:170px}.mast-note:last-child{text-align:right;justify-self:end}.dateline{border-top:4px double var(--ink);border-bottom:1px solid var(--ink);padding:11px 0;display:flex;justify-content:space-between;letter-spacing:1.2px}.search-box{margin-top:25px}.query-label{display:block;font:600 13px var(--ui);margin-bottom:10px}.query-row{display:flex;border:1px solid var(--ink);background:var(--white)}.query-row input{width:100%;min-width:0;border:0;background:transparent;padding:17px 18px;font-size:21px;color:var(--ink)}.primary{border:0;background:var(--ink);color:var(--paper);padding:0 32px;font:600 14px var(--ui)}.primary:hover{background:var(--red)}.query-help{font:11px var(--ui);color:var(--muted);display:flex;justify-content:space-between;margin:8px 0 17px;gap:12px}.index{display:grid;grid-template-columns:105px 1fr 1fr .8fr 2fr;align-items:end;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:14px 0;gap:18px}.index-title{font:12px var(--ui);letter-spacing:2px;align-self:center;color:var(--muted)}.field label{font:12px var(--ui);display:block;margin-bottom:7px}.field input,.field select{width:100%;height:36px;border:1px solid var(--rule);background:transparent;padding:7px;color:var(--ink);font:13px var(--ui);border-radius:0}.validation{font:13px var(--ui);color:var(--red)}main{padding-top:36px;min-height:420px}.welcome{display:grid;grid-template-columns:1.4fr 1fr;gap:70px;align-items:center;padding:15px 0 55px}.kicker{color:var(--red);font-weight:700}.welcome h2{font-size:clamp(36px,5vw,64px);line-height:1.06;letter-spacing:-2px;margin:18px 0}.welcome .intro{font-size:19px;line-height:1.6;max-width:490px;color:var(--muted)}.examples{border-left:1px solid var(--rule);padding-left:28px}.examples h3{font:12px var(--ui);letter-spacing:1.5px;text-transform:uppercase;margin:0 0 18px}.example{display:flex;width:100%;gap:16px;align-items:center;text-align:left;border:0;border-top:1px solid var(--rule);background:transparent;padding:18px 0;font-size:19px;line-height:1.35}.example span:first-child{font:11px var(--ui);color:var(--red)}.example span:last-child{margin-left:auto}.example:hover{color:var(--red)}.banner{font-size:clamp(32px,4.7vw,61px);font-weight:700;letter-spacing:-1.8px;line-height:1.09;margin:13px 0 23px;max-width:1080px;overflow-wrap:anywhere}.lead-top,.section-top{display:flex;justify-content:space-between;align-items:center;gap:20px;border-top:3px solid var(--ink);border-bottom:1px solid var(--rule);padding:11px 0;margin-bottom:20px}.lead-top h3,.section-top h3{margin:0;font-size:23px}.byline{font:11px var(--ui);color:var(--muted)}.answer{font-size:21px;line-height:1.7;column-count:2;column-gap:40px;column-rule:1px solid var(--rule);overflow-wrap:anywhere}.answer p,.answer ul,.answer ol{margin:0 0 .6em}.answer ul,.answer ol{padding-left:1.2em;break-inside:avoid}.answer > p:first-child::first-letter{float:left;font-size:76px;line-height:.85;padding:12px 10px 0 0;font-weight:700}.citation{font-size:.8em;text-decoration:none;border-bottom:1px solid var(--red);white-space:normal}.citation:hover,.citation.active{background:var(--red);color:var(--white)}.answer-note{font:12px/1.6 var(--ui);color:var(--muted);margin:20px 0 35px}.source-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 0}.source{padding:0 23px;border-right:1px solid var(--rule);scroll-margin-top:24px;transition:background .2s;min-width:0}.source:nth-child(3n+1){padding-left:0}.source:nth-child(3n){border-right:0;padding-right:0}.source.active{background:var(--wash);box-shadow:inset 0 3px var(--red)}.source-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0}.rank{font:italic 25px var(--body);color:var(--red)}.source h4{font-size:24px;line-height:1.15;margin:10px 0 14px}.excerpt{font-size:16px;line-height:1.6;margin:0 0 18px;white-space:pre-line}.clipping{display:block;width:100%;border:0;padding:8px;background:var(--white);box-shadow:var(--shadow);transform:rotate(-1deg)}.source:nth-child(even) .clipping{transform:rotate(1deg)}.clipping img{display:block;width:100%;height:210px;object-fit:cover;object-position:top}.scan-link{border:0;border-bottom:1px solid var(--ink);background:none;padding:0 0 4px;margin:17px 0 5px;font:12px var(--ui)}.scan-link:hover{color:var(--red)}.no-scan{border:1px dashed var(--rule);padding:25px 18px;font:13px/1.6 var(--ui);color:var(--muted)}.no-scan strong{display:block;color:var(--ink);margin-bottom:5px}.state{padding:38px 0 60px;max-width:700px}.state h3{font-size:33px;margin:20px 0 10px}.state p{font-size:18px;line-height:1.6}.state .secondary{margin-top:15px}.secondary{border:1px solid var(--ink);padding:11px 16px;background:transparent;font:13px var(--ui)}.secondary:hover{background:var(--wash)}.progress{height:3px;background:var(--wash);overflow:hidden;margin:30px 0}.progress:after{content:'';display:block;width:35%;height:100%;background:var(--red);animation:press 2s infinite ease-in-out}@keyframes press{from{transform:translateX(-100%)}to{transform:translateX(390%)}}footer{border-top:4px double var(--ink);margin-top:30px;padding-top:15px;display:flex;justify-content:space-between;gap:20px;font:11px/1.7 var(--ui);color:var(--muted)}dialog{padding:0;border:1px solid var(--rule);background:var(--paper);color:var(--ink);width:min(1100px,95vw);max-width:95vw;max-height:94dvh}dialog::backdrop{background:#171713dc}.viewer-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--rule);font:13px var(--ui)}.viewer-toolbar strong{margin-right:auto}.viewer-toolbar button{padding:9px 12px;border:1px solid var(--rule);background:transparent}.viewport{height:74dvh;overflow:auto;padding:20px}.viewport img{display:block;width:100%;max-width:none;height:auto;margin:auto}.viewer-note{padding:0 18px;font:11px var(--ui);color:var(--muted)}.skip{position:absolute;left:15px;top:-80px;background:var(--paper);padding:12px;z-index:5}.skip:focus{top:10px}
+.advanced{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}.advanced summary{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:14px 0;font:600 13px var(--ui);list-style:none}.advanced summary::-webkit-details-marker{display:none}.advanced summary>span:first-child:before{content:'+';display:inline-block;width:1.1em;color:var(--red)}.advanced[open] summary>span:first-child:before{content:'−'}.advanced summary>span:first-child{white-space:nowrap}.advanced-hint{font:11px var(--ui);color:var(--muted);text-align:right}.advanced .index{border-bottom:0}.browse{display:grid;grid-template-columns:105px minmax(0,1fr) auto 2fr;align-items:end;gap:18px;border-top:1px solid var(--rule);padding:14px 0}.browse .secondary{height:36px;padding:0 16px}.browse-note{font:13px/1.5 var(--ui);color:var(--muted);align-self:center}.browse-note button{border:0;border-bottom:1px solid var(--red);background:none;padding:0;margin:0 14px 0 0;color:var(--red);font:inherit}.today{padding:0 0 50px}.today-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 0}.day{display:flex;flex-direction:column;padding:0 20px;border-right:1px solid var(--rule);min-width:0}.day:nth-child(4n+1){padding-left:0}.day:nth-child(4n){border-right:0;padding-right:0}.day-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--rule);margin-bottom:12px}.day-year{font:700 36px/1 var(--display);letter-spacing:-1px}.day-lines{list-style:none;margin:0 0 auto;padding:0}.day-lines li{font-size:14px;line-height:1.4;padding:0 0 9px;overflow-wrap:anywhere}.day-lines li+li{border-top:1px dotted var(--rule);padding-top:9px}.day-lines .quiet{font:italic 15px var(--body);color:var(--muted)}.day .scan-link{align-self:flex-start}#today-all{margin-top:28px}.pager{display:flex;align-items:center;gap:6px}#page-value{min-width:84px;text-align:center}#full-scan{transition:opacity .15s}#full-scan.loading{opacity:.25}
 @media(min-width:1400px){.sheet{border-left:1px solid #ddd5c6;border-right:1px solid #ddd5c6;margin-top:20px;margin-bottom:20px}}
-@media(max-width:900px){.sheet{padding:20px 25px}.masthead{grid-template-columns:1fr}.mast-note{display:none}.masthead h1{letter-spacing:-4px}.index{grid-template-columns:1fr 1fr 1fr 2fr;gap:12px}.index-title{display:none}.welcome{gap:30px}.source-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.source:nth-child(n){padding:0 20px;border-right:1px solid var(--rule)}.source:nth-child(odd){padding-left:0}.source:nth-child(even){padding-right:0;border-right:0}.answer{font-size:19px;column-gap:28px}}
-@media(max-width:600px){.sheet{padding:16px 18px}.eyebrow{font-size:9px;letter-spacing:1px}.masthead h1{font-size:65px;letter-spacing:-4px}.dateline{font-size:9px;letter-spacing:.6px}.dateline span:last-child{display:none}.query-row input{font-size:17px;padding:15px 12px}.primary{padding:0 19px}.index{grid-template-columns:1fr 1fr}.welcome{grid-template-columns:1fr;gap:25px;padding-top:0}.welcome h2{font-size:42px}.examples{padding-left:0;border-left:0}.answer{column-count:1;font-size:20px}.source-grid{grid-template-columns:1fr}.source:nth-child(n){padding:0 0 25px;border-right:0;border-bottom:1px solid var(--rule)}.clipping img{height:280px}.lead-top{align-items:start;flex-direction:column;gap:8px}.banner{letter-spacing:-1px}footer{flex-direction:column;gap:5px}.section-top .meta{font-size:10px}}
+@media(max-width:900px){.sheet{padding:20px 25px}.masthead{grid-template-columns:1fr}.mast-note{display:none}.masthead h1{letter-spacing:-4px}.index{grid-template-columns:1fr 1fr 1fr 2fr;gap:12px}.index-title{display:none}.welcome{gap:30px}.source-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.source:nth-child(n){padding:0 20px;border-right:1px solid var(--rule)}.source:nth-child(odd){padding-left:0}.source:nth-child(even){padding-right:0;border-right:0}.answer{font-size:19px;column-gap:28px}.browse{grid-template-columns:minmax(0,1fr) auto;gap:12px}.browse-note{grid-column:1/-1}.today-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.day:nth-child(n){padding:0 20px;border-right:1px solid var(--rule)}.day:nth-child(odd){padding-left:0}.day:nth-child(even){padding-right:0;border-right:0}}
+@media(max-width:600px){.sheet{padding:16px 18px}.eyebrow{font-size:9px;letter-spacing:1px}.masthead h1{font-size:65px;letter-spacing:-4px}.dateline{font-size:9px;letter-spacing:.6px}.dateline span:last-child{display:none}.query-row input{font-size:17px;padding:15px 12px}.primary{padding:0 19px}.index{grid-template-columns:1fr 1fr}.welcome{grid-template-columns:1fr;gap:25px;padding-top:0}.welcome h2{font-size:42px}.examples{padding-left:0;border-left:0}.answer{column-count:1;font-size:20px}.source-grid{grid-template-columns:1fr}.source:nth-child(n){padding:0 0 25px;border-right:0;border-bottom:1px solid var(--rule)}.clipping img{height:280px}.lead-top{align-items:start;flex-direction:column;gap:8px}.banner{letter-spacing:-1px}footer{flex-direction:column;gap:5px}.section-top .meta{font-size:10px}.today-grid{grid-template-columns:1fr}.day:nth-child(n){padding:0 0 22px;border-right:0;border-bottom:1px solid var(--rule)}.viewer-toolbar{gap:8px;padding:10px 12px}.pager{order:2;flex-basis:100%;justify-content:space-between}#zoom-value{display:none}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}.progress:after{width:70%}}
 </style>
 </head>
@@ -18,18 +19,23 @@
 <header><div class="eyebrow"><span>Arkivi i Rilindjes</span><span class="edition">1945–1990</span></div><div class="masthead"><div class="mast-note">E përditshme<br>Prishtinë</div><h1>RILINDJA</h1><div class="mast-note">132 836 faqe<br>të skanuara</div></div><div class="dateline"><span>Kërkim në arkiv</span><span>Përgjigje me burime nga faqet e gazetës</span></div></header>
 <form id="search-form" class="search-box">
 <label class="query-label" for="query">Pyetja</label><div class="query-row"><input id="query" name="query" maxlength="500" required placeholder="p.sh. Kuvendi i Krahinës" autocomplete="off" aria-describedby="query-help count"><button class="primary" id="submit" type="submit">Kërko</button></div><div class="query-help"><span id="query-help">Pyetni për një ngjarje, person ose vend, në shqip.</span><span id="count">0 / 500</span></div>
+<details id="advanced" class="advanced"><summary><span>Kërkim i avancuar</span><span id="advanced-state" class="advanced-hint">Periudha · mënyra e kërkimit · shfletimi sipas datës</span></summary>
 <div class="index"><span class="index-title">Filtrat</span><div class="field"><label for="year-from">Viti nga</label><input id="year-from" type="number" min="1945" max="1990" step="1" placeholder="1945" aria-describedby="year-error"></div><div class="field"><label for="year-to">Viti deri</label><input id="year-to" type="number" min="1945" max="1990" step="1" placeholder="1990" aria-describedby="year-error"></div><div class="field"><label for="limit">Burime</label><input id="limit" type="number" min="1" max="20" value="5" required></div><div class="field"><label for="mode">Mënyra e kërkimit</label><select id="mode"><option value="hybrid">Hibrid (kuptim + fjalë)</option><option value="dense">Sipas kuptimit</option><option value="keyword">Fjalë të sakta</option></select></div></div><p id="year-error" class="validation" role="alert" hidden>“Viti nga” duhet të jetë para “Viti deri”.</p>
+<div class="browse"><span class="index-title">Shfleto</span><div class="field"><label for="issue-date">Hapni numrin e një dite</label><input id="issue-date" type="date" min="1945-01-01" max="1990-12-31"></div><button id="open-issue" class="secondary" type="button">Hap numrin</button><div id="browse-note" class="browse-note" role="status"></div></div>
+</details>
 </form>
 <main id="main" tabindex="-1">
 <section id="welcome" class="welcome"><div><div class="kicker">Si funksionon</div><h2>Pyetni arkivin e Rilindjes.</h2><p class="intro">Kërkimi gjen faqet më të përshtatshme nga 132 836 faqe të gazetës (1945–1990) dhe shkruan një përgjigje që citon datën dhe faqen. Klikoni një citim për të parë faqen e skanuar.</p></div><div class="examples"><h3>Shembuj</h3><button class="example" type="button"><span>01</span>Kur u hap Universiteti i Prishtinës?<span aria-hidden="true">↗</span></button><button class="example" type="button"><span>02</span>Çfarë shkruhej për Kuvendin e Krahinës?<span aria-hidden="true">↗</span></button><button class="example" type="button"><span>03</span>Si festohej 28 Nëntori në Kosovë?<span aria-hidden="true">↗</span></button><button class="example" type="button"><span>04</span>Si u zhvillua jeta kulturore në Prishtinë?<span aria-hidden="true">↗</span></button></div></section>
+<section id="today" class="today" hidden aria-labelledby="today-title"><div class="section-top"><h3 id="today-title">Më këtë ditë</h3><span id="today-meta" class="meta"></span></div><div id="today-grid" class="today-grid"></div><button id="today-all" class="secondary" type="button" hidden></button></section>
 <section id="results" hidden><div class="kicker">Pyetja juaj</div><h2 id="headline" class="banner"></h2><div id="loading" class="state" hidden role="status"><h3>Duke kërkuar…</h3><p>Zakonisht zgjat 5–15 sekonda.</p><div class="progress" aria-hidden="true"></div><p id="wait-note" hidden>Po zgjat më shumë se zakonisht.</p></div>
 <div id="error" class="state" hidden role="alert"><div class="kicker">Kërkimi dështoi</div><h3 id="error-text"></h3><button id="retry" class="secondary" type="button">Provo përsëri</button></div>
 <div id="completed" hidden><div class="lead-top"><h3>Përgjigja</h3><span class="byline">Gjeneruar automatikisht nga burimet më poshtë</span></div><div id="answer" class="answer"></div><p class="answer-note">Përgjigja mund të ketë gabime. Kontrolloni citimet.</p><section aria-labelledby="sources-heading"><div class="section-top"><h3 id="sources-heading">Burimet</h3><span id="source-count" class="meta"></span></div><div id="source-grid" class="source-grid"></div><p id="no-results" hidden>Nuk u gjet asnjë burim. Provoni fjalë të tjera ose një periudhë më të gjerë.</p></section></div></section>
 </main>
 <footer><span>Arkivi i Rilindjes · 1945–1990</span><span>Teksti vjen nga OCR dhe mund të ketë gabime leximi.</span></footer>
 </div>
-<dialog id="viewer" aria-labelledby="viewer-title"><div class="viewer-toolbar"><strong id="viewer-title">Faqja e gazetës</strong><button id="zoom-out" type="button" aria-label="Zvogëloni pamjen">−</button><span id="zoom-value" aria-live="polite">100%</span><button id="zoom-in" type="button" aria-label="Zmadhoni pamjen">+</button><button id="close-viewer" type="button">Mbyll ✕</button></div><div class="viewport"><img id="full-scan" alt=""></div><p id="viewer-note" class="viewer-note"></p></dialog>
+<dialog id="viewer" aria-labelledby="viewer-title"><div class="viewer-toolbar"><strong id="viewer-title">Faqja e gazetës</strong><span id="pager" class="pager" hidden><button id="prev-issue" type="button" aria-label="Numri i mëparshëm" title="Numri i mëparshëm">«</button><button id="prev-page" type="button" aria-label="Faqja e mëparshme" title="Faqja e mëparshme">‹</button><span id="page-value" aria-live="polite"></span><button id="next-page" type="button" aria-label="Faqja tjetër" title="Faqja tjetër">›</button><button id="next-issue" type="button" aria-label="Numri tjetër" title="Numri tjetër">»</button></span><button id="zoom-out" type="button" aria-label="Zvogëloni pamjen">−</button><span id="zoom-value" aria-live="polite">100%</span><button id="zoom-in" type="button" aria-label="Zmadhoni pamjen">+</button><button id="close-viewer" type="button">Mbyll ✕</button></div><div class="viewport"><img id="full-scan" alt=""></div><p id="viewer-note" class="viewer-note"></p></dialog>
 <script src="/answer.js"></script>
+<script src="/dates.js"></script>
 <script>
 'use strict';
 const API_URL = '/api/search';
@@ -44,7 +50,8 @@ function count(){ $('count').textContent=`${$('query').value.length} / 500`; }
 $('query').addEventListener('input',()=>{count();$('query').setCustomValidity('');});
 function validateYears(){const bad=$('year-from').value!==''&&$('year-to').value!==''&&+$('year-from').value>+$('year-to').value;$('year-error').hidden=!bad;for(const id of ['year-from','year-to'])$(id).setAttribute('aria-invalid',String(bad));return !bad;}
 ['year-from','year-to'].forEach(id=>$(id).addEventListener('input',validateYears));
-function showState(state){$('welcome').hidden=state!=='start';$('results').hidden=state==='start';for(const id of ['loading','error','completed'])$(id).hidden=id!==state;}
+let todayLoaded=false;
+function showState(state){$('welcome').hidden=state!=='start';$('today').hidden=state!=='start'||!todayLoaded;$('results').hidden=state==='start';for(const id of ['loading','error','completed'])$(id).hidden=id!==state;}
 function setBusy(value){busy=value;$('submit').disabled=value;$('retry').disabled=value;$('submit').textContent=value?'Duke kërkuar…':'Kërko';$('main').setAttribute('aria-busy',String(value));}
 function safeImage(url){if(!url)return null;try{const u=new URL(url,location.href);return ['https:','http:'].includes(u.protocol)?u.href:null;}catch{return null;}}
 function render(data){
@@ -61,7 +68,7 @@ function render(data){
    const btn=document.createElement('button');btn.type='button';btn.className='clipping';btn.setAttribute('aria-label',`Hap skanimin: ${s.date}, faqja ${s.page}`);
    const img=new Image();img.src=url;img.alt=`Skanim i faqes ${s.page}, ${s.date}`;img.loading='lazy';btn.append(img);
    const link=document.createElement('button');link.type='button';link.className='scan-link';link.textContent='Hap faqen e plotë ↗';
-   const open=()=>openScan(s,url);btn.onclick=open;link.onclick=open;
+   const open=()=>openIssue(s.date,+s.page,url);btn.onclick=open;link.onclick=open;
    img.onerror=()=>{btn.hidden=true;const note=document.createElement('p');note.className='no-scan';note.textContent='Pamja nuk u ngarkua. Provoni ta hapni faqen përsëri.';btn.after(note);};article.append(btn,link);
   }else{const note=document.createElement('div');note.className='no-scan';note.innerHTML='<strong>Skanimi mungon.</strong>Vetëm teksti është i disponueshëm.';article.append(note);}
   $('source-grid').append(article);
@@ -72,7 +79,8 @@ $('answer').addEventListener('click',event=>{const link=event.target.closest('.c
 async function submit(event){
  event?.preventDefault();if(busy)return;
  const query=$('query').value.trim();$('query').setCustomValidity(query?'':'Ju lutemi shkruani një pyetje.');
- if(!$('search-form').reportValidity()||!validateYears())return;
+ if(!$('query').checkValidity()){$('search-form').reportValidity();return;}
+ if(!$('search-form').checkValidity()||!validateYears()){$('advanced').open=true;$('search-form').reportValidity();return;}
  const params={query,year_from:$('year-from').value===''?null:+$('year-from').value,year_to:$('year-to').value===''?null:+$('year-to').value,limit:+$('limit').value,mode:$('mode').value};
  const id=++requestId;setBusy(true);$('headline').textContent=query;showState('loading');$('wait-note').hidden=true;
  const wait=setTimeout(()=>{if(id===requestId)$('wait-note').hidden=false;},12000);
@@ -81,9 +89,89 @@ async function submit(event){
 $('search-form').addEventListener('submit',submit);$('retry').onclick=()=>submit();
 document.querySelectorAll('.example').forEach(btn=>btn.onclick=()=>{if(busy)return;$('query').value=btn.childNodes[1].textContent.trim();count();$('search-form').requestSubmit();});
 function updateZoom(){ $('full-scan').style.width=`${zoom}%`;$('zoom-value').textContent=`${zoom}%`;$('zoom-out').disabled=zoom<=50;$('zoom-in').disabled=zoom>=250; }
-function openScan(source,url){lastTrigger=document.activeElement;zoom=100;updateZoom();$('viewer-title').textContent=`${source.date} · faqja ${source.page}`;$('full-scan').src=url;$('full-scan').alt=`Faqja ${source.page} e Rilindjes, ${source.date}`;$('viewer-note').textContent='Zmadhoni pamjen dhe lëvizni për të lexuar faqen.';$('viewer').showModal();document.body.style.overflow='hidden';document.querySelector('.viewport').scrollTo(0,0);}
+const viewer={date:null,page:1,pages:0,prev:null,next:null,urls:{}};
+async function issueInfo(date){const r=await fetch(`/api/issue/${date}`);if(!r.ok)throw Object.assign(new Error('HTTP'),{status:String(r.status)});return r.json();}
+function showPage(){
+ const {date,page,pages}=viewer;
+ $('viewer-title').textContent=albanianDate(date);
+ $('page-value').textContent=pages?`faqja ${page} / ${pages}`:`faqja ${page}`;
+ $('prev-page').disabled=page<=1;$('next-page').disabled=!pages||page>=pages;
+ $('prev-issue').disabled=!viewer.prev;$('next-issue').disabled=!viewer.next;
+ $('viewer-note').textContent='Zmadhoni pamjen dhe lëvizni për të lexuar faqen.';
+ const src=viewer.urls[page]||`/api/scan/${date}/${page}`;
+ if($('full-scan').getAttribute('src')!==src){$('full-scan').classList.add('loading');$('full-scan').src=src;}
+ $('full-scan').alt=`Faqja ${page} e Rilindjes, ${albanianDate(date,false)}`;
+ document.querySelector('.viewport').scrollTo(0,0);
+}
+async function openIssue(date,page=1,url=null){
+ if(!$('viewer').open){lastTrigger=document.activeElement;zoom=100;updateZoom();}
+ Object.assign(viewer,{date,page,pages:0,prev:null,next:null,urls:url?{[page]:url}:{}});
+ $('pager').hidden=false;showPage();
+ if(!$('viewer').open){$('viewer').showModal();document.body.style.overflow='hidden';}
+ try{const info=await issueInfo(date);if(viewer.date!==date)return;Object.assign(viewer,{pages:info.pages,prev:info.prev,next:info.next});showPage();}
+ catch{if(viewer.date===date)$('pager').hidden=true;}
+}
+function turnPage(step){const page=viewer.page+step;if(page<1||(viewer.pages&&page>viewer.pages))return;viewer.page=page;showPage();}
+$('prev-page').onclick=()=>turnPage(-1);$('next-page').onclick=()=>turnPage(1);
+$('prev-issue').onclick=()=>viewer.prev&&openIssue(viewer.prev);$('next-issue').onclick=()=>viewer.next&&openIssue(viewer.next);
+$('viewer').addEventListener('keydown',event=>{if(event.target.closest('input,select'))return;if(event.key==='ArrowLeft'){event.preventDefault();turnPage(-1);}else if(event.key==='ArrowRight'){event.preventDefault();turnPage(1);}});
 // Native dialog supplies keyboard focus trapping and Escape handling.
 $('zoom-in').onclick=()=>{zoom=Math.min(250,zoom+25);updateZoom();};$('zoom-out').onclick=()=>{zoom=Math.max(50,zoom-25);updateZoom();};$('close-viewer').onclick=()=>$('viewer').close();$('viewer').addEventListener('close',()=>{document.body.style.overflow='';lastTrigger?.focus();});$('viewer').addEventListener('click',event=>{if(event.target===$('viewer')){const r=$('viewer').getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)$('viewer').close();}});
-$('full-scan').onerror=()=>{$('viewer-note').textContent='Pamja nuk mund të ngarkohet. Mbylleni dhe provoni përsëri.';};
+$('full-scan').onload=()=>$('full-scan').classList.remove('loading');
+$('full-scan').onerror=()=>{$('full-scan').classList.remove('loading');$('viewer-note').textContent='Pamja nuk mund të ngarkohet. Provoni përsëri pas pak.';};
+
+// Browse by date, in the advanced panel. A day without an issue offers the nearest ones.
+async function browse(date){
+ const note=$('browse-note');note.replaceChildren();
+ if(!date){note.textContent='Zgjidhni një datë.';return;}
+ note.textContent='Duke kërkuar numrin…';
+ try{
+  const info=await issueInfo(date);
+  if(info.pages){note.replaceChildren();openIssue(info.date,1);return;}
+  note.textContent=`Nuk ka numër në arkiv për ${albanianDate(date,false)}. Më të afërtit: `;
+  for(const [d,label] of [[info.prev,d=>`← ${albanianDate(d,false)}`],[info.next,d=>`${albanianDate(d,false)} →`]]){
+   if(!d)continue;const b=document.createElement('button');b.type='button';b.textContent=label(d);b.onclick=()=>{$('issue-date').value=d;browse(d);};note.append(b);
+  }
+ }catch(error){note.textContent=error.status==='422'?'Arkivi mbulon vitet 1945–1990.':'Shërbimi nuk po përgjigjet. Provoni përsëri.';}
+}
+$('open-issue').onclick=()=>browse($('issue-date').value);
+$('issue-date').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();browse($('issue-date').value);}});
+
+// The advanced panel says when it holds filters, so a closed panel never hides them.
+function advancedState(){
+ const parts=[];const from=$('year-from').value,to=$('year-to').value;
+ if(from||to)parts.push(`${from||'1945'}–${to||'1990'}`);
+ if($('mode').value!=='hybrid')parts.push($('mode').selectedOptions[0].textContent);
+ if($('limit').value!=='5')parts.push(`${$('limit').value} burime`);
+ $('advanced-state').textContent=parts.length?`Aktive: ${parts.join(' · ')}`:'Periudha · mënyra e kërkimit · shfletimi sipas datës';
+}
+['year-from','year-to','limit','mode'].forEach(id=>$(id).addEventListener('input',advancedState));
+
+// On this day: the front pages printed on today's date, a few spread over the years.
+const TODAY_SHOWN=8;
+function dayCard(issue){
+ const article=document.createElement('article');article.className='day';
+ const lines=issue.headlines.length?issue.headlines.slice(0,2).map(h=>`<li>${esc(h)}</li>`).join(''):'<li class="quiet">Faqja e parë</li>';
+ article.innerHTML=`<div class="day-head"><span class="day-year">${esc(issue.date.slice(0,4))}</span><span class="kicker">${esc(albanianDate(issue.date).split(',')[0])}</span></div><ul class="day-lines">${lines}</ul>`;
+ const open=document.createElement('button');open.type='button';open.className='scan-link';open.textContent='Shfleto numrin ↗';
+ open.setAttribute('aria-label',`Shfleto numrin e ${albanianDate(issue.date,false)}`);open.onclick=()=>openIssue(issue.date,1);
+ article.append(open);return article;
+}
+function spread(items,n){if(items.length<=n)return items;return Array.from({length:n},(_,i)=>items[Math.round(i*(items.length-1)/(n-1))]);}
+async function loadToday(){
+ const now=new Date(),month=now.getMonth()+1,day=now.getDate();
+ try{
+  const r=await fetch(`/api/today?month=${month}&day=${day}`);if(!r.ok)return;
+  const issues=(await r.json()).issues||[];if(!issues.length)return;
+  $('today-title').textContent=`Më këtë ditë: ${albanianDay(month,day)}`;
+  $('today-meta').textContent=`${issues.length} numra nga ${issues[0].date.slice(0,4)} deri ${issues.at(-1).date.slice(0,4)}`;
+  const show=list=>$('today-grid').replaceChildren(...list.map(dayCard));
+  const titled=issues.filter(i=>i.headlines.length);
+  show(spread(titled.length>=TODAY_SHOWN?titled:issues,TODAY_SHOWN));
+  if(issues.length>TODAY_SHOWN){$('today-all').hidden=false;$('today-all').textContent=`Shfaq të gjithë ${issues.length} numrat`;$('today-all').onclick=()=>{show(issues);$('today-all').hidden=true;};}
+  todayLoaded=true;if(!$('welcome').hidden)$('today').hidden=false;
+ }catch{}
+}
+loadToday();
 </script>
 </body></html>

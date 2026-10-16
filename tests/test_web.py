@@ -30,11 +30,13 @@ def test_the_site_is_served_at_the_root_and_talks_to_the_real_api(api):
     assert '<script src="/answer.js"></script>' in r.text and "formatAnswer(" in r.text
 
 
-def test_the_answer_formatter_is_served(api):
+@pytest.mark.parametrize("script,name", [("answer.js", "formatAnswer"), ("dates.js", "albanianDate")])
+def test_the_page_scripts_are_served(api, script, name):
     tc, _, _ = api
-    r = tc.get("/answer.js")
+    r = tc.get(f"/{script}")
     assert r.status_code == 200 and "javascript" in r.headers["content-type"]
-    assert "formatAnswer" in r.text
+    assert name in r.text
+    assert f'<script src="/{script}"></script>' in tc.get("/").text
 
 
 @pytest.mark.parametrize("old", ["/v", "/v/", "/v/faqja/", "/v/salla/", "/v/redaksia"])
@@ -84,3 +86,39 @@ def test_oversized_bodies_never_reach_the_api(api):
     r = tc.post("/api/search", content=b"x" * (MAX_BODY + 1),
                 headers={"Content-Type": "application/json"})
     assert r.status_code == 413 and seen == []
+
+
+def test_the_archive_endpoints_are_forwarded(api):
+    tc, seen, reply = api
+    reply.update(json={"issues": []})
+    assert tc.get("/api/today", params={"month": 10, "day": 16}).json() == {"issues": []}
+    assert tc.get("/api/issue/1981-10-16").status_code == 200
+    assert [str(r.url) for r in seen] == ["http://rilindja-api:8000/today?month=10&day=16",
+                                          "http://rilindja-api:8000/issue/1981-10-16"]
+    assert all(r.method == "GET" for r in seen)
+
+
+def test_a_scan_redirect_reaches_the_browser():
+    seen = []
+
+    def handler(request):
+        seen.append(request)
+        return httpx.Response(307, headers={"Location": "https://pages.s3.amazonaws.com/p001.webp?sig",
+                                            "Cache-Control": "private, max-age=600"})
+
+    tc = TestClient(create_app(api_url="http://rilindja-api:8000", transport=httpx.MockTransport(handler)),
+                    follow_redirects=False)
+    r = tc.get("/api/scan/1981-10-16/3", headers={"X-Forwarded-For": "203.0.113.7"})
+    assert r.status_code == 307
+    assert r.headers["location"] == "https://pages.s3.amazonaws.com/p001.webp?sig"
+    assert r.headers["cache-control"] == "private, max-age=600"
+    assert str(seen[0].url) == "http://rilindja-api:8000/scan/1981-10-16/3"
+    assert seen[0].headers["x-forwarded-for"] == "203.0.113.7"
+
+
+@pytest.mark.parametrize("path", ["/api/issue/..%2Fhealth", "/api/issue/1981-10-16/x", "/api/scan/1981-10-16/x",
+                                  "/api/scan/..%2F..%2Fhealth/1", "/api/today/x"])
+def test_other_paths_never_reach_the_api(api, path):
+    tc, seen, _ = api
+    assert tc.get(path).status_code in (404, 422)
+    assert seen == []

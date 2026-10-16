@@ -1,6 +1,6 @@
 # Rilindja RAG
 
-Ask questions about the [Rilindja](https://en.wikipedia.org/wiki/Rilindja_(newspaper)) newspaper archive (1945–1990) and get answers that cite the issue date and page, with the scanned page one click away.
+Ask questions about the [Rilindja](https://en.wikipedia.org/wiki/Rilindja_(newspaper)) newspaper archive (1945–1990) and get answers that cite the issue date and page, with the scanned page one click away. Or browse: the front pages printed on today's date, or any issue page by page.
 
 Live at **https://rilindja.xhepi.dev**.
 
@@ -87,7 +87,13 @@ Deploying to operavps: [`deploy/README.md`](deploy/README.md).
   - Returns `{query, answer, sources}`; each source has date, page, excerpt and a presigned `page_image_url` when scans are configured
   - Errors: 422 bad input, 429 rate limit or daily cap, 502 upstream failure, 503 no API key
 
-The site (`rilindja-web`) forwards only `POST /api/search` to the API, passing on the client address so the rate limit still applies.
+Browsing reads only the keyword index, so it makes no paid calls; the scan download is the one S3 cost:
+
+- `GET /today?month=&day=`: the issues printed on that day in every year, with front-page headlines
+- `GET /issue/{YYYY-MM-DD}`: the issue's page count and the issues before and after (`pages: 0` when there was no issue that day)
+- `GET /scan/{YYYY-MM-DD}/{page}`: redirect to a 15-minute signed URL for the page scan; rate limited per client and capped per day
+
+The site (`rilindja-web`) forwards only these endpoints and `POST /search` to the API, under `/api/`, passing on the client address so the rate limits still apply.
 
 ## Code layout
 
@@ -102,10 +108,12 @@ app/
   generation.py    # LLM client and prompt
   context.py       # Optional whole-page context for the LLM (off by default)
   scans.py         # Presigned page-scan URLs and article crops
+  archive.py       # Browsing: on this day, issues, page scans
   limits.py        # Rate limit and daily question cap
 web/
   index.html       # The site
   answer.js        # Renders answers: Markdown, lists, citation links
+  dates.js         # Albanian dates
 pipeline/          # Local pipeline: extraction, chunking, embedding, FTS, uploads, eval
 deploy/            # operavps: compose file, deploy script, IAM policy
 eval/              # Golden sets and results
@@ -124,6 +132,7 @@ All settings via `.env` (see `.env.example`):
 | `FTS_PATH` | Keyword index (default `data/fts.sqlite`); hybrid falls back to dense without it |
 | `RATE_LIMIT_PER_MINUTE` | Questions per client per minute (default 6) |
 | `DAILY_QUESTION_CAP` | Questions per day across all clients (default 60) |
+| `SCAN_RATE_PER_MINUTE`, `DAILY_SCAN_CAP` | Page scans opened while browsing, per client per minute (40) and per day (1500, at most ~$0.04 of S3 egress) |
 
 ## Development
 

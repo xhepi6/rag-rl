@@ -21,6 +21,9 @@ class Settings(PipelineSettings):
     # Cost guards: every question costs an embedding, an S3 Vectors query and an LLM call.
     rate_limit_per_minute: int = Field(default=6, ge=1)
     daily_question_cap: int = Field(default=60, ge=1)
+    # Page scans opened while browsing (~280 KB of S3 egress each): 1500/day is at most ~$0.04/day.
+    scan_rate_per_minute: int = Field(default=40, ge=1)
+    daily_scan_cap: int = Field(default=1500, ge=1)
     # Phase 4b. Page context: surrounding text of the best matched pages (0 turns it off).
     # Off: it did not beat chunks alone on the golden set (0.95 vs 0.97, phase-4b doc).
     page_context_pages: int = Field(default=0, ge=0, le=10)

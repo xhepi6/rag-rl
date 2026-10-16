@@ -128,3 +128,40 @@ def page_chunks(db_path: Path, issue_date: str, page: int) -> list[dict]:
         con.close()
     return [{"chunk_id": r[0], "bbox": json.loads(r[1]),
              "text": zlib.decompress(r[2]).decode("utf-8")} for r in rows]
+
+
+# The archive views (browse an issue, on this day) read only the docs table: no AWS call.
+FIRST_YEAR, LAST_YEAR = 1945, 1990
+
+
+def issue_pages(db_path: Path, issue_date: str) -> int:
+    """The issue's last page with text (0: no such issue). Every page up to it has a scan."""
+    con = _connect_ro(db_path)
+    try:
+        (pages,) = con.execute("SELECT MAX(page) FROM docs WHERE issue_date = ?", (issue_date,)).fetchone()
+    finally:
+        con.close()
+    return int(pages or 0)
+
+
+def adjacent_issues(db_path: Path, issue_date: str) -> tuple[str | None, str | None]:
+    """The issues just before and just after a date (the date itself need not be an issue)."""
+    con = _connect_ro(db_path)
+    try:
+        (prev,) = con.execute("SELECT MAX(issue_date) FROM docs WHERE issue_date < ?", (issue_date,)).fetchone()
+        (nxt,) = con.execute("SELECT MIN(issue_date) FROM docs WHERE issue_date > ?", (issue_date,)).fetchone()
+    finally:
+        con.close()
+    return prev, nxt
+
+
+def issues_on_day(db_path: Path, month: int, day: int) -> list[str]:
+    """Issues printed on this day of the year, oldest first."""
+    dates = [f"{y:04d}-{month:02d}-{day:02d}" for y in range(FIRST_YEAR, LAST_YEAR + 1)]
+    con = _connect_ro(db_path)
+    try:
+        rows = con.execute(f"SELECT DISTINCT issue_date FROM docs WHERE issue_date IN ({','.join('?' * len(dates))})"
+                           " ORDER BY issue_date", dates).fetchall()
+    finally:
+        con.close()
+    return [r[0] for r in rows]
