@@ -66,6 +66,7 @@ def _day(value: str) -> str:
 def add_archive_routes(app: FastAPI, settings: Settings, scans_client) -> None:
     scan_limiter = RateLimiter(settings.scan_rate_per_minute)
     scan_cap = DailyCap(settings.daily_scan_cap)
+    on_this_day: dict[tuple[int, int], list[dict]] = {}
 
     async def read(fn, *args):
         path = settings.fts_path
@@ -88,7 +89,10 @@ def add_archive_routes(app: FastAPI, settings: Settings, scans_client) -> None:
             return [{"date": d, "headlines": headlines(fts.page_chunks(path, d, 1))}
                     for d in fts.issues_on_day(path, month, day)]
 
-        return {"month": month, "day": day, "issues": await read(front_pages)}
+        # The index only changes with a deploy, which restarts the app: at most 366 entries.
+        if (month, day) not in on_this_day:
+            on_this_day[month, day] = await read(front_pages)
+        return {"month": month, "day": day, "issues": on_this_day[month, day]}
 
     @app.get("/issue/{issue_date}")
     async def issue(issue_date: str = Path(pattern=DATE)):

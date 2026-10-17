@@ -21,7 +21,7 @@ Hosted (light):    Caddy -> rilindja-web (site, :8080) -> rilindja-api (FastAPI,
 - **Heavy work stays local.** PDFs are read straight out of the zips on a USB drive; extraction and embedding run on the PC.
 - **No vector database to run.** Vectors and chunk text live in Amazon S3 Vectors (`rilindja-vectors` / `rilindja-bge-m3-v2`, 1.81M vectors).
 - **The server is tiny.** No model in RAM; the API and site fit on a shared 2 GB VPS.
-- **Costs are capped.** A per-client rate limit and a daily question cap stop paid calls; uploads are dry runs unless confirmed.
+- **Costs are capped.** A per-client rate limit and a daily question cap stop paid calls, and a repeated question is answered from a cache for free; uploads are dry runs unless confirmed.
 
 Design notes and costs per phase: [`docs/phases/`](docs/phases/README.md).
 
@@ -85,6 +85,7 @@ Deploying to operavps: [`deploy/README.md`](deploy/README.md).
   - `query`: 1–500 chars; `limit`: 1–20; years: 1945–1990 with `year_from <= year_to`
   - `mode`: `hybrid` (default), `dense` or `keyword` (FTS only, no embedding call)
   - Returns `{query, answer, sources}`; each source has date, page, excerpt and a presigned `page_image_url` when scans are configured
+  - The same question with the same filters within a day is answered from the cache: no paid calls, not counted in the daily cap
   - Errors: 422 bad input, 429 rate limit or daily cap, 502 upstream failure, 503 no API key
 
 Browsing reads only the keyword index, so it makes no paid calls; the scan download is the one S3 cost:
@@ -100,7 +101,7 @@ The site (`rilindja-web`) forwards only these endpoints and `POST /search` to th
 ```
 app/
   main.py          # FastAPI application
-  web.py           # The site: serves web/ and forwards /api/search to the API
+  web.py           # The site: serves web/ and forwards /api/ to the API
   config.py        # Settings (extends pipeline settings: bucket, index, region)
   models.py        # Request/response schemas and validation
   embedding.py     # Question embedding via OpenRouter bge-m3
@@ -108,6 +109,7 @@ app/
   generation.py    # LLM client and prompt
   context.py       # Optional whole-page context for the LLM (off by default)
   scans.py         # Presigned page-scan URLs and article crops
+  answer_cache.py  # Answers to repeated questions, on disk for a day
   archive.py       # Browsing: on this day, issues, page scans
   limits.py        # Rate limit and daily question cap
 web/
@@ -132,6 +134,7 @@ All settings via `.env` (see `.env.example`):
 | `FTS_PATH` | Keyword index (default `data/fts.sqlite`); hybrid falls back to dense without it |
 | `RATE_LIMIT_PER_MINUTE` | Questions per client per minute (default 6) |
 | `DAILY_QUESTION_CAP` | Questions per day across all clients (default 60) |
+| `ANSWER_CACHE_PATH`, `ANSWER_CACHE_HOURS` | Answer cache file (off when unset; the server uses a Docker volume) and how long answers are kept (24) |
 | `SCAN_RATE_PER_MINUTE`, `DAILY_SCAN_CAP` | Page scans opened while browsing, per client per minute (40) and per day (1500, at most ~$0.04 of S3 egress) |
 
 ## Development

@@ -90,6 +90,19 @@ def test_on_this_day_lists_every_year_with_front_page_headlines(archive):
     assert s3.calls == []  # free: the keyword index only
 
 
+def test_on_this_day_is_read_once_per_day(archive, monkeypatch):
+    from pipeline import fts
+    make, _ = archive
+    reads = []
+    real = fts.issues_on_day
+    monkeypatch.setattr(fts, "issues_on_day", lambda *a: reads.append(a) or real(*a))
+    tc = make()
+    first = tc.get("/today", params={"month": 10, "day": 16}).json()
+    assert tc.get("/today", params={"month": 10, "day": 16}).json() == first
+    tc.get("/today", params={"month": 10, "day": 17})
+    assert len(reads) == 2
+
+
 @pytest.mark.parametrize("params", [{"month": 13, "day": 1}, {"month": 2, "day": 30},
                                     {"month": 4, "day": 31}, {"month": 1}])
 def test_on_this_day_rejects_impossible_days(archive, params):

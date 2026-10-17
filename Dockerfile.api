@@ -14,7 +14,8 @@ COPY app/ app/
 COPY pipeline/ pipeline/
 # The site (rilindja-web) runs from this same image: app/web.py serves web/.
 COPY web/ web/
-RUN uv sync --frozen --no-default-groups && useradd --system --no-create-home app
+# /app/cache holds the answer cache; a new Docker volume takes this directory's owner.
+RUN uv sync --frozen --no-default-groups && useradd --system --no-create-home app \n    && mkdir /app/cache && chown app /app/cache
 
 USER app
 EXPOSE 8000

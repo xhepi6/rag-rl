@@ -8,7 +8,10 @@ services:
     env_file: .env
     environment:
       - FTS_PATH=/app/data/fts.sqlite
+      - ANSWER_CACHE_PATH=/app/cache/answers.sqlite
     volumes:
+      # Answers to repeated questions; a named volume, so they survive deploys.
+      - answer_cache:/app/cache
       # Long form: if the file is missing, fail instead of creating a directory in its place.
       - type: bind
         source: ./data/fts.sqlite
@@ -32,7 +35,7 @@ services:
       - rilindja_internal
 
   # The public site (app/web.py, web/index.html), from the API image. Caddy routes
-  # rilindja.xhepi.dev here; it forwards only POST /api/search to the private API,
+  # rilindja.xhepi.dev here; it forwards /api/search and the archive routes to the private API,
   # passing on Caddy's X-Forwarded-For.
   rilindja-web:
     container_name: rilindja-web
@@ -50,6 +53,9 @@ services:
     networks:
       - proxy_network
       - rilindja_internal
+
+volumes:
+  answer_cache: {}
 
 networks:
   proxy_network:

@@ -8,6 +8,7 @@ from fastapi import FastAPI, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 
+from app.answer_cache import AnswerCache, cache_key
 from app.archive import add_archive_routes
 from app.config import Settings, get_settings
 from app.context import page_contexts
@@ -17,7 +18,7 @@ from app.generation import generate
 from app.limits import DailyCap, RateLimiter, client_ip
 from app.models import HealthResponse, SearchRequest, SearchResponse
 from app.retrieval import retrieve
-from app.scans import page_urls, source_images
+from app.scans import page_url, page_urls, source_images
 from pipeline import vectors
 
 log = logging.getLogger(__name__)
@@ -31,6 +32,8 @@ def create_app(settings: Settings | None = None, client_factory=None, embed=embe
     app = FastAPI(title="Rilindja RAG")
     limiter = RateLimiter(settings.rate_limit_per_minute)
     cap = DailyCap(settings.daily_question_cap)
+    cache = (AnswerCache(settings.answer_cache_path, settings.answer_cache_hours)
+             if settings.answer_cache_path else None)
     client_lock = threading.Lock()
     state = {"client": None, "scans": None}
 
@@ -69,6 +72,10 @@ def create_app(settings: Settings | None = None, client_factory=None, embed=embe
             raise ServiceError(503, "search is not configured (missing OpenRouter key)")
         if not limiter.allow(client_ip(request)):
             raise ServiceError(429, "too many questions, try again in a minute")
+        key = cache_key(body, settings)
+        if cache is not None and (stored := await asyncio.to_thread(cache.get, key)):
+            log.info("question answered from the cache")
+            return await from_cache(stored, body.query)
         if not cap.take():
             raise ServiceError(429, "the daily question limit is reached, try again tomorrow")
         log.info("question %d/%d today", cap.count, cap.cap)
@@ -109,6 +116,25 @@ def create_app(settings: Settings | None = None, client_factory=None, embed=embe
                 urls = {}
             for src in response.sources:
                 src.page_image_url = urls.get((src.date, src.page))
+        if cache is not None:
+            # Signed URLs expire; store only which sources have a scan and sign again on a hit.
+            stored = response.model_dump()
+            for src in stored["sources"]:
+                src["page_image_url"] = bool(src["page_image_url"])
+            await asyncio.to_thread(cache.put, key, stored)
+        return response
+
+    async def from_cache(stored: dict, query: str) -> SearchResponse:
+        response = SearchResponse.model_validate({**stored, "query": query, "sources": [
+            {**s, "page_image_url": None} for s in stored["sources"]]})
+        scanned = [r for r, s in zip(response.sources, stored["sources"]) if s["page_image_url"]]
+        if scanned and settings.pages_bucket:
+            try:
+                scans = await run_in_threadpool(scans_client)
+                for src in scanned:  # signed locally: no S3 request
+                    src.page_image_url = page_url(scans, settings.pages_bucket, src.date, src.page)
+            except Exception as e:
+                log.warning("could not sign scans for a cached answer: %s", e)
         return response
 
     add_archive_routes(app, settings, scans_client)
