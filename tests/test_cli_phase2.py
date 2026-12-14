@@ -6,7 +6,7 @@ from pipeline.upload import record_path
 from pipeline.vectors import create_index
 from tests.fakes import FakeEmbedder, FakeS3Vectors
 
-BUCKET, INDEX = "rilindja-vectors", "rilindja-bge-m3-v1"
+BUCKET, INDEX = "rilindja-vectors", "rilindja-bge-m3-v2"
 
 
 def _issue(out, date, texts):

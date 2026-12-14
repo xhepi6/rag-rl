@@ -4,6 +4,14 @@ from pathlib import Path
 import fitz
 import pytest
 
+from pipeline.settings import PipelineSettings
+
+
+@pytest.fixture(autouse=True)
+def _ignore_local_env_file(monkeypatch):
+    """Tests see the code defaults, not the developer's .env (CI has none)."""
+    monkeypatch.setitem(PipelineSettings.model_config, "env_file", None)
+
 # Short lines (~180 pt wide at 9 pt) so a left-column block never reaches
 # the right column at x=320. insert_text does not wrap; "\n" starts a new line.
 LOREM = (
