@@ -7,7 +7,7 @@ from tests.conftest import make_pdf, make_zip, two_column_page
 
 
 def _corpus(tmp_path: Path) -> Path:
-    src = tmp_path / "usb"
+    src = tmp_path / "archive"
     src.mkdir()
     make_zip(src / "RV-1981.zip", {
         "RV-19810401.pdf": make_pdf([two_column_page()]),
@@ -106,7 +106,7 @@ def slow_process(src, out_dir):
 
 
 def _valid_corpus(tmp_path: Path, n: int) -> Path:
-    src = tmp_path / "usb"
+    src = tmp_path / "archive"
     src.mkdir()
     pdf = make_pdf([two_column_page()])
     make_zip(src / "RV-1981.zip", {f"RV-198104{d:02d}.pdf": pdf for d in range(1, n + 1)})

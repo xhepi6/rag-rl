@@ -9,7 +9,7 @@ The scans come from [FLOSSK](https://flossk.org/)'s public archive of Rilindja a
 ## Architecture
 
 ```
-Local PC (heavy):  USB zips -> extract + clean -> chunk -> bge-m3 on GPU -> S3 Vectors
+Local (heavy):     PDF zips -> extract + clean -> chunk -> bge-m3 on GPU -> S3 Vectors
                                                        -> SQLite FTS5 keyword index
                                        -> page scans (WebP) -> private S3 bucket
 
@@ -20,17 +20,16 @@ Hosted (light):    Caddy -> rilindja-web (site, :8080) -> rilindja-api (FastAPI,
                                            -> presigned URLs for the cited page scans
 ```
 
-- **Heavy work stays local.** PDFs are read straight out of the zips on a USB drive; extraction and embedding run on the PC.
+- **Heavy work stays local.** PDFs are read straight out of the zips; extraction and embedding run locally, once.
 - **No vector database to run.** Vectors and chunk text live in Amazon S3 Vectors (`rilindja-vectors` / `rilindja-bge-m3-v2`, 1.81M vectors).
 - **The server is tiny.** No model in RAM; the API and site fit on a shared 2 GB VPS.
 - **Costs are capped.** A per-client rate limit and a daily question cap stop paid calls, and a repeated question is answered from a cache for free; uploads are dry runs unless confirmed.
 
-Design notes and costs per phase: [`docs/phases/`](docs/phases/README.md).
 
 ## Setup
 
 ```bash
-uv sync               # everything for the dev PC: server, pipeline, GPU embedding, tests
+uv sync               # everything: server, pipeline, GPU embedding, tests
 cp .env.example .env  # fill in OPENROUTER_API_KEY and AWS credentials
 ```
 

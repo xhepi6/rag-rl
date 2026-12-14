@@ -47,7 +47,7 @@ def two_column_page() -> list[tuple[float, float, str]]:
 
 
 def make_zip(path: Path, members: dict[str, bytes]) -> Path:
-    """Write an uncompressed zip like the ones on the USB drive."""
+    """Write an uncompressed zip like the source archive's yearly zips."""
     with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_STORED) as zf:
         for name, data in members.items():
             zf.writestr(name, data)

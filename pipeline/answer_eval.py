@@ -80,7 +80,7 @@ CROP_CACHE_ISSUES = 8  # rendered issues kept in memory (~5 MB each)
 
 
 def local_crops(source_root: Path, max_crops: int):
-    """images_for(hits) for the evaluation: renders pages straight from the USB zips, no S3."""
+    """images_for(hits) for the evaluation: renders pages straight from the source zips, no S3."""
     from app.context import SourceImage
     from pipeline.pages import crop, page_rotations, render_issue
     from pipeline.sources import find_sources, read_bytes

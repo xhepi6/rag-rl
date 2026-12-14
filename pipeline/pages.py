@@ -1,4 +1,4 @@
-"""Page scans: rendered once on the PC, stored in S3, cropped per article for the LLM.
+"""Page scans: rendered once locally, stored in S3, cropped per article for the LLM.
 
 PyMuPDF is imported lazily: the server has Pillow (for crop) but not PyMuPDF."""
 

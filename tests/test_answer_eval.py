@@ -74,7 +74,7 @@ def test_eval_answers_scores_each_variant(tmp_path, monkeypatch, capsys):
     assert saved["variants"]["page"]["answers"]["q1"].startswith("Po")
 
 
-def test_local_crops_render_from_the_usb(tmp_path):
+def test_local_crops_render_from_the_zips(tmp_path):
     from app.retrieval import Hit
     from pipeline.answer_eval import local_crops
     from tests.conftest import make_pdf, make_zip, two_column_page

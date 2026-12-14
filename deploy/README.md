@@ -34,7 +34,7 @@ Create a separate key for the server and set a **credit limit** on it in the Ope
 /opt/apps/rag-rl/
   .env               # OPENROUTER_API_KEY, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_REGION=us-east-1,
                      # VECTOR_INDEX, PAGES_BUCKET (private bucket with the page scans, Phase 4b)
-  data/fts.sqlite    # copied from the PC: scp data/fts.sqlite myvps:/opt/apps/rag-rl/data/
+  data/fts.sqlite    # built locally: scp data/fts.sqlite myvps:/opt/apps/rag-rl/data/
   src/               # git archive of main
   docker-compose.yml # copied from src/deploy/
 ```

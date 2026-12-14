@@ -90,7 +90,7 @@ def build_parser() -> argparse.ArgumentParser:
     a.add_argument("--golden", required=True)
     a.add_argument("--variants", nargs="+", default=["chunks", "page"], choices=["chunks", "page", "crops"])
     a.add_argument("--limit", type=int, default=5, help="Sources per question (the app default)")
-    a.add_argument("--source", help="USB folder with the zips (needed for the crops variant)")
+    a.add_argument("--source", help="Folder with the zips (needed for the crops variant)")
     a.add_argument("--crops", type=int, default=3, help="Scans per question in the crops variant")
     a.add_argument("--page-context-pages", type=int, default=3,
                    help="Pages of context in the page and crops variants (independent of the app default)")
@@ -376,7 +376,7 @@ def cmd_eval_answers(args, embedder_factory, llm_transport=None) -> int:
         print("OPENROUTER_API_KEY missing in .env")
         return 2
     if "crops" in args.variants and not args.source:
-        print("The crops variant needs --source (the USB folder with the zips)")
+        print("The crops variant needs --source (the folder with the zips)")
         return 2
     years = {int(a["issue_date"][:4]) for item in golden for a in item["answers"]}
     embedder = embedder_factory("local")

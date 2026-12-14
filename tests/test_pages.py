@@ -71,7 +71,7 @@ def test_pages_sample_command(tmp_path, capsys):
     from pipeline.store import append_manifest, manifest_path
     from tests.conftest import make_zip
 
-    src = tmp_path / "usb"
+    src = tmp_path / "archive"
     src.mkdir()
     make_zip(src / "RV-1981.zip", {"RV-19810401.pdf": make_pdf([two_column_page()])})
     out = tmp_path / "out"

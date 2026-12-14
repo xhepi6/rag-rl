@@ -1,4 +1,4 @@
-"""FastAPI backend for the Rilindja RAG system. No model in RAM: see docs/phases/phase-3."""
+"""FastAPI backend for the Rilindja RAG system. No model in RAM: questions are embedded through OpenRouter."""
 
 import asyncio
 import logging

@@ -1,4 +1,4 @@
-"""Render page scans from the USB and upload them to a private S3 bucket, one issue at a time.
+"""Render page scans from the source zips and upload them to a private S3 bucket, one issue at a time.
 
 An issue gets its record only after all its pages are uploaded, so a re-run redoes at most
 the issues that were in flight (PUTs overwrite, nothing is duplicated)."""
