@@ -7,9 +7,9 @@ Roadmap from the v1 proof of concept (9 issues, local Qdrant) to the full archiv
 Heavy work runs on the local PC. The hosted side only reads what the PC produced.
 
 ```
-LOCAL PC (RTX 3060 Ti, 32 GB RAM)                      HOSTED (operavps + AWS + OpenRouter)
+LOCAL PC (RTX 3060 Ti, 32 GB RAM)                      HOSTED (the VPS + AWS + OpenRouter)
 ─────────────────────────────────                      ────────────────────────────────────
-USB zips (8,016 PDFs, 106 GB, never copied)            operavps: Caddy → FastAPI (no torch) + frontend
+USB zips (8,016 PDFs, 106 GB, never copied)            VPS: Caddy → FastAPI (no torch) + frontend
   → extract + clean (parallel, CPU)                        question → OpenRouter bge-m3 (query embedding)
   → chunk                                                  → S3 Vectors (dense) + SQLite FTS5 (keywords)
   → bge-m3 embed (GPU)            ── upload ──▶            → rerank / rewrite → OpenRouter LLM → answer
@@ -26,9 +26,9 @@ Key decisions:
 
 ## Budget
 
-Under ~500 questions/month: **≈ $2–5/month** (S3 Vectors storage ~$0.50–1.60, LLM ~$0.25–1.50, hosting $0 on operavps). One-off upload to S3 Vectors ≈ $1–5 per full index build.
+Under ~500 questions/month: **≈ $2–5/month** (S3 Vectors storage ~$0.50–1.60, LLM ~$0.25–1.50, hosting $0 on the VPS). One-off upload to S3 Vectors ≈ $1–5 per full index build.
 
-## Corpus facts (USB `D:\rilindja\`)
+## Corpus facts (USB drive)
 
 - 34 yearly zips, 8,016 PDFs, `RV-YYYYMMDD.pdf`, no duplicates, no stray files
 - Missing years: 1945–47, 1949–54, 1972, 1989, 1990. 1948 has 1 issue, 1966 has 10.
@@ -40,7 +40,7 @@ Under ~500 questions/month: **≈ $2–5/month** (S3 Vectors storage ~$0.50–1.
 |---|---|---|---|
 | 1 | USB zips → clean text chunks on disk, with a per-issue manifest | PC (CPU) | [phase-1-local-extraction.md](phase-1-local-extraction.md) |
 | 2 | Embed on GPU, upload to S3 Vectors (sample index) | PC (GPU) + AWS | [phase-2-embedding-and-vectors.md](phase-2-embedding-and-vectors.md) |
-| 3 | Lean hosted app on operavps reading S3 Vectors | operavps | [phase-3-hosted-app.md](phase-3-hosted-app.md) |
+| 3 | Lean hosted app on the VPS reading S3 Vectors | the VPS | [phase-3-hosted-app.md](phase-3-hosted-app.md) |
 | 4 | Measure and improve answer quality, then embed the full corpus | PC + hosted | [phase-4-quality.md](phase-4-quality.md) |
 | 4b | Page text context for the LLM, page scans in S3 shown with each source | PC + AWS + hosted | [phase-4b-page-context-and-scans.md](phase-4b-page-context-and-scans.md) |
 | 5 | Conversation: multi-turn, query rewriting, agentic search | hosted | [phase-5-conversation.md](phase-5-conversation.md) |

@@ -12,7 +12,7 @@ from pipeline.pages import crop, page_key
 log = logging.getLogger(__name__)
 
 # Short: a signed URL can be fetched any number of times until it expires (S3 egress).
-URL_EXPIRES = 900
+URL_EXPIRES = 600
 
 
 def page_url(client, bucket: str, issue_date: str, page: int) -> str:

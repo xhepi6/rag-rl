@@ -1,4 +1,4 @@
-# Phase 3 — Lean hosted app on operavps
+# Phase 3 — Lean hosted app on the VPS
 
 **Goal:** the chat works online at a subdomain, served from the existing VPS, reading the S3 Vectors sample index. No model in RAM.
 
@@ -10,7 +10,7 @@
 - **Config:** single `Settings` source of truth (#34): index name, region, model names, limits.
 - **Fixes:** #33 (health check without collection, embed docs), request validation (`limit` bounds, `year_from ≤ year_to`).
 - **Security:** no public ports except via Caddy; rate limit on `/search`; AWS credentials for the server limited to `s3vectors:QueryVectors`/`GetVectors` on the one index (read-only IAM user).
-- **Deploy:** add to `caddy-infra` and the operavps compose setup, same pattern as other apps. Check RAM headroom (≈ 0.9 GB free today).
+- **Deploy:** add to the existing Caddy and compose setup on the VPS, same pattern as other apps. Check RAM headroom (≈ 0.9 GB free today).
 
 ## Out of scope
 
@@ -18,7 +18,7 @@
 
 ## Confirm with the user before
 
-Any change to operavps, Caddy config or DNS.
+Any change to the VPS, Caddy config or DNS.
 
 ## Issues touched
 
@@ -33,7 +33,7 @@ Any change to operavps, Caddy config or DNS.
   - validation (422), a per-client rate limit and a global daily cap (429), safe upstream errors (502/503);
   - a `/health` that makes no paid calls.
 - **Images:** the API image has no torch. It is 477 MB and idles at **~45 MB RAM**. The UI image is Streamlit only.
-- **Deploy kit:** `deploy/` has the operavps compose (with `mem_limit`s), the read-only IAM policy and step-by-step instructions.
+- **Deploy kit:** `deploy/` has the the VPS compose (with `mem_limit`s), the read-only IAM policy and step-by-step instructions.
 
 **Not yet done:**
 - **Needs the owner's approval:**

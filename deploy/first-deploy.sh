@@ -1,16 +1,17 @@
 #!/usr/bin/env bash
-# First deploy of the Rilindja app to operavps. Run from the rag-rl repo root (Git Bash):
-#   bash deploy/first-deploy.sh
+# First deploy of the Rilindja app to a VPS. Run from the repo root:
+#   DEPLOY_HOST=myvps PAGES_BUCKET=my-pages-bucket bash deploy/first-deploy.sh
+# DEPLOY_HOST is an ssh host (an alias from ~/.ssh/config works). Fill in deploy/iam-query-policy.json first.
 # Safe to re-run: it never creates a second AWS key if the server .env already has one.
 # Secrets are piped straight to the server and never printed.
 set -euo pipefail
 
-HOST=operavps
+HOST=${DEPLOY_HOST:?set DEPLOY_HOST to the ssh host of the server}
 DIR=/opt/apps/rag-rl
 IAM_USER=rilindja-query
 FTS=${FTS:-data/v2/fts.sqlite}
 INDEX=${INDEX:-rilindja-bge-m3-v2}
-PAGES_BUCKET=${PAGES_BUCKET:-rilindja-pages-ACCOUNT_ID}
+PAGES_BUCKET=${PAGES_BUCKET:?set PAGES_BUCKET to the private bucket with the page scans}
 REF=${REF:-HEAD}
 
 cd "$(dirname "$0")/.."

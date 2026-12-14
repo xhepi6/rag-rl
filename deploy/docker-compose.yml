@@ -1,4 +1,4 @@
-# Runs on operavps in /opt/apps/rag-rl, next to the server-only .env and data/fts.sqlite.
+# Runs on the VPS in /opt/apps/rag-rl, next to the server-only .env and data/fts.sqlite.
 # Images are built on the server from the source tree (see deploy/README.md).
 services:
   rilindja-api:

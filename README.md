@@ -34,15 +34,23 @@ uv sync               # everything for the dev PC: server, pipeline, GPU embeddi
 cp .env.example .env  # fill in OPENROUTER_API_KEY and AWS credentials
 ```
 
+No NVIDIA GPU? Skip the `embed` group (torch and bge-m3, several GB):
+
+```bash
+uv sync --no-group embed
+```
+
+Everything except `pipeline.cli embed` works without it. Questions are embedded through OpenRouter, so the app never needs a local model.
+
 Dependency groups: `[project.dependencies]` is the server only; `pipeline` (PyMuPDF, numpy) and `embed` (torch, bge-m3) are for the local pipeline; `dev` has pytest and ruff. The server image installs none of the groups; CI installs `pipeline` and `dev`.
 
 ## Pipeline
 
-Runs locally. Reads PDFs straight out of the yearly zips (`RV-1981.zip`, …) or a folder of `RV-YYYYMMDD.pdf` files; nothing is unzipped or copied.
+Runs locally. Reads PDFs straight out of the yearly zips (`RV-1981.zip`, …) or a folder of `RV-YYYYMMDD.pdf` files; nothing is unzipped or copied. The scans are not in this repository: see [Data and credits](#data-and-credits).
 
 ```bash
 # Extract + clean (parallel, resumable) -> data/processed/<year>/<date>.json.gz
-uv run python -m pipeline.cli process --source D:/rilindja --years 1981
+uv run python -m pipeline.cli process --source /path/to/rilindja --years 1981
 uv run python -m pipeline.cli report                      # per-year summary
 
 # Embedding and keyword index
@@ -55,8 +63,8 @@ uv run python -m pipeline.cli upload --years 1981
 uv run python -m pipeline.cli upload --years 1981 --yes --create-index   # costs money; capped
 
 # Page scans: estimate first, then upload (dry run unless --yes)
-uv run python -m pipeline.cli pages-sample --source D:/rilindja
-uv run python -m pipeline.cli pages-upload --source D:/rilindja --years 1981
+uv run python -m pipeline.cli pages-sample --source /path/to/rilindja
+uv run python -m pipeline.cli pages-upload --source /path/to/rilindja --years 1981
 
 # Search and evaluation
 uv run python -m pipeline.cli search "Tito" --backend fts
@@ -78,7 +86,7 @@ API_URL=http://127.0.0.1:8000 uv run uvicorn --factory app.web:create_app --port
 docker compose up --build   # -> http://localhost:8080
 ```
 
-Deploying to operavps: [`deploy/README.md`](deploy/README.md).
+Deploying to a VPS: [`deploy/README.md`](deploy/README.md).
 
 ### API
 
@@ -119,7 +127,7 @@ web/
   answer.js        # Renders answers: Markdown, lists, citation links
   dates.js         # Albanian dates
 pipeline/          # Local pipeline: extraction, chunking, embedding, FTS, uploads, eval
-deploy/            # operavps: compose file, deploy script, IAM policy
+deploy/            # VPS: compose file, deploy script, IAM policy
 eval/              # Golden sets and results
 ```
 
@@ -157,7 +165,11 @@ CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs both on every p
 
 ## Data and credits
 
-- **Rilindja** (1945–1990) was the first Albanian-language daily in Yugoslavia. The newspaper content belongs to its rights holders.
+- **Rilindja** was the main Albanian-language daily in Kosovo from 1945 to 1990. The newspaper content belongs to its rights holders.
 - **The scans** were digitised and published by [FLOSSK](https://flossk.org/) (Free Libre Open Source Software Kosova) at [books.flossk.org/gazetat](https://books.flossk.org/gazetat/), under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Thank you to FLOSSK and everyone who worked on opening up the archive.
 - This repository contains no scans, text or embeddings. To build your own index, use the scans from FLOSSK's archive.
 - This project is not affiliated with FLOSSK or Rilindja.
+
+## License
+
+The code is released under the [MIT License](LICENSE). The license covers the code only, not the newspaper content or the scans.

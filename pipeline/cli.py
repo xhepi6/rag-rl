@@ -1,6 +1,6 @@
 """Pipeline commands.
 
-  uv run python -m pipeline.cli process --source D:/rilindja --years 1981
+  uv run python -m pipeline.cli process --source /path/to/rilindja --years 1981
   uv run python -m pipeline.cli report
   uv run python -m pipeline.cli embed --years 1981
   uv run python -m pipeline.cli fts --years 1981

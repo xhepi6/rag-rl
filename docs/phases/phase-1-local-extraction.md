@@ -2,8 +2,6 @@
 
 **Goal:** turn the 8,016 PDFs on the USB into clean text chunks on `C:`, without copying or unzipping the PDFs, in a run that is parallel, resumable and reports what it found.
 
-**Implementation plan:** [../superpowers/plans/2026-10-13-phase-1-local-extraction.md](../superpowers/plans/2026-10-13-phase-1-local-extraction.md)
-
 ## Scope
 
 - Read PDFs directly from the yearly zips (or from a folder of loose PDFs)
@@ -24,7 +22,7 @@
 ## Deliverables
 
 1. `pipeline/` package: `naming`, `sources`, `extract`, `clean`, `store`, `process`, `cli`
-2. `uv run python -m pipeline.cli process --source D:/rilindja [--years ...] [--workers N] [--limit N] [--force]`
+2. `uv run python -m pipeline.cli process --source /path/to/rilindja [--years ...] [--workers N] [--limit N] [--force]`
 3. `uv run python -m pipeline.cli report`
 4. Old `inspect_pdfs.py`, `extract_text.py`, `postprocess.py` removed; README updated; `embed_and_store.py` reads the new output
 5. Trial run on 1981 with timing and chunk counts, and the 1987/1978 anomalies confirmed in the report

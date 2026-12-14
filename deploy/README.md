@@ -1,6 +1,8 @@
-# Deploying to operavps
+# Deploying to a VPS
 
-Nothing here runs automatically. Every step changes the server, AWS or DNS, so do each one only after the owner approves it.
+Nothing here runs automatically. Every step changes the server, AWS or DNS, so run each one by hand.
+
+The live site runs on a shared 2 GB VPS behind [Caddy](https://caddyserver.com/). `deploy/first-deploy.sh` automates steps 1–4: set `DEPLOY_HOST` (an ssh host) and `PAGES_BUCKET`, and fill in the placeholders in `deploy/iam-query-policy.json` first.
 
 ## What runs
 
@@ -32,7 +34,7 @@ Create a separate key for the server and set a **credit limit** on it in the Ope
 /opt/apps/rag-rl/
   .env               # OPENROUTER_API_KEY, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_REGION=us-east-1,
                      # VECTOR_INDEX, PAGES_BUCKET (private bucket with the page scans, Phase 4b)
-  data/fts.sqlite    # copied from the PC: scp data/fts.sqlite operavps:/opt/apps/rag-rl/data/
+  data/fts.sqlite    # copied from the PC: scp data/fts.sqlite myvps:/opt/apps/rag-rl/data/
   src/               # git archive of main
   docker-compose.yml # copied from src/deploy/
 ```
@@ -42,7 +44,7 @@ The 1981 keyword index is about 180 MB; the full archive will be ~3.5 GB, so che
 ## 4. Build and start
 
 ```bash
-ssh operavps
+ssh myvps
 cd /opt/apps/rag-rl
 rm -rf src && mkdir src && git -C /path/to/clone archive main | tar -x -C src   # or pipe git archive over ssh
 docker build -t rilindja-api:live -f src/Dockerfile.api src
@@ -54,12 +56,12 @@ free -m                  # RAM headroom
 
 ## 5. Caddy and DNS
 
-Add a DNS A record for the subdomain, then add this to `caddy-infra/conf/Caddyfile` and reload Caddy:
+Add a DNS A record for the subdomain, then add a site block to your Caddyfile and reload Caddy:
 
 ```
-rilindja.xhepi.dev {
+rilindja.example.com {
     reverse_proxy rilindja-web:8080
 }
 ```
 
-The Streamlit UI (`app/ui.py`, `Dockerfile.ui`) is no longer deployed; run it locally with the root `docker-compose.yml`.
+To run the same two containers locally, use the root `docker-compose.yml`.
