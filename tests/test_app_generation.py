@@ -38,7 +38,7 @@ def test_sends_sources_and_returns_ranked_sources():
                                 transport=httpx.MockTransport(handler)))
     body = seen["body"]
     assert seen["auth"] == f"Bearer {KEY}"
-    assert body["model"] == "google/gemini-2.5-flash" and body["max_tokens"] == 300
+    assert body["model"] == "google/gemini-3.5-flash-lite" and body["max_tokens"] == 300
     user = body["messages"][1]["content"]
     assert "[1] Date: 1981-04-01 | Page: 2" in user and "Studentët protestuan" in user
     assert user.endswith("QUESTION: Çfarë ndodhi?")

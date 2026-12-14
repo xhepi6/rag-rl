@@ -8,7 +8,7 @@ def test_defaults(monkeypatch):
     s = Settings(_env_file=None)
     assert s.openrouter_api_key is None  # optional: the app starts without it (#24)
     assert s.embed_model == "baai/bge-m3"
-    assert s.llm_model == "google/gemini-2.5-flash"
+    assert s.llm_model == "google/gemini-3.5-flash-lite"
     assert s.vector_index == "rilindja-bge-m3-v2"
     assert s.fts_path == REPO_ROOT / "data" / "fts.sqlite"
     assert s.rate_limit_per_minute == 6
@@ -32,7 +32,7 @@ def test_env_file_extra_keys_ignored(tmp_path, monkeypatch):
 
 def test_env_example_matches_default_llm():
     text = (REPO_ROOT / ".env.example").read_text(encoding="utf-8")
-    assert "LLM_MODEL=google/gemini-2.5-flash" in text
+    assert "LLM_MODEL=google/gemini-3.5-flash-lite" in text
 
 
 def test_limits_cannot_be_disabled():
