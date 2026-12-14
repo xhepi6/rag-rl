@@ -10,7 +10,7 @@ from pipeline.settings import REPO_ROOT, PipelineSettings
 
 class Settings(PipelineSettings):
     embed_model: str = "baai/bge-m3"
-    llm_model: str = "google/gemini-2.5-flash"
+    llm_model: str = "google/gemini-3.5-flash-lite"
     llm_max_tokens: int = 1024
     # embed + S3 Vectors (13 s) + scan stage (scan_timeout) + LLM must stay under the UI timeout (90 s).
     embed_timeout: float = 10.0

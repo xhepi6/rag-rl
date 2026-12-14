@@ -4,6 +4,8 @@ Ask questions about the [Rilindja](https://en.wikipedia.org/wiki/Rilindja_(newsp
 
 Live at **https://rilindja.xhepi.dev**.
 
+The scans come from [FLOSSK](https://flossk.org/)'s public archive of Rilindja at [books.flossk.org/gazetat](https://books.flossk.org/gazetat/), published under CC BY-SA 4.0. See [Data and credits](#data-and-credits).
+
 ## Architecture
 
 ```
@@ -128,7 +130,7 @@ All settings via `.env` (see `.env.example`):
 | Variable | Purpose |
 |---|---|
 | `OPENROUTER_API_KEY` | Question embedding and answers. Optional at startup; `/search` returns 503 without it |
-| `LLM_MODEL` | Answer model (default `google/gemini-2.5-flash`) |
+| `LLM_MODEL` | Answer model (default `google/gemini-3.5-flash-lite`) |
 | `AWS_REGION`, `VECTOR_BUCKET`, `VECTOR_INDEX` | S3 Vectors index (defaults `us-east-1`, `rilindja-vectors`, `rilindja-bge-m3-v2`) |
 | `PAGES_BUCKET` | Private bucket with the page scans; without it sources have no scans |
 | `FTS_PATH` | Keyword index (default `data/fts.sqlite`); hybrid falls back to dense without it |
@@ -152,3 +154,10 @@ CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs both on every p
 - Some years are missing from the source archive (1945–47, 1949–54, 1972, 1989–90), and most 1987 files are empty
 - Articles are not reconstructed across pages
 - The daily question counter lives in memory and resets when the API restarts
+
+## Data and credits
+
+- **Rilindja** (1945–1990) was the first Albanian-language daily in Yugoslavia. The newspaper content belongs to its rights holders.
+- **The scans** were digitised and published by [FLOSSK](https://flossk.org/) (Free Libre Open Source Software Kosova) at [books.flossk.org/gazetat](https://books.flossk.org/gazetat/), under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Thank you to FLOSSK and everyone who worked on opening up the archive.
+- This repository contains no scans, text or embeddings. To build your own index, use the scans from FLOSSK's archive.
+- This project is not affiliated with FLOSSK or Rilindja.
