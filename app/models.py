@@ -36,6 +36,15 @@ class SearchResponse(BaseModel):
     query: str
 
 
+class ShareRequest(SearchRequest):
+    answer: str
+    sources: list[Source] = Field(max_length=20)
+
+
+class ShareResponse(BaseModel):
+    id: str
+
+
 class HealthResponse(BaseModel):
     status: str
     vector_index: str

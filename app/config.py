@@ -28,6 +28,9 @@ class Settings(PipelineSettings):
     # the daily cap. None turns it off (the default: only the server sets it).
     answer_cache_path: Path | None = None
     answer_cache_hours: float = Field(default=24, gt=0)
+    # Share links: saved results on disk for share_days, capped at 5000. None turns sharing off.
+    share_path: Path | None = None
+    share_days: float = Field(default=30, gt=0)
     # Phase 4b. Page context: surrounding text of the best matched pages (0 turns it off).
     # Off: it did not beat chunks alone on the golden set (0.95 vs 0.97, phase-4b doc).
     page_context_pages: int = Field(default=0, ge=0, le=10)
