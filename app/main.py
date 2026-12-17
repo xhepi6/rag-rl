@@ -16,9 +16,10 @@ from app.embedding import embed_query
 from app.errors import ServiceError
 from app.generation import generate
 from app.limits import DailyCap, RateLimiter, client_ip
-from app.models import HealthResponse, SearchRequest, SearchResponse
+from app.models import HealthResponse, SearchRequest, SearchResponse, ShareRequest, ShareResponse
 from app.retrieval import retrieve
 from app.scans import page_url, page_urls, source_images
+from app.shares import ShareStore
 from pipeline import vectors
 
 log = logging.getLogger(__name__)
@@ -34,6 +35,7 @@ def create_app(settings: Settings | None = None, client_factory=None, embed=embe
     cap = DailyCap(settings.daily_question_cap)
     cache = (AnswerCache(settings.answer_cache_path, settings.answer_cache_hours)
              if settings.answer_cache_path else None)
+    shares = ShareStore(settings.share_path, settings.share_days) if settings.share_path else None
     client_lock = threading.Lock()
     state = {"client": None, "scans": None}
 
@@ -134,8 +136,27 @@ def create_app(settings: Settings | None = None, client_factory=None, embed=embe
                 for src in scanned:  # signed locally: no S3 request
                     src.page_image_url = page_url(scans, settings.pages_bucket, src.date, src.page)
             except Exception as e:
-                log.warning("could not sign scans for a cached answer: %s", e)
+                log.warning("could not sign scans for a stored answer: %s", e)
         return response
+
+    @app.post("/share", response_model=ShareResponse)
+    @app.post("/api/share", response_model=ShareResponse, include_in_schema=False)
+    async def share(body: ShareRequest):
+        if shares is None:
+            raise ServiceError(503, "sharing is not configured")
+        stored = {"query": body.query, "answer": body.answer,
+                  "sources": [{**s.model_dump(), "page_image_url": bool(s.page_image_url)} for s in body.sources]}
+        return ShareResponse(id=await asyncio.to_thread(shares.create, stored))
+
+    @app.get("/result/{share_id}", response_model=SearchResponse)
+    @app.get("/api/result/{share_id}", response_model=SearchResponse, include_in_schema=False)
+    async def result(share_id: str):
+        if shares is None:
+            raise ServiceError(503, "sharing is not configured")
+        stored = await asyncio.to_thread(shares.get, share_id)
+        if stored is None:
+            raise ServiceError(404, "no such share")
+        return await from_cache(stored, stored["query"])
 
     add_archive_routes(app, settings, scans_client)
     return app

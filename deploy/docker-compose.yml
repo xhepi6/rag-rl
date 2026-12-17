@@ -9,9 +9,13 @@ services:
     environment:
       - FTS_PATH=/app/data/fts.sqlite
       - ANSWER_CACHE_PATH=/app/cache/answers.sqlite
+      - SHARE_PATH=/app/shares/shares.sqlite
+      - SHARE_DAYS=30
     volumes:
       # Answers to repeated questions; a named volume, so they survive deploys.
       - answer_cache:/app/cache
+      # Shareable results; a named volume, so links survive deploys.
+      - shares:/app/shares
       # Long form: if the file is missing, fail instead of creating a directory in its place.
       - type: bind
         source: ./data/fts.sqlite
@@ -56,6 +60,7 @@ services:
 
 volumes:
   answer_cache: {}
+  shares: {}
 
 networks:
   proxy_network:

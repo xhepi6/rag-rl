@@ -58,6 +58,21 @@ def test_search_is_forwarded_with_the_client_address(api):
     assert req.headers["x-forwarded-for"] == "203.0.113.7"
 
 
+def test_share_and_shared_result_are_forwarded(api):
+    tc, seen, reply = api
+    body = {"query": "q", "answer": "a", "sources": []}
+    reply.update(json={"id": "abcdefghijkl"})
+    r = tc.post("/api/share", json=body, headers={"X-Forwarded-For": "203.0.113.7"})
+    assert r.status_code == 200 and r.json() == {"id": "abcdefghijkl"}
+    reply.update(json={"query": "q", "answer": "a", "sources": []})
+    assert tc.get("/api/result/abcdefghijkl").status_code == 200
+    assert [str(r.url) for r in seen] == ["http://rilindja-api:8000/share",
+                                          "http://rilindja-api:8000/result/abcdefghijkl"]
+    assert seen[0].method == "POST" and json.loads(seen[0].content) == body
+    assert seen[0].headers["x-forwarded-for"] == "203.0.113.7"
+    assert seen[1].method == "GET"
+
+
 def test_api_errors_reach_the_page_unchanged(api):
     tc, _, reply = api
     reply.update(status=429, json={"detail": "too many questions, try again in a minute"})
@@ -117,7 +132,8 @@ def test_a_scan_redirect_reaches_the_browser():
 
 
 @pytest.mark.parametrize("path", ["/api/issue/..%2Fhealth", "/api/issue/1981-10-16/x", "/api/scan/1981-10-16/x",
-                                  "/api/scan/..%2F..%2Fhealth/1", "/api/today/x"])
+                                  "/api/scan/..%2F..%2Fhealth/1", "/api/today/x",
+                                  "/api/result/..%2Fhealth", "/api/result/abcdefghijkl/x"])
 def test_other_paths_never_reach_the_api(api, path):
     tc, seen, _ = api
     assert tc.get(path).status_code in (404, 422)
